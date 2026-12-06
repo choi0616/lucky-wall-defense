@@ -11,15 +11,38 @@ public class Enemy : MonoBehaviour
     float burnUntil, burnDps;
     float flashUntil;
     SpriteRenderer body;
+    Transform hpFill;
+    float barW;
     Color baseColor;
 
-    public void Init(float hp, float speed, bool boss)
+    public string mobName;
+
+    public void Init(float hp, float speed, bool boss, GameConfig.Mob mob)
     {
         maxHp = this.hp = hp;
         this.speed = speed;
         isBoss = boss;
-        baseColor = boss ? new Color(0.55f, 0.15f, 0.75f) : new Color(0.90f, 0.25f, 0.25f);
-        body = Visuals.MakeSprite("Body", transform, Visuals.Circle, baseColor, boss ? 0.9f : 0.45f, 5);
+        mobName = mob.name;
+        baseColor = mob.color;
+        float size = mob.size;
+        var outline = Visuals.MakeSprite("Outline", transform, Visuals.Circle, new Color(0.1f, 0.05f, 0.05f), size + 0.06f, 4);
+        body = Visuals.MakeSprite("Body", transform, Visuals.Circle, baseColor, size, 5);
+        // 눈 두 개
+        for (int i = -1; i <= 1; i += 2)
+        {
+            var eye = Visuals.MakeSprite("Eye", transform, Visuals.Circle, boss ? new Color(1f, 0.3f, 0.2f) : Color.white, size * 0.22f, 6);
+            eye.transform.localPosition = new Vector3(i * size * 0.18f, size * 0.1f, 0f);
+        }
+        // 체력 바
+        barW = boss ? 0.9f : 0.5f;
+        float barY = size * 0.5f + 0.1f;
+        var bg = Visuals.MakeSprite("HpBack", transform, Visuals.Square, new Color(0f, 0f, 0f, 0.7f), 1f, 6);
+        bg.transform.localPosition = new Vector3(0f, barY, 0f);
+        bg.transform.localScale = new Vector3(barW + 0.04f, 0.1f, 1f);
+        var fg = Visuals.MakeSprite("HpFill", transform, Visuals.Square, boss ? new Color(0.85f, 0.3f, 1f) : new Color(0.35f, 0.95f, 0.35f), 1f, 7);
+        hpFill = fg.transform;
+        hpFill.localPosition = new Vector3(0f, barY, 0f);
+        hpFill.localScale = new Vector3(barW, 0.06f, 1f);
         transform.position = GameManager.PathPoint(0f);
     }
 
@@ -38,6 +61,10 @@ public class Enemy : MonoBehaviour
         if (Time.time < burnUntil) col = Color.Lerp(col, new Color(1f, 0.6f, 0.1f), 0.35f + 0.25f * Mathf.Sin(Time.time * 20f));
         if (Time.time < flashUntil) col = Color.white;
         body.color = col;
+
+        float r = Mathf.Clamp01(hp / maxHp);
+        hpFill.localScale = new Vector3(barW * r, 0.06f, 1f);
+        hpFill.localPosition = new Vector3(-barW * (1f - r) / 2f, hpFill.localPosition.y, 0f);
     }
 
     public void Damage(float amount, bool showHit = true)

@@ -54,8 +54,36 @@ public static class GameConfig
     public const float BaseRareChance = 0.10f;   // 소환 시 희귀 확률
     public const int BuffEveryWaves = 5;
 
-    public const int GridCols = 6;
-    public const int GridRows = 3;
+    public const int GridCols = 10;
+    public const int GridRows = 5;
+    public const float Cell = 0.62f;           // 칸 한 변의 길이(월드 단위)
+
+    // 몹 이름: 3웨이브마다 새 몹, 10·20·30웨이브는 보스
+    public struct Mob { public string name; public Color color; public float size; }
+    static readonly Mob[] mobs =
+    {
+        new Mob { name = "초록 슬라임", color = new Color(0.45f, 0.85f, 0.35f), size = 0.40f },
+        new Mob { name = "고블린",     color = new Color(0.55f, 0.7f, 0.25f),  size = 0.42f },
+        new Mob { name = "해골 병사",   color = new Color(0.85f, 0.85f, 0.78f), size = 0.42f },
+        new Mob { name = "늑대 기수",   color = new Color(0.55f, 0.5f, 0.45f),  size = 0.44f },
+        new Mob { name = "오크 전사",   color = new Color(0.35f, 0.55f, 0.3f),  size = 0.47f },
+        new Mob { name = "다크 엘프",   color = new Color(0.45f, 0.3f, 0.6f),   size = 0.44f },
+        new Mob { name = "돌 골렘",     color = new Color(0.55f, 0.55f, 0.58f), size = 0.5f },
+        new Mob { name = "리치 마법사", color = new Color(0.3f, 0.75f, 0.75f),  size = 0.46f },
+        new Mob { name = "새끼 흑룡",   color = new Color(0.3f, 0.2f, 0.3f),    size = 0.5f },
+    };
+    static readonly Mob[] bosses =
+    {
+        new Mob { name = "슬라임 왕",   color = new Color(0.2f, 0.75f, 0.2f),  size = 0.9f },
+        new Mob { name = "오크 대족장", color = new Color(0.25f, 0.45f, 0.15f), size = 0.95f },
+        new Mob { name = "고대 흑룡",   color = new Color(0.35f, 0.08f, 0.25f), size = 1.0f },
+    };
+    public static Mob MobFor(int wave)
+    {
+        if (wave % 10 == 0) return bosses[Mathf.Clamp(wave / 10 - 1, 0, bosses.Length - 1)];
+        int idx = (wave - 1 - (wave - 1) / 10) / 3;
+        return mobs[Mathf.Clamp(idx, 0, mobs.Length - 1)];
+    }
 
     public static float EnemyHp(int wave) => 12f * Mathf.Pow(1.19f, wave - 1);
     public static float BossHp(int wave) => EnemyHp(wave) * 60f;

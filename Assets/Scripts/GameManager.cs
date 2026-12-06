@@ -48,7 +48,7 @@ public class GameManager : MonoBehaviour
     Texture2D white;
 
     // ---------- 판 배치 ----------
-    const float PathLeft = -3.6f, PathRight = 3.6f, PathBottom = -1.4f, PathTop = 3.4f;
+    const float PathLeft = -3.8f, PathRight = 3.8f, PathBottom = -1.05f, PathTop = 3.05f;
     static readonly float PathW = PathRight - PathLeft, PathH = PathTop - PathBottom;
     static readonly float Perimeter = 2f * (PathW + PathH);
 
@@ -64,14 +64,17 @@ public class GameManager : MonoBehaviour
         return new Vector3(PathLeft, PathTop - d, 0f);
     }
 
-    public static Vector3 CellPos(Vector2Int c) => new Vector3(-2.5f + c.x, 0f + c.y, 0f);
+    const float GridX0 = -(GameConfig.GridCols - 1) * GameConfig.Cell / 2f;   // 맨 왼쪽 칸 중심
+    const float GridY0 = 1f - (GameConfig.GridRows - 1) * GameConfig.Cell / 2f; // 맨 아래 칸 중심
+    public static Vector3 CellPos(Vector2Int c) => new Vector3(GridX0 + c.x * GameConfig.Cell, GridY0 + c.y * GameConfig.Cell, 0f);
 
     static bool WorldToCell(Vector3 w, out Vector2Int c)
     {
-        int x = Mathf.RoundToInt(w.x + 2.5f), y = Mathf.RoundToInt(w.y);
+        float fx = (w.x - GridX0) / GameConfig.Cell, fy = (w.y - GridY0) / GameConfig.Cell;
+        int x = Mathf.RoundToInt(fx), y = Mathf.RoundToInt(fy);
         c = new Vector2Int(x, y);
         return x >= 0 && x < GameConfig.GridCols && y >= 0 && y < GameConfig.GridRows
-               && Mathf.Abs(w.x + 2.5f - x) < 0.5f && Mathf.Abs(w.y - y) < 0.5f;
+               && Mathf.Abs(fx - x) <= 0.5f && Mathf.Abs(fy - y) <= 0.5f;
     }
 
     // ---------- 수치 계산 ----------
@@ -146,6 +149,8 @@ public class GameManager : MonoBehaviour
         font = Resources.Load<Font>("GameFont");
         white = Texture2D.whiteTexture;
         BuildBoard();
+        rangeRing = Visuals.MakeSprite("Range", null, IconFactory.RangeRing, Color.white, 1f, 9);
+        rangeRing.enabled = false;
         NewGame();
     }
 
@@ -154,24 +159,28 @@ public class GameManager : MonoBehaviour
         var board = new GameObject("Board").transform;
         // 길
         Color road = new Color(0.36f, 0.30f, 0.24f);
+        const float RoadW = 0.6f;
         var top = Visuals.MakeSprite("RoadTop", board, Visuals.Square, road, 1f, 0);
-        top.transform.position = new Vector3(0, PathTop, 0); top.transform.localScale = new Vector3(PathW + 0.7f, 0.7f, 1);
+        top.transform.position = new Vector3(0, PathTop, 0); top.transform.localScale = new Vector3(PathW + RoadW, RoadW, 1);
         var bottom = Visuals.MakeSprite("RoadBottom", board, Visuals.Square, road, 1f, 0);
-        bottom.transform.position = new Vector3(0, PathBottom, 0); bottom.transform.localScale = new Vector3(PathW + 0.7f, 0.7f, 1);
+        bottom.transform.position = new Vector3(0, PathBottom, 0); bottom.transform.localScale = new Vector3(PathW + RoadW, RoadW, 1);
         var left = Visuals.MakeSprite("RoadLeft", board, Visuals.Square, road, 1f, 0);
-        left.transform.position = new Vector3(PathLeft, (PathTop + PathBottom) / 2f, 0); left.transform.localScale = new Vector3(0.7f, PathH, 1);
+        left.transform.position = new Vector3(PathLeft, (PathTop + PathBottom) / 2f, 0); left.transform.localScale = new Vector3(RoadW, PathH, 1);
         var right = Visuals.MakeSprite("RoadRight", board, Visuals.Square, road, 1f, 0);
-        right.transform.position = new Vector3(PathRight, (PathTop + PathBottom) / 2f, 0); right.transform.localScale = new Vector3(0.7f, PathH, 1);
+        right.transform.position = new Vector3(PathRight, (PathTop + PathBottom) / 2f, 0); right.transform.localScale = new Vector3(RoadW, PathH, 1);
         // 성벽 안 칸
         var wall = Visuals.MakeSprite("Wall", board, Visuals.Square, new Color(0.45f, 0.45f, 0.5f), 1f, 0);
-        wall.transform.position = new Vector3(0, 1f, 0); wall.transform.localScale = new Vector3(6.4f, 3.4f, 1);
+        wall.transform.position = new Vector3(0, 1f, 0);
+        wall.transform.localScale = new Vector3(GameConfig.GridCols * GameConfig.Cell + 0.25f, GameConfig.GridRows * GameConfig.Cell + 0.25f, 1);
         for (int x = 0; x < GameConfig.GridCols; x++)
         for (int y = 0; y < GameConfig.GridRows; y++)
         {
-            var c = Visuals.MakeSprite("Cell", board, Visuals.Square, new Color(0.25f, 0.27f, 0.3f), 0.94f, 1);
+            var c = Visuals.MakeSprite("Cell", board, Visuals.Square, new Color(0.25f, 0.27f, 0.3f), GameConfig.Cell * 0.92f, 1);
             c.transform.position = CellPos(new Vector2Int(x, y));
         }
     }
+
+    SpriteRenderer rangeRing;
 
     void NewGame()
     {
@@ -205,16 +214,16 @@ public class GameManager : MonoBehaviour
         if (bossWave)
         {
             boss = SpawnEnemy(GameConfig.BossHp(wave), GameConfig.EnemySpeed(wave) * 0.6f, true);
-            ShowToast($"보스 등장! {GameConfig.BossWaveDuration:0}초 안에 잡으세요");
+            ShowToast($"보스 {GameConfig.MobFor(wave).name} 등장! {GameConfig.BossWaveDuration:0}초 안에 잡으세요");
         }
-        else ShowToast($"웨이브 {wave}");
+        else ShowToast($"웨이브 {wave}: {GameConfig.MobFor(wave).name} (HP {GameConfig.EnemyHp(wave):N0})");
     }
 
     Enemy SpawnEnemy(float hp, float speed, bool isBoss)
     {
         var go = new GameObject(isBoss ? "Boss" : "Enemy");
         var e = go.AddComponent<Enemy>();
-        e.Init(hp, speed, isBoss);
+        e.Init(hp, speed, isBoss, GameConfig.MobFor(wave));
         enemies.Add(e);
         return e;
     }
@@ -396,6 +405,19 @@ public class GameManager : MonoBehaviour
         if (u != null) u.SetSelected(true);
     }
 
+    void LateUpdate()
+    {
+        // 선택한 유닛의 사거리 원
+        bool show = selected != null && selected.Def.range > 0f;
+        rangeRing.enabled = show;
+        if (show)
+        {
+            rangeRing.transform.position = selected.transform.position;
+            rangeRing.transform.localScale = Vector3.one * selected.Def.range * 2f;
+            var c = selected.Def.color; c.a = 0.9f; rangeRing.color = c;
+        }
+    }
+
     void Sell(Unit u)
     {
         int value = GameConfig.SellValue(u.grade);
@@ -457,24 +479,6 @@ public class GameManager : MonoBehaviour
         GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
         float cx = W / 2f;
 
-        // 유닛 글자: 칸 크기에 맞춰 글자 크기를 정해 테두리를 넘지 않게 한다
-        float unitPx = (Screen.height / (2f * cam.orthographicSize)) / scale;
-        int letterSize = Mathf.Max(8, Mathf.RoundToInt(unitPx * 0.34f));
-        int starSize = Mathf.Max(6, Mathf.RoundToInt(unitPx * 0.15f));
-        for (int x = 0; x < GameConfig.GridCols; x++)
-        for (int y = 0; y < GameConfig.GridRows; y++)
-        {
-            var u = grid[x, y];
-            if (u == null) continue;
-            Vector2 p = ToGui(u.transform.position, scale);
-            float half = unitPx * 0.36f;
-            cell.fontSize = letterSize;
-            cell.normal.textColor = new Color(0.08f, 0.08f, 0.1f);
-            GUI.Label(new Rect(p.x - half, p.y - half, half * 2f, half * 1.3f), u.Def.letter, cell);
-            cell.fontSize = starSize;
-            cell.normal.textColor = new Color(0.08f, 0.08f, 0.1f);
-            GUI.Label(new Rect(p.x - half, p.y + half * 0.25f, half * 2f, half * 0.7f), new string('★', u.grade + 1), cell);
-        }
         floats.RemoveAll(f => Time.unscaledTime > f.until);
         foreach (var f in floats)
         {
@@ -493,10 +497,15 @@ public class GameManager : MonoBehaviour
         float yTop = 108;
         if (boss != null)
         {
-            GUI.Label(new Rect(cx - 250, yTop, 500, 24), "보스 체력", small);
+            GUI.Label(new Rect(cx - 250, yTop, 500, 24), $"{boss.mobName} 체력 {Mathf.CeilToInt(boss.hp):N0} / {boss.maxHp:N0}", small);
             Bar(new Rect(cx - 250, yTop + 24, 500, 12), boss.hp / boss.maxHp, new Color(0.6f, 0.2f, 0.8f));
             yTop += 42;
         }
+        // 이번 웨이브 몹
+        var mob = GameConfig.MobFor(wave);
+        GUI.Label(new Rect(cx - 250, yTop, 500, 24),
+            wave % 10 == 0 ? $"보스 웨이브: {mob.name}" : $"몹: {mob.name}  HP {GameConfig.EnemyHp(wave):N0}  속도 {GameConfig.EnemySpeed(wave) * EnemySpeedMultiplier:0.0}", small);
+        yTop += 26;
         // 등급 안내
         small.richText = true;
         GUI.Label(new Rect(cx - 250, yTop, 500, 26),
@@ -565,37 +574,68 @@ public class GameManager : MonoBehaviour
         GUI.Label(new Rect(cx - 10, 866, 260, 64), "같은 유닛 2개를 끌어 겹치면 합성\n유닛을 탭하면 정보·판매", small);
     }
 
+    public float BaseDamage(Unit u) => u.Def.damage * Mathf.Pow(GameConfig.GradeMultiplier, u.grade);
+
     void DrawUnitPanel(float cx)
     {
         var u = selected;
         var d = u.Def;
         var prevColor = GUI.color;
-        GUI.color = new Color(0, 0, 0, 0.6f);
-        GUI.DrawTexture(new Rect(cx - 260, 672, 520, 270), white);
+        GUI.color = new Color(0, 0, 0, 0.72f);
+        GUI.DrawTexture(new Rect(cx - 262, 640, 524, 314), white);
         GUI.color = prevColor;
 
         panel.richText = true;
-        panel.fontSize = 24;
-        GUI.Label(new Rect(cx - 240, 684, 480, 34), $"{d.name}  {GradeTag(u.grade)} {new string('★', u.grade + 1)}", panel);
-        panel.fontSize = 18;
-        GUI.Label(new Rect(cx - 240, 722, 480, 60), d.desc, panel);
+        panel.fontSize = 23;
+        GUI.Label(new Rect(cx - 245, 648, 490, 32), $"{d.name}  {GradeTag(u.grade)} {new string('★', u.grade + 1)}", panel);
+        panel.fontSize = 16;
+        GUI.Label(new Rect(cx - 245, 680, 490, 44), d.desc, panel);
 
-        string stats;
+        // 능력치: "기본 + 강화·버프로 늘어난 양"
+        const string G = "<color=#7CFF8A>";
+        var lines = new List<string>();
+        float cell = GameConfig.Cell;
         if (d.damage > 0f)
-            stats = $"피해 {DamageFor(u):0.#} · 공격 간격 {d.cooldown / AttackSpeedMultiplier:0.##}초 · 사거리 {d.range:0.#}칸 · {(d.physical ? "물리" : "마법")}";
+        {
+            float baseDmg = BaseDamage(u), total = DamageFor(u);
+            float baseCd = d.cooldown, cd = d.cooldown / AttackSpeedMultiplier;
+            lines.Add($"공격력: {baseDmg:0.#} {G}+ {total - baseDmg:0.#}</color>   ({(d.physical ? "물리" : "마법")})");
+            lines.Add($"공격 속도: 초당 {1f / baseCd:0.00}회 {G}+ {1f / cd - 1f / baseCd:0.00}</color>  (간격 {cd:0.00}초)");
+            lines.Add($"사거리: {d.range / cell:0.#}칸");
+            switch (u.kind)
+            {
+                case UnitKind.Archer: lines.Add("대상: 가장 앞서 간 적 1마리"); break;
+                case UnitKind.Axe: lines.Add($"스플래시: 반경 {d.range / cell:0.#}칸 안의 모든 적에게 {total:0.#}"); break;
+                case UnitKind.Fire: lines.Add($"화상: 3초 동안 초당 {total * 0.5f:0.#} (총 {total * 1.5f:0.#})"); break;
+                case UnitKind.Ice: lines.Add($"둔화: 이동속도 -{35 + 5 * u.grade}%, 1.5초"); break;
+                case UnitKind.Lightning: lines.Add($"연쇄: 최대 {3 + u.grade}마리, 2번째부터 {total * 0.7f:0.#} (튕김 {2.2f / cell:0.#}칸)"); break;
+                case UnitKind.Sniper: lines.Add("대상: 사거리 안에서 체력이 가장 많은 적(보스 우선)"); break;
+            }
+            float dps = total / cd * (u.kind == UnitKind.Fire ? 2.5f : 1f);
+            lines.Add($"초당 피해(1마리 기준): 약 {dps:0}");
+        }
         else if (u.kind == UnitKind.Merchant)
-            stats = $"5초마다 코인 +{Mathf.RoundToInt(3f * Mathf.Pow(2.5f, u.grade))}";
+        {
+            lines.Add($"수입: 5초마다 코인 {Mathf.RoundToInt(3f * Mathf.Pow(2.5f, u.grade))}");
+            lines.Add("공격하지 않아요. 칸을 차지하니 판매 타이밍을 잘 고르세요.");
+        }
         else
-            stats = $"주변 유닛 피해 +{Mathf.RoundToInt((0.15f + 0.1f * u.grade) * 100)}%";
-        GUI.Label(new Rect(cx - 240, 784, 480, 30), stats, panel);
+        {
+            lines.Add($"버프: 주변 8칸 유닛 공격력 +{Mathf.RoundToInt((0.15f + 0.1f * u.grade) * 100)}%");
+            lines.Add($"범위: 바로 옆과 대각선 칸 (반경 약 {1.5f:0.#}칸)");
+        }
+        int up = u.grade <= 1 ? lowUpgrade : highUpgrade;
+        lines.Add($"강화 Lv{up} (+{up * 15}%), 버프·드러머 효과는 {G}초록 숫자</color>에 포함");
         string mergeInfo = u.grade < GameConfig.MaxGrade
-            ? $"같은 {d.name} {GradeTag(u.grade)}와 합성하면 랜덤 {GradeTag(u.grade + 1)} 유닛이 돼요."
+            ? $"같은 {d.name} {GradeTag(u.grade)} 2개 → 랜덤 {GradeTag(u.grade + 1)}"
             : "최고 등급이라 더 합성할 수 없어요.";
-        GUI.Label(new Rect(cx - 240, 814, 480, 50), mergeInfo, panel);
+        lines.Add(mergeInfo);
+
+        GUI.Label(new Rect(cx - 245, 724, 490, 160), string.Join("\n", lines), panel);
 
         int value = GameConfig.SellValue(u.grade);
-        if (GUI.Button(new Rect(cx - 240, 870, 230, 60), $"판매 (+{value} 코인)", button)) Sell(u);
-        if (GUI.Button(new Rect(cx + 10, 870, 230, 60), "닫기", button)) Select(null);
+        if (GUI.Button(new Rect(cx - 245, 890, 235, 56), $"판매 (+{value} 코인)", button)) Sell(u);
+        if (GUI.Button(new Rect(cx + 10, 890, 235, 56), "닫기", button)) Select(null);
     }
 
     void DrawHelp(float W, float cx)

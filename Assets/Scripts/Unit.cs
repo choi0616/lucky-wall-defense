@@ -9,7 +9,7 @@ public class Unit : MonoBehaviour
     public Vector2Int cell;
 
     float cooldownLeft;
-    SpriteRenderer body, border;
+    SpriteRenderer frame, icon, glow, rays;
 
     public UnitDef Def => GameConfig.Units[(int)kind];
 
@@ -18,8 +18,13 @@ public class Unit : MonoBehaviour
         this.kind = kind;
         this.grade = grade;
         this.cell = cell;
-        border = Visuals.MakeSprite("Border", transform, Visuals.Square, GameConfig.GradeColors[grade], 0.9f, 2);
-        body = Visuals.MakeSprite("Body", transform, Visuals.Square, Def.color, 0.72f, 3);
+        float cs = GameConfig.Cell;
+        if (grade >= 3)
+            rays = Visuals.MakeSprite("Rays", transform, IconFactory.Rays, new Color(1f, 0.9f, 0.4f, 0.8f), cs * 1.7f, 1);
+        if (grade >= 2)
+            glow = Visuals.MakeSprite("Glow", transform, IconFactory.Glow, GameConfig.GradeColors[grade], cs * 1.5f, 1);
+        frame = Visuals.MakeSprite("Frame", transform, IconFactory.Frame(grade), Color.white, cs * 0.94f, 2);
+        icon = Visuals.MakeSprite("Icon", transform, IconFactory.Icon(kind, grade), Color.white, cs * 0.74f, 3);
         transform.position = GameManager.CellPos(cell);
         cooldownLeft = Random.Range(0f, Def.cooldown);
     }
@@ -30,20 +35,29 @@ public class Unit : MonoBehaviour
     {
         if (halo == null)
         {
-            halo = Visuals.MakeSprite("Halo", transform, Visuals.Square, new Color(1f, 1f, 1f, 0.9f), 1.04f, 1);
+            halo = Visuals.MakeSprite("Halo", transform, Visuals.Square, new Color(1f, 1f, 1f, 0.95f), GameConfig.Cell * 1.04f, 1);
         }
         halo.enabled = on;
     }
 
     public void SetDragging(bool dragging)
     {
-        border.sortingOrder = dragging ? 30 : 2;
-        body.sortingOrder = dragging ? 31 : 3;
+        frame.sortingOrder = dragging ? 30 : 2;
+        icon.sortingOrder = dragging ? 31 : 3;
         transform.localScale = Vector3.one * (dragging ? 1.15f : 1f);
     }
 
     void Update()
     {
+        // 영웅 이상은 빛이 숨쉬듯 깜빡이고, 전설은 빛줄기가 돈다
+        if (glow != null)
+        {
+            var c = glow.color; c.a = 0.35f + 0.25f * Mathf.Sin(Time.unscaledTime * 3f + cell.x); glow.color = c;
+        }
+        if (rays != null) rays.transform.Rotate(0f, 0f, 40f * Time.unscaledDeltaTime);
+        if (icon != null && grade >= 3)
+            icon.transform.localScale = Vector3.one * GameConfig.Cell * (0.74f + 0.03f * Mathf.Sin(Time.unscaledTime * 4f));
+
         var gm = GameManager.I;
         if (gm.dragged == this) return;
 
