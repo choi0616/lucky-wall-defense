@@ -117,7 +117,7 @@ public static class Visuals
     }
 
     // 날아가서 맞으면 onHit를 부르는 탄
-    public static void Shoot(Vector3 from, Enemy target, Sprite sprite, Color color, float size, float speed, System.Action<Enemy, Vector3> onHit, bool stretch = false)
+    public static void Shoot(Vector3 from, Monster target, Sprite sprite, Color color, float size, float speed, System.Action<Monster, Vector3> onHit, bool stretch = false)
     {
         var sr = MakeSprite("Shot", null, sprite, color, size, 15);
         sr.transform.position = from;
@@ -154,22 +154,22 @@ public class Fx : MonoBehaviour
 
 public class Projectile : MonoBehaviour
 {
-    public Enemy target;
+    public Monster target;
     public float speed;
-    public System.Action<Enemy, Vector3> onHit;
+    public System.Action<Monster, Vector3> onHit;
     public Vector3 lastPos;
     public bool rotate;
 
     void Update()
     {
-        if (target != null && target.hp > 0f) lastPos = target.transform.position;
+        if (target != null && target.Alive) lastPos = target.transform.position;
         Vector3 d = lastPos - transform.position;
         float step = speed * Time.deltaTime;
         if (rotate && d.sqrMagnitude > 0.0001f)
             transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
         if (d.magnitude <= step)
         {
-            onHit?.Invoke(target != null && target.hp > 0f ? target : null, lastPos);
+            onHit?.Invoke(target != null && target.Alive ? target : null, lastPos);
             Destroy(gameObject);
             return;
         }
