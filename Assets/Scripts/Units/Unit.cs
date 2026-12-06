@@ -19,7 +19,8 @@ public class Unit : MonoBehaviour
         visual.SetParent(transform, false);
         int tier = (int)d.Tier;
 
-        Visuals.MakeSprite("Shadow", transform, IconFactory.Shadow, Color.white, 0.95f, 3).transform.localPosition = new Vector3(0.04f, -0.3f, 0);
+        if (Art.Get("unit_" + d.id) == null)
+            Visuals.MakeSprite("Shadow", transform, IconFactory.Shadow, Color.white, 0.95f, 3).transform.localPosition = new Vector3(0.04f, -0.3f, 0);
         if (tier >= 2)
         {
             glow = Visuals.MakeSprite("Glow", visual, IconFactory.Glow, tier == 3 ? new Color(1f, 0.85f, 0.4f, 0.55f) : new Color(0.8f, 0.5f, 1f, 0.45f), 1.5f, 4);
@@ -28,7 +29,7 @@ public class Unit : MonoBehaviour
             rays = Visuals.MakeSprite("Rays", visual, IconFactory.Rays, new Color(1f, 0.9f, 0.5f, 0.5f), 1.6f, 4);
         var token = Art.Get("unit_" + d.id);
         if (token != null)
-            Visuals.MakeSprite("Token", visual, token, Color.white, 0.92f, 6);
+            Visuals.MakeSprite("Character", visual, token, Color.white, 1.02f, 6).transform.localPosition = new Vector3(0, 0.08f, 0);
         else
         {
             Visuals.MakeSprite("Disc", visual, IconFactory.Disc, d.Tint, 0.82f, 5);

@@ -768,8 +768,7 @@ def ui_dancheong():
 
 def main():
     units = json.load(open(os.path.join(ROOT, "Assets/Resources/Data/units.json")))["units"]
-    for u in units:
-        unit_token(u["id"], u["color"], u["tier"])
+    # 유닛 그림은 Tools/gen_chars.py (캐릭터)가 만든다. 메달(unit_token)은 예비로 남겨 둠.
     grades = json.load(open(os.path.join(ROOT, "Assets/Resources/Data/monster_grades.json")))["grades"]
     for g in grades:
         monster("mon_%d" % g["grade"], MON_ICON[g["grade"]], g["color"], grade=g["grade"])
