@@ -1,0 +1,49 @@
+{
+ "upgrades": [
+  {
+   "id": "train_merc",
+   "name": "용병 훈련",
+   "desc": "용병 공격력 +12%",
+   "maxLevel": 15,
+   "baseCost": 30,
+   "costStep": 15,
+   "valuePerLevel": 0.12
+  },
+  {
+   "id": "train_general",
+   "name": "장수 훈련",
+   "desc": "장수(1차·2차·각성) 공격력 +12%",
+   "maxLevel": 15,
+   "baseCost": 60,
+   "costStep": 30,
+   "valuePerLevel": 0.12
+  },
+  {
+   "id": "train_mythic",
+   "name": "신화 수련",
+   "desc": "신수·사천왕·흉수·명왕 공격력 +12%",
+   "maxLevel": 15,
+   "baseCost": 120,
+   "costStep": 60,
+   "valuePerLevel": 0.12
+  },
+  {
+   "id": "credit",
+   "name": "신용등급 상승",
+   "desc": "소환 시 1차 장수 확률 +2.5%",
+   "maxLevel": 8,
+   "baseCost": 60,
+   "costStep": 50,
+   "valuePerLevel": 0.025
+  },
+  {
+   "id": "inn",
+   "name": "객잔 증축",
+   "desc": "최대 인구수 +2",
+   "maxLevel": 7,
+   "baseCost": 50,
+   "costStep": 40,
+   "valuePerLevel": 2
+  }
+ ]
+}

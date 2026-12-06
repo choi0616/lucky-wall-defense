@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>행운의 성벽 시제품</title>
+<title>운빨거상전 시제품</title>
 <style>
 :root{color-scheme:dark}
 html,body{margin:0;height:100%;background:#0e1311;color:#e9efe9;font:16px/1.5 system-ui,sans-serif;overflow:hidden;touch-action:none}
@@ -21,7 +21,7 @@ canvas{width:100%;height:100%;display:block;background:#1f2924}
 <body>
 <div id="wrap"><div id="box">
 <canvas id="c" tabindex="-1"></canvas>
-<div id="load"><b>행운의 성벽</b><div id="bar"><div id="fill"></div></div><div id="msg">불러오는 중… (처음엔 15MB 정도 받아요)</div><div id="err"></div></div>
+<div id="load"><b>운빨거상전</b><div id="bar"><div id="fill"></div></div><div id="msg">불러오는 중… (처음엔 15MB 정도 받아요)</div><div id="err"></div></div>
 </div></div>
 <script src="Build/{{{ LOADER_FILENAME }}}"></script>
 <script>
@@ -29,7 +29,7 @@ canvas{width:100%;height:100%;display:block;background:#1f2924}
   const c=document.getElementById('c'),fill=document.getElementById('fill'),load=document.getElementById('load'),err=document.getElementById('err');
   createUnityInstance(c,{
     dataUrl:"Build/{{{ DATA_FILENAME }}}",frameworkUrl:"Build/{{{ FRAMEWORK_FILENAME }}}",codeUrl:"Build/{{{ CODE_FILENAME }}}",
-    streamingAssetsUrl:"StreamingAssets",companyName:"Haengun Studio",productName:"행운의 성벽",productVersion:"0.1",
+    streamingAssetsUrl:"StreamingAssets",companyName:"Haengun Studio",productName:"운빨거상전",productVersion:"0.1",
     devicePixelRatio:Math.min(window.devicePixelRatio||1,2),
     showBanner:(m,t)=>{if(t==='error')err.textContent=m;console.log('[unity]',t,m);}
   },p=>{fill.style.width=Math.round(p*100)+'%';})

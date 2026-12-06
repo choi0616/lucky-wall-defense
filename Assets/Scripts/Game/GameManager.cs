@@ -1,0 +1,270 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// 한 판의 상태(코인·신수석·난이도·승패)와 각 매니저를 묶고, 터치 입력을 처리한다.
+public class GameManager : MonoBehaviour
+{
+    public static GameManager I;
+
+    public enum State { Title, Playing, Trading, Won, Lost }
+    public State state = State.Title;
+    public bool IsPlaying => state == State.Playing;
+
+    public int Coins;
+    public int Stones;
+    public DifficultyConfig Difficulty;
+    public string EndReason;
+    public int Speed = 1;
+    public bool Paused;
+
+    public readonly List<Monster> Monsters = new List<Monster>();
+    public GridManager Grid;
+    public UnitManager Units;
+    public WaveManager Waves;
+    public TradeManager Trade;
+    public GuildManager Guild;
+
+    public Unit Selected;
+    public Unit Dragged;
+    Vector3 pressWorld;
+    bool pressing;
+    Unit pressUnit;
+
+    // 화면 글자
+    public struct FloatMsg { public Vector3 pos; public string text; public Color color; public float born, life, scale; }
+    public readonly List<FloatMsg> Floats = new List<FloatMsg>();
+    public string ToastText;
+    public float ToastUntil;
+
+    Camera cam;
+    SpriteRenderer rangeRing;
+    public Hud Hud;
+
+    void Awake()
+    {
+        I = this;
+        GameDB.Load();
+        cam = Camera.main;
+        Grid = new GridManager();
+        Units = new UnitManager(Grid);
+        Waves = new WaveManager();
+        Trade = new TradeManager();
+        Guild = new GuildManager();
+        Difficulty = GameDB.Difficulties[0];
+        BoardView.Build();
+        rangeRing = Visuals.MakeSprite("Range", null, IconFactory.RangeRing, new Color(1f, 1f, 0.8f, 0.8f), 1f, 9);
+        rangeRing.enabled = false;
+        Hud = gameObject.AddComponent<Hud>();
+    }
+
+    // ---------- 판 시작/끝 ----------
+    public void NewGame(int difficultyIndex)
+    {
+        Difficulty = GameDB.Difficulties[Mathf.Clamp(difficultyIndex, 0, GameDB.Difficulties.Length - 1)];
+        foreach (var m in Monsters) if (m != null) Destroy(m.gameObject);
+        Monsters.Clear();
+        Grid.Clear();
+        Units.Reset(); Waves.Reset(); Trade.Reset(); Guild.Reset();
+        Grid.Capacity = Guild.Capacity;
+        Coins = GameDB.Balance.startCoins;
+        Stones = GameDB.Balance.startStones;
+        Selected = null; Dragged = null; Paused = false;
+        Floats.Clear();
+        SetSpeed(1);
+        state = State.Playing;
+        Waves.StartNext();
+    }
+
+    public void Lose(string reason)
+    {
+        if (state != State.Playing) return;
+        state = State.Lost;
+        EndReason = reason;
+        SaveBest();
+        Time.timeScale = 1f;
+    }
+
+    public void Win()
+    {
+        state = State.Won;
+        EndReason = "50웨이브 최종 보스를 쓰러뜨렸어요!";
+        SaveBest();
+        Time.timeScale = 1f;
+    }
+
+    void SaveBest()
+    {
+        string key = "best_" + Difficulty.level;
+        int reached = state == State.Won ? 51 : Waves.Wave;
+        if (reached > PlayerPrefs.GetInt(key, 0)) { PlayerPrefs.SetInt(key, reached); PlayerPrefs.Save(); }
+    }
+
+    public int Best(int level) => PlayerPrefs.GetInt("best_" + level, 0);
+
+    public void ToTitle()
+    {
+        foreach (var m in Monsters) if (m != null) Destroy(m.gameObject);
+        Monsters.Clear();
+        Grid.Clear();
+        state = State.Title;
+        Time.timeScale = 1f;
+    }
+
+    // ---------- 보부상 ----------
+    public void OpenTrade(bool settleOnly)
+    {
+        state = State.Trading;
+        Trade.OpenVisit(settleOnly);
+        Time.timeScale = 1f;
+    }
+
+    public void CloseTrade()
+    {
+        Trade.Close();
+        if (state != State.Trading) return;
+        state = State.Playing;
+        SetSpeed(Speed);
+        Waves.StartNext();
+    }
+
+    public void SetSpeed(int s)
+    {
+        Speed = Mathf.Clamp(s, 1, 3);
+        Time.timeScale = Paused ? 0f : Speed;
+    }
+
+    public void TogglePause()
+    {
+        Paused = !Paused;
+        SetSpeed(Speed);
+    }
+
+    // ---------- 매 프레임 ----------
+    void Update()
+    {
+        Monsters.RemoveAll(m => m == null || !m.Alive);
+        FitCamera();
+
+        if (state == State.Trading)
+        {
+            if (Trade.Tick(Time.unscaledDeltaTime)) CloseTrade();
+        }
+        if (state == State.Playing) Waves.Update(Time.deltaTime);
+        if (state == State.Playing || state == State.Trading) HandleInput();
+
+        for (int i = Floats.Count - 1; i >= 0; i--)
+            if (Time.unscaledTime - Floats[i].born > Floats[i].life) Floats.RemoveAt(i);
+
+        if (Selected != null)
+        {
+            rangeRing.enabled = true;
+            rangeRing.transform.position = Selected.transform.position;
+            rangeRing.transform.localScale = Vector3.one * Selected.data.range * 2f;
+        }
+        else rangeRing.enabled = false;
+    }
+
+    // 화면 비율이 달라도 판 전체가 보이도록 카메라를 맞춘다 (Hud와 같은 기준: 가로 540, 1월드=60)
+    void FitCamera()
+    {
+        float aspect = (float)Screen.width / Mathf.Max(1, Screen.height);
+        float virtH = 540f / aspect;
+        cam.orthographicSize = virtH / 60f / 2f;
+        float top = BoardView.TopWorld + Hud.TopBar / 60f;
+        cam.transform.position = new Vector3(0f, top - cam.orthographicSize, -10f);
+    }
+
+    // ---------- 터치 ----------
+    void HandleInput()
+    {
+        if (Input.GetMouseButtonDown(0))
+        {
+            Vector2 gp = Hud.ScreenToVirtual(Input.mousePosition);
+            if (Hud.BlocksPointer(gp)) return;
+            pressWorld = cam.ScreenToWorldPoint(Input.mousePosition); pressWorld.z = 0;
+            pressing = true;
+            pressUnit = BoardLayout.WorldToCell(pressWorld, out var c) ? Grid.At(c) : null;
+        }
+        if (!pressing) return;
+
+        Vector3 w = cam.ScreenToWorldPoint(Input.mousePosition); w.z = 0;
+        if (Input.GetMouseButton(0))
+        {
+            if (pressUnit != null && Dragged == null && (w - pressWorld).magnitude > 0.25f)
+            {
+                Dragged = pressUnit;
+                Selected = pressUnit;
+            }
+            if (Dragged != null) Dragged.transform.position = w + new Vector3(0, 0.3f, 0);
+        }
+        if (Input.GetMouseButtonUp(0))
+        {
+            pressing = false;
+            if (Dragged != null)
+            {
+                if (BoardLayout.WorldToCell(w + new Vector3(0, 0.3f, 0), out var to)) Grid.MoveOrSwap(Dragged, to);
+                else Dragged.transform.position = BoardLayout.CellPos(Dragged.cell);
+                Dragged = null;
+            }
+            else Selected = (pressUnit == null || Selected == pressUnit) ? null : pressUnit;
+            pressUnit = null;
+        }
+    }
+
+    // ---------- 전투 도우미 ----------
+    public float DamageFor(Unit u)
+    {
+        float dmg = u.data.attack * Guild.DamageMul(u.data.Tier);
+        float aura = 0f;
+        foreach (var n in Grid.Neighbors(u.cell)) aura += n.data.aura;
+        return dmg * (1f + aura);
+    }
+
+    public List<Monster> MonstersInRange(Vector3 p, float r)
+    {
+        var list = new List<Monster>(); float r2 = r * r;
+        foreach (var m in Monsters)
+            if (m.Alive && (m.transform.position - p).sqrMagnitude <= r2) list.Add(m);
+        return list;
+    }
+
+    public Monster NearestMonster(Vector3 p, float r, HashSet<Monster> exclude)
+    {
+        Monster best = null; float bestD = r * r;
+        foreach (var m in Monsters)
+        {
+            if (!m.Alive || exclude.Contains(m)) continue;
+            float d = (m.transform.position - p).sqrMagnitude;
+            if (d <= bestD) { bestD = d; best = m; }
+        }
+        return best;
+    }
+
+    public List<Monster> MonstersNearSegment(Vector3 a, Vector3 b, float r)
+    {
+        var list = new List<Monster>();
+        Vector3 ab = b - a;
+        float len2 = Mathf.Max(0.0001f, ab.sqrMagnitude);
+        foreach (var m in Monsters)
+        {
+            if (!m.Alive) continue;
+            Vector3 p = m.transform.position;
+            float t = Mathf.Clamp01(Vector3.Dot(p - a, ab) / len2);
+            if ((a + ab * t - p).sqrMagnitude <= r * r) list.Add(m);
+        }
+        return list;
+    }
+
+    // ---------- 글자 ----------
+    public void FloatText(Vector3 pos, string text, Color color, float scale = 1f)
+    {
+        if (Floats.Count > 60) return;
+        Floats.Add(new FloatMsg { pos = pos, text = text, color = color, born = Time.unscaledTime, life = 0.9f, scale = scale });
+    }
+
+    public void Toast(string text)
+    {
+        ToastText = text;
+        ToastUntil = Time.unscaledTime + 2.6f;
+    }
+}
