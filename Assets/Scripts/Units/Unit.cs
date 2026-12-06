@@ -11,6 +11,34 @@ public class Unit : MonoBehaviour
     Transform visual;
     SpriteRenderer glow, rays;
 
+    // ---------- 공격 모션 ----------
+    enum Motion { Swing, Thrust, Bow, Gun, Magic, Lunge }
+    Motion motion;
+    Transform body, weaponT;          // 몸과 무기를 따로 움직인다 (그림이 있을 때)
+    Vector3 bodyBase, weaponBase;
+    float animT = -1f, animDur = 0.35f;
+    Vector3 animDir = Vector3.right;
+    float facing = 1f;
+
+    // 그림 좌표(512)에서 오른손 위치 → 스프라이트 기준점
+    static readonly Vector2 HandPivot = new Vector2(334f / 512f, 1f - 246f / 512f);
+    const float CharScale = 1.02f;
+    static readonly Vector3 CharOffset = new Vector3(0, 0.08f, 0);
+
+    static Motion MotionFor(UnitData d)
+    {
+        switch (d.icon)
+        {
+            case "spear": case "claw": return Motion.Thrust;
+            case "bow": return Motion.Bow;
+            case "musket": case "cannon": return Motion.Gun;
+            case "talisman": case "fan": case "wing": case "flag": case "mask": return Motion.Magic;
+            case "turtle": case "firecart": case "dragon": case "beast": return Motion.Lunge;
+        }
+        if (d.Attack == AttackType.Chain) return Motion.Magic;
+        return Motion.Swing;
+    }
+
     public void Init(UnitData d)
     {
         data = d;
@@ -27,9 +55,28 @@ public class Unit : MonoBehaviour
         }
         if (tier == 3)
             rays = Visuals.MakeSprite("Rays", visual, IconFactory.Rays, new Color(1f, 0.9f, 0.5f, 0.5f), 1.6f, 4);
+        motion = MotionFor(d);
         var token = Art.Get("unit_" + d.id);
-        if (token != null)
-            Visuals.MakeSprite("Character", visual, token, Color.white, 1.02f, 6).transform.localPosition = new Vector3(0, 0.08f, 0);
+        var bodyArt = Art.Get("unit_" + d.id + "_body");
+        var wpnArt = Art.GetPivot("unit_" + d.id + "_wpn", HandPivot);
+        if (bodyArt != null && wpnArt != null)
+        {
+            // 몸 + 손에 든 무기 (활·깃발은 등 뒤라 몸 아래에 그린다)
+            bool back = d.icon == "bow" || d.icon == "flag";
+            var b = Visuals.MakeSprite("Body", visual, bodyArt, Color.white, CharScale, 6);
+            b.transform.localPosition = CharOffset;
+            var w = Visuals.MakeSprite("Weapon", visual, wpnArt, Color.white, CharScale, back ? 5 : 7);
+            w.transform.localPosition = CharOffset + new Vector3((HandPivot.x - 0.5f) * CharScale, (HandPivot.y - 0.5f) * CharScale, 0);
+            body = b.transform; weaponT = w.transform;
+            bodyBase = body.localPosition; weaponBase = weaponT.localPosition;
+        }
+        else if (token != null)
+        {
+            var b = Visuals.MakeSprite("Character", visual, token, Color.white, CharScale, 6);
+            b.transform.localPosition = CharOffset;
+            body = b.transform; bodyBase = body.localPosition;
+            if (motion != Motion.Magic) motion = Motion.Lunge;
+        }
         else
         {
             Visuals.MakeSprite("Disc", visual, IconFactory.Disc, d.Tint, 0.82f, 5);
@@ -47,9 +94,10 @@ public class Unit : MonoBehaviour
         {
             punch = Mathf.MoveTowards(punch, 0f, Time.deltaTime * 2.5f);
             float s = 1f + (punch < 0 ? punch : Mathf.Sin(punch * Mathf.PI) * 0.12f);
-            visual.localScale = Vector3.one * s;
+            visual.localScale = new Vector3(s * facing, s, 1f);
         }
         if (rays != null) rays.transform.Rotate(0, 0, 25f * Time.deltaTime);
+        Animate();
         if (glow != null)
         {
             var c = glow.color; c.a = 0.4f + Mathf.Sin(Time.time * 3f + cell.x) * 0.12f; glow.color = c;
@@ -95,9 +143,109 @@ public class Unit : MonoBehaviour
     }
 
     // ---------- 공격 ----------
+    void StartMotion(Monster target)
+    {
+        animDir = (target.transform.position - transform.position);
+        animDir.z = 0;
+        animDir = animDir.sqrMagnitude > 0.0001f ? animDir.normalized : Vector3.right;
+        // 적 쪽을 바라보게 좌우 뒤집기
+        if (Mathf.Abs(animDir.x) > 0.15f) facing = animDir.x >= 0 ? 1f : -1f;
+        var sc = visual.localScale; sc.x = Mathf.Abs(sc.x) * facing; visual.localScale = sc;
+        animDur = Mathf.Clamp(data.interval * 0.8f, 0.18f, 0.45f);
+        animT = 0f;
+        if (motion == Motion.Gun && weaponT != null)
+            Visuals.Burst(weaponT.position + animDir * 0.35f, 0.05f, 0.35f, new Color(1f, 0.85f, 0.4f, 0.9f), 0.12f);
+    }
+
+    // 동작별 움직임: 0→1 진행도 k로 몸/무기 위치·회전을 정한다
+    void Animate()
+    {
+        if (body == null) return;
+        if (animT < 0f)
+        {
+            // 쉬는 동안 아주 살짝 숨쉬기
+            float br = Mathf.Sin(Time.time * 2.2f + cell.x * 1.3f + cell.y) * 0.008f;
+            body.localPosition = bodyBase + new Vector3(0, br, 0);
+            if (weaponT != null) { weaponT.localPosition = weaponBase + new Vector3(0, br, 0); weaponT.localRotation = Quaternion.identity; }
+            return;
+        }
+        animT += Time.deltaTime;
+        float k = Mathf.Clamp01(animT / animDur);
+        // 바라보는 방향 기준 로컬 방향 (visual이 뒤집혀 있으므로 x에 facing을 곱함)
+        Vector3 d = new Vector3(animDir.x * facing, animDir.y, 0);
+        Vector3 bOff = Vector3.zero, wOff = Vector3.zero;
+        float wRot = 0f, bScaleY = 1f;
+        switch (motion)
+        {
+            case Motion.Swing:
+            {
+                // 들어올렸다가(+) 크게 내려베기(-)
+                if (k < 0.3f) wRot = 45f * (k / 0.3f);
+                else
+                {
+                    float cut = Mathf.Sin(Mathf.Clamp01((k - 0.3f) / 0.45f) * Mathf.PI * 0.5f);
+                    float back = k > 0.75f ? (k - 0.75f) / 0.25f : 0f;
+                    wRot = Mathf.Lerp(45f, -95f, cut) * (1f - back);
+                }
+                bOff = d * 0.1f * Mathf.Sin(k * Mathf.PI);
+                break;
+            }
+            case Motion.Thrust:
+            {
+                float s = k < 0.35f ? -0.3f * (k / 0.35f) : Mathf.Sin((k - 0.35f) / 0.65f * Mathf.PI);
+                wOff = d * 0.22f * s;
+                bOff = d * 0.07f * Mathf.Max(0f, s);
+                break;
+            }
+            case Motion.Bow:
+            {
+                // 시위를 당겼다(몸 움츠림) 놓기
+                float draw = k < 0.6f ? k / 0.6f : 1f - (k - 0.6f) / 0.4f;
+                bScaleY = 1f - 0.04f * draw;
+                bOff = -d * 0.04f * draw;
+                wOff = -d * 0.05f * draw;
+                break;
+            }
+            case Motion.Gun:
+            {
+                float r = Mathf.Exp(-k * 6f) * (1f - Mathf.Exp(-k * 60f));
+                bOff = -d * 0.07f * r;
+                wOff = -d * 0.08f * r;
+                wRot = 20f * r;
+                break;
+            }
+            case Motion.Magic:
+            {
+                float h = Mathf.Sin(k * Mathf.PI);
+                bOff = new Vector3(0, 0.07f * h, 0);
+                wOff = new Vector3(0, 0.1f * h, 0);
+                wRot = 35f * h;
+                bScaleY = 1f + 0.04f * h;
+                break;
+            }
+            case Motion.Lunge:
+            {
+                float h = Mathf.Sin(k * Mathf.PI);
+                bOff = d * 0.16f * h;
+                bScaleY = 1f + 0.06f * h;
+                wOff = bOff;
+                break;
+            }
+        }
+        body.localPosition = bodyBase + bOff;
+        body.localScale = new Vector3(CharScale, CharScale * bScaleY, 1f);
+        if (weaponT != null)
+        {
+            weaponT.localPosition = weaponBase + bOff + wOff;
+            weaponT.localRotation = Quaternion.Euler(0, 0, wRot);
+        }
+        if (k >= 1f) animT = -1f;
+    }
+
     void Attack(Monster target)
     {
         punch = 0.01f;
+        StartMotion(target);
         float dmg = GameManager.I.DamageFor(this);
         Vector3 from = transform.position;
         Color col = Color.Lerp(data.Tint, Color.white, 0.35f);

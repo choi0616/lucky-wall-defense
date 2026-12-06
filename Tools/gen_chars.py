@@ -113,11 +113,14 @@ class Canvas:
         self.rgb, self.a = G.over(self.rgb, self.a, G.clamp(rgb), a)
         self.union = np.maximum(self.union, G.clamp(tf(sub.union)))
 
-    def finish(self, name, size=256, outline=4, outline_alpha=1.0):
-        # 전체 외곽선
+    def compose(self, outline=4, outline_alpha=1.0):
         ol = G.blur(G.dilate((self.union > 0.5).astype(float), max(1, int(P(outline)))), 1.0) * outline_alpha
         rgb, a = G.over(np.zeros((N, N, 3)), np.zeros((N, N)), np.broadcast_to(G.hexc("#1c120c"), (N, N, 3)), ol)
-        rgb, a = G.over(rgb, a, self.rgb, self.a)
+        return G.over(rgb, a, self.rgb, self.a)
+
+    def finish(self, name, size=256, outline=4, outline_alpha=1.0):
+        # 전체 외곽선
+        rgb, a = self.compose(outline, outline_alpha)
         # 받침 그림자는 외곽선 밖
         G.save(name, rgb, a, size)
 
@@ -545,8 +548,8 @@ def figure_real(name, robe, hat, weapon_spec=None, skin=SKIN, mood="normal", hai
         wsp["cx"] = RH[0] + (wsp["cx"] - 362) * 0.8
         wsp["cy"] = RH[1] + (wsp["cy"] - 330) * 0.8
         wsp["size"] = wsp["size"] * 0.85
-    if weapon_spec and weapon_spec.get("back"):
-        weapon(cv, **wsp)
+    wcv = Canvas()  # 무기만 (공격 모션용으로 따로 저장)
+    w_back = bool(weapon_spec and weapon_spec.get("back"))
     if prop:
         prop(cv, "back")
     # 다리 + 신발
@@ -586,8 +589,8 @@ def figure_real(name, robe, hat, weapon_spec=None, skin=SKIN, mood="normal", hai
     sleeve = skin if bare else robe
     cv.part(line([(208, 148), (196, 200), LH], 22), sleeve, gloss=0.1, **lw)
     cv.part(line([(304, 148), (322, 200), RH], 22), sleeve, gloss=0.1, **lw)
-    if weapon_spec and not weapon_spec.get("back"):
-        weapon(cv, **wsp)
+    if weapon_spec:
+        weapon(wcv, **wsp)
     if prop:
         prop(cv, "front")
     for hx, hy in (LH, RH):
@@ -608,7 +611,19 @@ def figure_real(name, robe, hat, weapon_spec=None, skin=SKIN, mood="normal", hai
     if extra:
         extra(hc)
     cv.merge(hc, 0.36, (256, 274), (256, 140))
-    cv.finish(name, size, outline=1.3, outline_alpha=0.75)
+    brgb, ba = cv.compose(1.3, 0.75)
+    if not weapon_spec:
+        G.save(name, brgb, ba, size)
+        return
+    wrgb, wa = wcv.compose(1.3, 0.75)
+    if w_back:
+        frgb, fa = G.over(wrgb, wa, brgb, ba)
+    else:
+        frgb, fa = G.over(brgb, ba, wrgb, wa)
+    G.save(name, frgb, fa, size)
+    if name.startswith("unit_"):
+        G.save(name + "_body", brgb, ba, size)
+        G.save(name + "_wpn", wrgb, wa, size)
 
 
 REAL = True

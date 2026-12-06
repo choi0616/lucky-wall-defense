@@ -21,6 +21,17 @@ public static class Art
         return t;
     }
 
+    // 기준점(pivot)을 지정한 스프라이트 (무기를 손 위치 기준으로 돌릴 때)
+    public static Sprite GetPivot(string name, Vector2 pivot)
+    {
+        string key = name + "|pivot|" + pivot;
+        if (sprites.TryGetValue(key, out var s)) return s;
+        var t = Tex(name);
+        s = t == null ? null : Sprite.Create(t, new Rect(0, 0, t.width, t.height), pivot, t.width, 0, SpriteMeshType.FullRect);
+        sprites[key] = s;
+        return s;
+    }
+
     // unitsWide: 그림 가로가 월드 좌표로 몇 칸인지 (기본 1칸 → 크기는 MakeSprite의 scale로 정함)
     public static Sprite Get(string name, float unitsWide = 1f, bool repeat = false)
     {
