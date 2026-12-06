@@ -29,7 +29,6 @@ public static class BuildScript
 
         PlayerSettings.companyName = "Haengun Studio";
         PlayerSettings.productName = "행운의 성벽";
-        PlayerSettings.defaultScreenOrientation = UIOrientation.Portrait;
         PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled; // GitHub Pages에서 바로 열리도록
         PlayerSettings.SplashScreen.show = false;
 
