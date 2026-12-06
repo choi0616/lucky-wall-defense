@@ -1,0 +1,56 @@
+"""단색(흰/회색) 배경을 지우고 캐릭터만 잘라 정사각 PNG로 저장.
+배경은 가장자리에서 이어진, 배경색과 비슷한 영역으로 판단한다(외부 모델 없이 동작).
+사용: python3 cutout.py 입력.png 출력.png [입력2 출력2 ...] [크기]"""
+import sys
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+
+
+def cut(src, dst, size=512, tol=16.0):
+    im = np.asarray(Image.open(src).convert("RGB")).astype(np.float32)
+    h, w, _ = im.shape
+    # 행마다 좌우 가장자리 색으로 배경 그라데이션 추정
+    edge = np.concatenate([im[:, :12], im[:, -12:]], axis=1)
+    bg = np.median(edge, axis=1)[:, None, :]
+    d = np.sqrt(((im - bg) ** 2).sum(-1))
+    # 바닥 그림자: 채도가 낮고 배경보다 약간 어두운 회색도 배경 후보
+    sat = im.max(-1) - im.min(-1)
+    lum = im.mean(-1) - bg.mean(-1)
+    cand = (d < tol) | ((sat < 14) & (lum > -75) & (lum < 6))
+    lab, _ = ndimage.label(cand)
+    border = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
+    border = border[border > 0]
+    bgmask = np.isin(lab, border)
+    fg = ~bgmask
+    fg = ndimage.binary_opening(fg, iterations=1)
+    # 작은 조각 제거: 가장 큰 덩어리 + 그 근처 덩어리만
+    lab2, n = ndimage.label(fg)
+    if n > 1:
+        sizes = ndimage.sum(fg, lab2, range(1, n + 1))
+        keep = np.isin(lab2, np.where(sizes > sizes.max() * 0.01)[0] + 1)
+        fg = keep
+    fg = ndimage.binary_fill_holes(fg) & (fg | (d > tol * 0.6))
+    # 부드러운 가장자리 + 배경색 번짐 제거
+    a = ndimage.gaussian_filter(fg.astype(np.float32), 0.8)
+    a = np.clip((a - 0.15) / 0.7, 0, 1)
+    rgb = np.clip((im - bg * (1 - a[..., None])) / np.maximum(a[..., None], 0.35), 0, 255)
+    rgb = np.where(a[..., None] > 0.98, im, rgb)
+    out = Image.fromarray(np.dstack([rgb, a * 255]).astype(np.uint8), "RGBA")
+    bb = out.getbbox()
+    out = out.crop(bb)
+    cw, ch = out.size
+    s = int(max(cw, ch) * 1.04)
+    c = Image.new("RGBA", (s, s))
+    c.paste(out, ((s - cw) // 2, s - ch - int(s * 0.02)), out)
+    c.resize((size, size), Image.LANCZOS).save(dst)
+    print(dst, bb)
+
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    size = 512
+    if len(args) % 2:
+        size = int(args.pop())
+    for s, d in zip(args[::2], args[1::2]):
+        cut(s, d, size)
