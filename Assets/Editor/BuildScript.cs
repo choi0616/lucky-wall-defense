@@ -29,6 +29,7 @@ public static class BuildScript
 
         PlayerSettings.companyName = "Haengun Studio";
         PlayerSettings.productName = "행운의 성벽";
+        PlayerSettings.WebGL.template = "PROJECT:Portrait"; // 세로 화면용 페이지
         PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled; // GitHub Pages에서 바로 열리도록
         PlayerSettings.SplashScreen.show = false;
 
