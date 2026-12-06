@@ -1,0 +1,11 @@
+유닛·몬스터 그림의 실루엣 (Tools/icons/*.svg)
+
+출처: game-icons.net (https://game-icons.net)
+제작: Lorc, Delapouite 외 game-icons.net 기여자
+라이선스: Creative Commons Attribution 3.0 Unported (CC BY 3.0)
+  https://creativecommons.org/licenses/by/3.0/
+
+원본 실루엣에 색, 입체감, 테두리, 메달 틀을 더해 Tools/gen_art.py로 새 그림을 만들었다.
+게임 안 크레딧(도움말 등)에 위 출처 표기가 필요하다.
+
+그 밖의 그림(바닥, 성벽, 나무, 바위, 장독, UI 판넬)은 Tools/gen_art.py가 직접 그린 것이다.

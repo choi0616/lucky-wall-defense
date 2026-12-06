@@ -17,8 +17,8 @@ public class Hud : MonoBehaviour
 
     GameManager gm;
     Font font;
-    Texture2D round, white;
-    GUIStyle box, btn, txt;
+    Texture2D round, white, band;
+    GUIStyle box, btn, txt, panel;
     readonly Dictionary<int, GUIStyle> sized = new Dictionary<int, GUIStyle>();
 
     static readonly Color Gold = new Color(1f, 0.84f, 0.35f);
@@ -37,6 +37,7 @@ public class Hud : MonoBehaviour
         font = Resources.Load<Font>("GameFont");
         white = Texture2D.whiteTexture;
         round = MakeRound(32, 10);
+        band = Art.Tex("ui_dancheong", true);
     }
 
     static Texture2D MakeRound(int size, float r)
@@ -62,10 +63,16 @@ public class Hud : MonoBehaviour
     void InitStyles()
     {
         if (box != null) return;
-        box = new GUIStyle { normal = { background = round }, border = new RectOffset(11, 11, 11, 11) };
-        btn = new GUIStyle(box) { font = font, fontSize = 20, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, wordWrap = true, richText = true };
+        // 그림(Resources/Art/ui_*)이 있으면 쓰고, 없으면 코드로 만든 둥근 상자를 쓴다
+        var boxTex = Art.Tex("ui_box") ?? round;
+        var btnTex = Art.Tex("ui_button") ?? round;
+        var panelTex = Art.Tex("ui_panel");
+        box = new GUIStyle { normal = { background = boxTex }, border = boxTex == round ? new RectOffset(11, 11, 11, 11) : new RectOffset(9, 9, 9, 9) };
+        btn = new GUIStyle { normal = { background = btnTex }, border = btnTex == round ? new RectOffset(11, 11, 11, 11) : new RectOffset(18, 18, 18, 18),
+            font = font, fontSize = 20, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, wordWrap = true, richText = true, padding = new RectOffset(4, 4, 2, 4) };
         btn.normal.textColor = btn.hover.textColor = btn.active.textColor = Color.white;
-        btn.hover.background = round; btn.active.background = round;
+        btn.hover.background = btnTex; btn.active.background = btnTex;
+        if (panelTex != null) panel = new GUIStyle { normal = { background = panelTex }, border = new RectOffset(32, 32, 32, 32) };
         txt = new GUIStyle { font = font, fontSize = 18, richText = true, wordWrap = true, alignment = TextAnchor.UpperLeft };
         txt.normal.textColor = Color.white;
     }
@@ -99,9 +106,40 @@ public class Hud : MonoBehaviour
     // ---------- 그리기 도구 ----------
     void Box(Rect r, Color c)
     {
-        var old = GUI.backgroundColor; GUI.backgroundColor = c;
-        GUI.Box(r, GUIContent.none, box);
+        var old = GUI.backgroundColor;
+        // 크고 어두운 상자(창·정보판)는 옻칠 + 금테 판넬로 그린다
+        if (panel != null && r.width >= 180f && r.height >= 90f && c.r + c.g + c.b < 0.75f)
+        {
+            GUI.backgroundColor = new Color(1f, 1f, 1f, c.a);
+            GUI.Box(r, GUIContent.none, panel);
+        }
+        else
+        {
+            GUI.backgroundColor = c;
+            GUI.Box(r, GUIContent.none, box);
+        }
         GUI.backgroundColor = old;
+    }
+
+    // 위·아래 바 배경: 판넬 + 단청 띠
+    void BarBack(Rect r, float bandY)
+    {
+        if (panel == null)
+        {
+            Fill(new Rect(0, Mathf.Max(0, r.y), W, r.height), new Color(0.07f, 0.06f, 0.05f, 0.94f));
+            Fill(new Rect(0, bandY, W, 3), new Color(0.55f, 0.4f, 0.2f));
+            return;
+        }
+        var old = GUI.backgroundColor;
+        GUI.backgroundColor = Color.white;
+        GUI.Box(r, GUIContent.none, panel);
+        GUI.backgroundColor = old;
+        if (band != null)
+        {
+            var br = new Rect(0, bandY - 7, W, 14);
+            Fill(new Rect(br.x, br.y - 1, br.width, br.height + 2), new Color(0.05f, 0.04f, 0.03f));
+            GUI.DrawTextureWithTexCoords(br, band, new Rect(0, 0, br.width / (band.width * br.height / band.height), 1));
+        }
     }
 
     void Fill(Rect r, Color c)
@@ -203,8 +241,7 @@ public class Hud : MonoBehaviour
     // ---------- 위쪽 정보 ----------
     void DrawTop()
     {
-        Fill(new Rect(0, 0, W, TopBar), new Color(0.07f, 0.06f, 0.05f, 0.92f));
-        Fill(new Rect(0, TopBar - 3, W, 3), new Color(0.55f, 0.4f, 0.2f));
+        BarBack(new Rect(-40, -40, W + 80, TopBar + 36), TopBar - 4);
         var w = gm.Waves;
         var diffC = GameDB.Hex(gm.Difficulty.color);
 
@@ -253,8 +290,7 @@ public class Hud : MonoBehaviour
     {
         float top = PanelTop;
         float h = H;
-        Fill(new Rect(0, top, W, h - top), new Color(0.07f, 0.06f, 0.05f, 0.94f));
-        Fill(new Rect(0, top, W, 3), new Color(0.55f, 0.4f, 0.2f));
+        BarBack(new Rect(-40, top + 4, W + 80, h - top + 40), top + 4);
 
         float btnH = 84f;
         float by = h - btnH - 14f;

@@ -26,9 +26,15 @@ public class Unit : MonoBehaviour
         }
         if (tier == 3)
             rays = Visuals.MakeSprite("Rays", visual, IconFactory.Rays, new Color(1f, 0.9f, 0.5f, 0.5f), 1.6f, 4);
-        Visuals.MakeSprite("Disc", visual, IconFactory.Disc, d.Tint, 0.82f, 5);
-        Visuals.MakeSprite("Ring", visual, IconFactory.TierRing(tier), Color.white, 0.9f, 6);
-        Visuals.MakeSprite("Icon", visual, IconFactory.Icon(d.icon), Color.white, 0.56f, 7).transform.localPosition = new Vector3(0, 0.02f, 0);
+        var token = Art.Get("unit_" + d.id);
+        if (token != null)
+            Visuals.MakeSprite("Token", visual, token, Color.white, 0.92f, 6);
+        else
+        {
+            Visuals.MakeSprite("Disc", visual, IconFactory.Disc, d.Tint, 0.82f, 5);
+            Visuals.MakeSprite("Ring", visual, IconFactory.TierRing(tier), Color.white, 0.9f, 6);
+            Visuals.MakeSprite("Icon", visual, IconFactory.Icon(d.icon), Color.white, 0.56f, 7).transform.localPosition = new Vector3(0, 0.02f, 0);
+        }
     }
 
     public void PopIn() { punch = -0.5f; }
