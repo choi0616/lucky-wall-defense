@@ -8,7 +8,9 @@ STYLE = ("cute chibi game character illustration, full body, plain white backgro
          "vibrant colors, mobile game unit art, standing pose")
 NEG = "realistic, 3d render, photo, text, watermark, logo, cropped, out of frame, multiple people, background scenery, blurry, deformed hands"
 def main():
+    global NEG
     name, prompt = sys.argv[1], sys.argv[2]
+    if "|" in prompt: prompt, extra = prompt.split("|", 1); NEG = extra + ", " + NEG
     seeds = [int(s) for s in sys.argv[3:]] or [1]
     torch.set_num_threads(4)
     pipe = StableDiffusionXLPipeline.from_pretrained("/tmp/hf/models--stabilityai--stable-diffusion-xl-base-1.0/snapshots/462165984030d82259a11f4367a4eed129e94a7b",
