@@ -520,17 +520,33 @@ def floor_tile():
 
 # ---------------------------------------------------------------- 장식
 def tree(name, seed, pine=True):
+    """쿼터뷰 나무: 아래 줄기 + 위쪽 잎 덩이."""
     n = 512
     rng = random.Random(seed)
     rgb = np.zeros((n, n, 3))
     a = np.zeros((n, n))
     yy, xx = np.mgrid[0:n, 0:n]
+    # 땅 그림자
+    gsh = blur(clamp(1 - np.sqrt(((xx - 270) / 150.0) ** 2 + ((yy - 470) / 34.0) ** 2)) * 3, 6) * 0.45
+    rgb, a = over(rgb, a, np.zeros((n, n, 3)), clamp(gsh))
+    # 줄기 (살짝 휜 소나무 줄기)
+    tr = np.zeros((n, n))
+    for k in range(60):
+        t = k / 59
+        cx = 256 + math.sin(t * 2.2 + seed) * 14
+        cy = 470 - t * 200
+        w = 26 - t * 10
+        tr = np.maximum(tr, clamp(w - np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2)))
+    tr = clamp(tr)
+    bark = mix(hexc("#3a2414"), hexc("#8a5a34"), clamp((256 - xx) / 40 + 0.5)) * (0.85 + 0.3 * fft_noise(n, 0.7, seed + 9))[..., None]
+    rgb, a = over(rgb, a, np.broadcast_to(hexc("#140c08"), (n, n, 3)), blur(dilate((tr > 0.5).astype(float), 4), 1))
+    rgb, a = over(rgb, a, bark, tr)
     blobs = []
     for i in range(14):
         ang = rng.uniform(0, math.tau)
         dist = rng.uniform(0, 0.5) ** 0.8
-        blobs.append((n / 2 + math.cos(ang) * dist * n * 0.3, n / 2 + math.sin(ang) * dist * n * 0.3,
-                      rng.uniform(0.15, 0.24) * n))
+        blobs.append((n / 2 + math.cos(ang) * dist * n * 0.32, n * 0.36 + math.sin(ang) * dist * n * 0.2,
+                      rng.uniform(0.13, 0.2) * n))
     blobs.sort(key=lambda b: b[1] - b[0] * 0.3)  # 아래쪽(그림자쪽) 먼저
     if pine:
         dark, lightc = hexc("#173a2a"), hexc("#5e9a52")
@@ -553,10 +569,7 @@ def tree(name, seed, pine=True):
         sh = clamp((1.15 - np.sqrt((xx - bx - br * 0.12) ** 2 + (yy - by - br * 0.18) ** 2) / br) * 3) * 0.35
         rgb = mix(rgb, rgb * 0.5, sh * a)
         rgb, a = over(rgb, a, col, ba)
-    out_rgb, out_a = over(np.zeros((n, n, 3)), np.zeros((n, n)), np.broadcast_to(hexc("#0e1e12"), (n, n, 3)),
-                          blur(dilate((a > 0.5).astype(float), 3), 1) * 0.9)
-    out_rgb, out_a = over(out_rgb, out_a, rgb, a)
-    save(name, out_rgb, out_a, 192)
+    save(name, rgb, a, 192)
 
 
 def rock(name, seed):
@@ -607,6 +620,58 @@ def jars():
         rgb, a = over(rgb, a, np.broadcast_to(hexc("#1a0e08"), (n, n, 3)), clamp((1.08 - dl) * rr * 0.3) * 0.8)
         rgb, a = over(rgb, a, lid, la)
     save("jars", rgb, a, 160)
+
+
+def gate():
+    """출발 지점 기와지붕 문 (쿼터뷰)."""
+    n = 512
+    yy, xx = np.mgrid[0:n, 0:n].astype(float)
+    rgb = np.zeros((n, n, 3))
+    a = np.zeros((n, n))
+
+    def put(mask, col, gloss=0.0, line=True):
+        nonlocal rgb, a
+        mask = clamp(mask)
+        h = blur(mask, 6)
+        nx, ny, nz = heights_normal(h, 24)
+        l = lambert(nx, ny, nz)
+        c = col * (0.6 + 0.5 * l)[..., None] + spec(nx, ny, nz, 30)[..., None] * gloss
+        if line:
+            er = ndimage.grey_erosion(mask, size=(5, 5))
+            c = mix(c, col * 0.35, blur(clamp(mask - er), 0.7))
+        rgb, a = over(rgb, a, c, mask)
+
+    def box(x0, y0, x1, y1):
+        return ((xx >= x0) & (xx <= x1) & (yy >= y0) & (yy <= y1)).astype(float)
+
+    sh = blur(box(90, 440, 430, 470), 10) * 0.5
+    rgb, a = over(rgb, a, np.zeros((n, n, 3)), sh)
+    # 돌 기단
+    put(box(100, 430, 412, 462), hexc("#9a9282"))
+    # 붉은 기둥
+    for px in (140, 350):
+        put(box(px, 230, px + 24, 436), hexc("#b0301e"), 0.3)
+    # 단청 들보
+    put(box(118, 220, 396, 250), hexc("#2a7a6a"), 0.2)
+    put(box(126, 228, 388, 236), hexc("#e8c060"), 0.0, False)
+    # 기와 지붕 (처마 끝이 들린 곡선)
+    u = (xx - 256) / 210
+    eave = 214 - 26 * u ** 4 * (np.abs(u) <= 1.25)
+    ridge = 132 - 14 * u ** 4
+    roof = ((np.abs(u) <= 1.18) & (yy <= eave) & (yy >= ridge)).astype(float)
+    roof = blur(roof, 1.0)
+    tiles = 0.5 + 0.5 * np.sin(xx / 7.0)
+    rc = mix(hexc("#1e2228"), hexc("#5a6474"), clamp(0.3 + 0.5 * tiles + (214 - yy) / 160))
+    put(roof, rc, 0.4)
+    # 용마루
+    put(blur(((np.abs(u) <= 0.95) & (np.abs(yy - ridge + 6) <= 10)).astype(float), 1), hexc("#2a2e36"), 0.5)
+    # 현판
+    put(box(220, 236, 292, 266), hexc("#1a1410"))
+    put(box(226, 242, 286, 260), hexc("#c8a040"), 0.5, False)
+    out_rgb, out_a = over(np.zeros((n, n, 3)), np.zeros((n, n)), np.broadcast_to(hexc("#140c08"), (n, n, 3)),
+                          blur(dilate((a > 0.6).astype(float), 3), 1) * 0.9)
+    out_rgb, out_a = over(out_rgb, out_a, rgb, a)
+    save("gate", out_rgb, out_a, 256)
 
 
 def gate_flag():
@@ -770,9 +835,7 @@ def main():
     units = json.load(open(os.path.join(ROOT, "Assets/Resources/Data/units.json")))["units"]
     # 유닛 그림은 Tools/gen_chars.py (캐릭터)가 만든다. 메달(unit_token)은 예비로 남겨 둠.
     grades = json.load(open(os.path.join(ROOT, "Assets/Resources/Data/monster_grades.json")))["grades"]
-    for g in grades:
-        monster("mon_%d" % g["grade"], MON_ICON[g["grade"]], g["color"], grade=g["grade"])
-    monster("mon_boss", "devil-mask", "#b0302a", boss=True, grade=11)
+    # 몬스터는 Tools/gen_chars.py가 만든다 (거상풍 사냥터 몬스터).
     tile_grass()
     tile_road()
     tile_wall()
@@ -786,6 +849,7 @@ def main():
     rock("rock_2", 5)
     jars()
     gate_flag()
+    gate()
     coin()
     ui_panel()
     ui_button()

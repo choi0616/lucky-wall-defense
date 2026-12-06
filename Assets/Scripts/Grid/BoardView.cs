@@ -103,8 +103,15 @@ public static class BoardView
         // 출발 지점 표시
         var gate = Visuals.MakeSprite("Gate", root, IconFactory.Glow, new Color(1f, 0.3f, 0.2f, 0.6f), 1.1f, -1);
         gate.transform.position = BoardLayout.Waypoints[0];
+        var gateArt = Art.Get("gate");
         var flag = Art.Get("gate_flag");
-        if (flag != null)
+        if (gateArt != null)
+        {
+            // 기와지붕 문: 출발 모서리 위에 세운다 (몬스터는 문 앞으로 지나감)
+            var g = Visuals.MakeSprite("GateHouse", root, gateArt, Color.white, 1.15f, 0);
+            g.transform.position = BoardLayout.Waypoints[0] + new Vector3(0.05f, 0.18f, 0);
+        }
+        else if (flag != null)
         {
             var f = Visuals.MakeSprite("GateFlag", root, flag, Color.white, 0.55f, 0);
             f.transform.position = BoardLayout.Waypoints[0] + new Vector3(0.12f, 0.12f, 0);
@@ -113,7 +120,7 @@ public static class BoardView
         Decorate(root, c);
     }
 
-    // 판 바깥 장식: 화면 양옆에 반쯤 걸친 소나무와 바위
+    // 판 바깥 장식: 화면 양옆에 반쯤 걸친 나무(쿼터뷰)와 바위
     static void Decorate(Transform root, Vector2 c)
     {
         var pines = new[] { Art.Get("tree_pine"), Art.Get("tree_pine2"), Art.Get("tree_leaf") };

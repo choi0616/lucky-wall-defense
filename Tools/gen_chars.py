@@ -103,13 +103,23 @@ class Canvas:
         if outline:
             self.union = np.maximum(self.union, mask)
 
-    def finish(self, name):
+    def merge(self, sub, scale, pin, pout):
+        """sub 캔버스를 pin 기준 scale배 줄여 pout 위치에 얹는다 (머리 묶음 축소용)."""
+        inv = 1.0 / scale
+        off = (P(pin[1]) - P(pout[1]) * inv, P(pin[0]) - P(pout[0]) * inv)
+        tf = lambda arr: ndimage.affine_transform(arr, [inv, inv], offset=off, order=1, mode="constant")  # noqa: E731
+        a = G.clamp(tf(sub.a))
+        rgb = np.dstack([tf(sub.rgb[..., i] * sub.a) for i in range(3)]) / np.maximum(a, 1e-4)[..., None]
+        self.rgb, self.a = G.over(self.rgb, self.a, G.clamp(rgb), a)
+        self.union = np.maximum(self.union, G.clamp(tf(sub.union)))
+
+    def finish(self, name, size=256):
         # 전체 외곽선
         ol = G.blur(G.dilate((self.union > 0.5).astype(float), int(P(4))), 1.0)
         rgb, a = G.over(np.zeros((N, N, 3)), np.zeros((N, N)), np.broadcast_to(G.hexc("#1c120c"), (N, N, 3)), ol)
         rgb, a = G.over(rgb, a, self.rgb, self.a)
         # 받침 그림자는 외곽선 밖
-        G.save(name, rgb, np.maximum(a, self.shadow if hasattr(self, "shadow") else 0), 256)
+        G.save(name, rgb, a, size)
 
 
 # ---------------------------------------------------------------- 공통 부품
@@ -199,34 +209,40 @@ def beard(cv, cy=178, color="#2a1c14", long=False):
 
 
 def body(cv, color, collar="#f6f0e4", belt="#3a2a1e", wide=False, armor=None):
-    w0, w1 = (80, 124) if not wide else (92, 140)
-    robe = poly([(256 - w0, 262), (256 + w0, 262), (256 + w1, 412), (256 - w1, 412)])
-    robe = np.maximum(robe, ellipse(256, 410, w1, 18))
-    robe = np.maximum(robe, ellipse(256, 268, w0 + 6, 26))
+    w0, w1 = (70, 104) if not wide else (80, 122)
+    # 바지(다리)
+    cv.part(rrect(214, 368, 246, 424, 10), "#3a3028")
+    cv.part(rrect(266, 368, 298, 424, 10), "#3a3028")
+    robe = poly([(256 - w0, 240), (256 + w0, 240), (256 + w1, 386), (256 - w1, 386)])
+    robe = np.maximum(robe, ellipse(256, 384, w1, 16))
+    robe = np.maximum(robe, ellipse(256, 246, w0 + 6, 24))
     cv.part(robe, color, gloss=0.15)
     if armor:
         # 비늘 갑옷 조각
         y, x = np.mgrid[0:N, 0:N] / K
         scales = (np.sin(x / 9) * np.sin(y / 9) > 0).astype(float)
-        plate = poly([(256 - w0 + 10, 280), (256 + w0 - 10, 280), (256 + w0 + 6, 372), (256 - w0 - 6, 372)])
+        plate = poly([(256 - w0 + 8, 256), (256 + w0 - 8, 256), (256 + w0 + 6, 346), (256 - w0 - 6, 346)])
         ac = G.mix(G.hexc(armor), G.hexc(armor) * 0.7, scales * 0.6)
         cv.part(plate, ac, gloss=0.5, line_w=2.5)
     # 앞섶(동정) V자
-    cv.part(poly([(214, 262), (238, 262), (256, 318), (274, 262), (298, 262), (256, 340)]), collar, line_w=2)
+    cv.part(poly([(222, 240), (242, 240), (256, 290), (270, 240), (290, 240), (256, 310)]), collar, line_w=2)
     # 허리띠
-    cv.part(rrect(256 - w0 - 16, 336, 256 + w0 + 16, 356, 8), belt, line_w=2)
+    cv.part(rrect(256 - w0 - 12, 312, 256 + w0 + 12, 330, 8), belt, line_w=2)
 
 
 def feet(cv, color="#2a1e18"):
-    cv.part(ellipse(222, 420, 28, 16), color, gloss=0.3, line_w=2)
-    cv.part(ellipse(290, 420, 28, 16), color, gloss=0.3, line_w=2)
+    cv.part(ellipse(228, 424, 24, 13), color, gloss=0.3, line_w=2)
+    cv.part(ellipse(284, 424, 24, 13), color, gloss=0.3, line_w=2)
 
 
-def arms(cv, color, skin=SKIN, left=(150, 330), right=(362, 330)):
-    for (hx, hy), sx in ((left, 186), (right, 326)):
-        cv.part(line([(sx, 284), (hx, hy - 8)], 46), color, gloss=0.1)
+HAND_L, HAND_R = (160, 326), (352, 326)
+
+
+def arms(cv, color, skin=SKIN, left=HAND_L, right=HAND_R):
+    for (hx, hy), sx in ((left, 194), (right, 318)):
+        cv.part(line([(sx, 262), (hx, hy - 8)], 38), color, gloss=0.1)
     for hx, hy in (left, right):
-        cv.part(ellipse(hx, hy, 21, 20), skin, line_w=2)
+        cv.part(ellipse(hx, hy, 17, 16), skin, line_w=2)
 
 
 def weapon(cv, name, cx, cy, size, angle=0, color="#c8c8d0", flip=False):
@@ -330,52 +346,141 @@ def hat_crown(cv, cy=178, color="#e8c040", gem="#d82a2a"):  # 천왕 보관
     cv.part(ellipse(256, cy - 92, 16, 16), gem, gloss=0.9)
 
 
-def flame_halo(cv, cy=178, color="#ff6a1a"):  # 명왕 화염 광배
+def flame_halo(cv, cy=150, color="#ff6a1a", rad=150):  # 명왕 화염 광배
     y, x = np.mgrid[0:N, 0:N] / K
     ang = np.arctan2(y - (cy + 40), x - 256)
     r = np.sqrt((x - 256) ** 2 + (y - (cy + 40)) ** 2)
-    rr = 190 + 24 * np.sin(ang * 9) + 10 * np.sin(ang * 17)
-    m = G.clamp((rr - r) * K * 0.5) * (y < cy + 160)
-    col = G.mix(G.hexc("#ffe060"), G.hexc(color), G.clamp(r / 200))
+    rr = rad + 20 * np.sin(ang * 9) + 8 * np.sin(ang * 17)
+    m = G.clamp((rr - r) * K * 0.5) * (y < cy + 130)
+    col = G.mix(G.hexc("#ffe060"), G.hexc(color), G.clamp(r / (rad + 10)))
     cv.part(m, col, gloss=0.1, line_w=2, line_dark=0.6)
 
 
 def wings(cv, color):
     for flip in (False, True):
-        m = icon("feathered-wing", 120 if not flip else 392, 250, 230, 0, flip=not flip)
+        m = icon("feathered-wing", 140 if not flip else 372, 250, 200, 0, flip=not flip)
         cv.part(m, color, gloss=0.3)
 
 
 # ---------------------------------------------------------------- 사람 유닛
-def human(uid, tier, robe, hat, weapon_spec=None, skin=SKIN, mood="normal", hair="#1e1614", extra=None,
-          armor=None, collar="#f6f0e4", beard_kind=None, behind=None, wide=False):
+HEAD_SCALE = 0.62
+
+
+def tone(color, k=0.18):
+    """거상풍 차분한 색: 채도를 조금 낮추고 살짝 어둡게."""
+    c = G.hexc(color) if isinstance(color, str) else np.asarray(color)
+    g = c @ np.array([0.3, 0.59, 0.11])
+    return G.clamp(G.mix(c, np.array([g, g, g]), k) * 0.94)
+
+
+def figure(name, robe, hat, weapon_spec=None, skin=SKIN, mood="normal", hair="#1e1614", extra=None,
+           armor=None, collar="#f6f0e4", beard_kind=None, behind=None, wide=False, tier=None, size=256,
+           pants="#3a3028", shoes="#2a1e18", face_fn=None, back_hair=None, ring=None):
     cv = Canvas()
-    pedestal(cv, tier)
+    if tier:
+        pedestal(cv, tier)
+    else:
+        sh = G.blur(ellipse(256, 430, 120, 22), P(8)) * 0.5
+        cv.rgb, cv.a = G.over(cv.rgb, cv.a, np.zeros((N, N, 3)), sh)
+        if ring:
+            rg = G.clamp(ellipse(256, 428, 118, 26) - ellipse(256, 428, 100, 19))
+            cv.rgb, cv.a = G.over(cv.rgb, cv.a, np.broadcast_to(G.hexc(ring), (N, N, 3)), G.blur(rg, 2) * 0.85)
     if behind:
         behind(cv)
+    if back_hair:  # 긴 머리는 몸 뒤에
+        bh = Canvas()
+        back_hair(bh)
+        cv.merge(bh, HEAD_SCALE, (256, 274), (256, 250))
+    robe = tone(robe)
+    wsp = None
+    if weapon_spec:
+        wsp = {k: v for k, v in weapon_spec.items() if k != "back"}
+        wsp["cx"] = wsp["cx"] - 10
     if weapon_spec and weapon_spec.get("back"):
-        weapon(cv, **{k: v for k, v in weapon_spec.items() if k != "back"})
-    feet(cv)
+        weapon(cv, **wsp)
+    feet(cv, shoes)
     body(cv, robe, collar=collar, armor=armor, wide=wide)
     arms(cv, robe, skin)
     if weapon_spec and not weapon_spec.get("back"):
-        weapon(cv, **{k: v for k, v in weapon_spec.items() if k != "back"})
-        # 손을 무기 위에 다시
-        cv.part(ellipse(362, 330, 21, 20), skin, line_w=2)
-    head_base(cv, skin)
+        weapon(cv, **wsp)
+        cv.part(ellipse(HAND_R[0], HAND_R[1], 17, 16), skin, line_w=2)
+    # 머리 묶음은 크게 그린 뒤 줄여서 목 위에 얹는다 (3등신 비율)
+    hc = Canvas()
+    head_base(hc, skin)
     if hair:
-        hair_cap(cv, hair, bangs=hat not in ("tugu", "kabuto", "beast"))
-    face(cv, mood=mood)
+        hair_cap(hc, hair, bangs=hat not in ("tugu", "kabuto", "beast"))
+    (face_fn or face)(hc, mood=mood)
     if beard_kind:
-        beard(cv, long=beard_kind == "long")
+        beard(hc, long=beard_kind == "long")
     if hat:
-        HATS[hat](cv)
+        HATS[hat](hc)
     if extra:
-        extra(cv)
-    cv.finish("unit_" + uid)
+        extra(hc)
+    cv.merge(hc, HEAD_SCALE, (256, 274), (256, 250))
+    cv.finish(name, size)
+
+
+def skull_face(cv, cy=178, mood=None):
+    ey = cy + 20
+    for ex in (214, 298):
+        cv.part(ellipse(ex, ey, 26, 28), "#1a1010", shade=False, line_w=0, outline=False)
+        cv.part(ellipse(ex, ey + 4, 6, 6), "#ff4a2a", shade=False, line_w=0, outline=False)
+    cv.part(poly([(256, ey + 30), (244, ey + 52), (268, ey + 52)]), "#1a1010", shade=False, line_w=0, outline=False)
+    for tx in range(226, 290, 12):
+        cv.part(rrect(tx, ey + 62, tx + 9, ey + 80, 2), "#f4ecd8", line_w=1.5, outline=False)
+
+
+def ghost_face(cv, cy=178, mood=None):
+    ey = cy + 26
+    cv.part(ellipse(298, ey, 12, 16), "#1a0a10", shade=False, line_w=0, outline=False)
+    cv.part(ellipse(298, ey + 2, 4, 5), "#ff3030", shade=False, line_w=0, outline=False)
+    cv.part(ellipse(256, ey + 38, 9, 6), "#a01818", shade=False, line_w=0, outline=False)
+    # 한쪽 눈을 가리는 앞머리
+    cv.part(poly([(150, cy - 70), (250, cy - 80), (236, cy + 60), (196, cy + 100), (150, cy + 50)]), "#0e0a0e", gloss=0.3)
+
+
+def long_hair(cv, cy=178):
+    cv.part(rrect(136, cy - 70, 376, 470, 70), "#0e0a0e", gloss=0.3)
+
+
+def hat_qing(cv, cy=178):  # 강시: 청나라 관모 + 부적
+    y = np.mgrid[0:N, 0:N][0] / K
+    cv.part(ellipse(256, cy - 62, 128, 26), "#1a1a22", gloss=0.3)
+    cv.part(ellipse(256, cy - 84, 92, 56) * (y < cy - 64), "#2a2a34", gloss=0.3)
+    cv.part(ellipse(256, cy - 140, 16, 14), "#c82a2a", gloss=0.6)
+    cv.part(rrect(228, cy - 70, 284, cy + 64, 4), "#f0d040", line_w=2)
+    for k in range(4):
+        cv.part(line([(244, cy - 50 + k * 28), (268, cy - 36 + k * 28)], 5), "#c02020", shade=False, line_w=0, outline=False)
+
+
+def horns(cv, cy=178, color="#f0e0b0"):
+    cv.part(poly([(196, cy - 70), (166, cy - 160), (226, cy - 84)]), color, gloss=0.6)
+    cv.part(poly([(316, cy - 70), (346, cy - 160), (286, cy - 84)]), color, gloss=0.6)
+
+
+def wild_hair(cv, cy=178, color="#2a1a14"):
+    pts = []
+    for i in range(13):
+        a = math.pi + i * math.pi / 12
+        r = 128 if i % 2 else 100
+        pts.append((256 + math.cos(a) * r, cy - 10 + math.sin(a) * r))
+    cv.part(poly(pts), color, gloss=0.3)
+
+
+def headband(cv, cy=178, color="#c8402a"):
+    cv.part(rrect(150, cy - 56, 362, cy - 36, 8), color, line_w=2)
+
+
+def human(uid, tier, robe, hat, weapon_spec=None, **kw):
+    figure("unit_" + uid, robe, hat, weapon_spec, tier=tier, **kw)
 
 
 HATS = {
+    "qing": hat_qing,
+    "horns": lambda cv: (wild_hair(cv), horns(cv)),
+    "horns_gold": lambda cv: (wild_hair(cv, color="#e8e0f0"), horns(cv, color="#ffd040")),
+    "bandit": lambda cv: (wild_hair(cv), headband(cv)),
+    "rusty": lambda cv: hat_tugu(cv, color="#6a5a4a", plume="#5a2a1a", trim="#8a6a3a"),
     "jeonrip": hat_jeonrip, "tugu": hat_tugu, "jingasa": hat_jingasa, "kabuto": hat_kabuto,
     "topknot": hat_topknot, "daoist": hat_daoist, "scholar": hat_scholar, "cap": hat_cap,
     "spiky": hat_spiky, "beast": hat_beast, "feather": hat_feather, "crown": hat_crown,
@@ -391,10 +496,16 @@ def W(name, cx=380, cy=300, size=210, angle=0, color="#c8ccd8", back=False, flip
     return dict(name=name, cx=cx, cy=cy, size=size, angle=angle, color=color, back=back, flip=flip)
 
 
-def creature(uid, tier, icon_name, color, size=360, cy=250):
+def creature(uid, tier, icon_name, color, size=360, cy=250, name=None, extra_masks=(), out=256):
     cv = Canvas()
-    pedestal(cv, tier)
+    if tier:
+        pedestal(cv, tier)
+    else:
+        sh = G.blur(ellipse(256, 440, 150, 24), P(8)) * 0.5
+        cv.rgb, cv.a = G.over(cv.rgb, cv.a, np.zeros((N, N, 3)), sh)
     m = icon(icon_name, 256, cy, size)
+    for em in extra_masks:
+        m = np.maximum(m, em)
     hull = G.blur(G.fill_holes(m), 1.0)
     detail = G.clamp(hull - m)
     base = G.hexc(color)
@@ -407,7 +518,40 @@ def creature(uid, tier, icon_name, color, size=360, cy=250):
     col = G.mix(col, base * 0.18, G.blur(detail, 1.5))
     cv.rgb, cv.a = G.over(cv.rgb, cv.a, col, hull)
     cv.union = np.maximum(cv.union, hull)
-    cv.finish("unit_" + uid)
+    cv.finish(name or "unit_" + uid, out)
+
+
+def monsters():
+    import json
+    grades = {g["grade"]: g["color"] for g in json.load(open(os.path.join(G.ROOT, "Assets/Resources/Data/monster_grades.json")))["grades"]}
+    gc = lambda g: grades[g]  # noqa: E731
+    # 1 늑대, 2 멧돼지 (동물)
+    creature(None, None, "wolf-head", "#8a8a96", 330, 250, name="mon_1")
+    creature(None, None, "boar", "#7a5a3a", 360, 260, name="mon_2")
+    # 3 산적
+    figure("mon_3", "#6a5a40", "bandit", W("sickle", 372, 300, 170, 0, "#c8ccd8"), mood="angry", beard_kind="short", ring=gc(3))
+    # 4 왜구
+    figure("mon_4", "#4a4058", "topknot", W("katana", 384, 270, 260, 0, "#e0e4ee"), mood="angry", ring=gc(4), collar="#8a2a2a")
+    # 5 강시
+    figure("mon_5", "#2a3a6a", "qing", None, skin="#a8c0a0", mood="closed", ring=gc(5), collar="#c8a040")
+    # 6 해골병사
+    figure("mon_6", "#5a5048", "rusty", W("bone-mace", 380, 290, 200, 0, "#e8e0c8"), skin="#e8e0c8", hair=None,
+           face_fn=skull_face, armor="#6a5a4a", ring=gc(6))
+    # 7 처녀귀신
+    figure("mon_7", "#e4e4ec", None, None, skin="#e8eaf0", hair=None, face_fn=ghost_face, back_hair=long_hair,
+           collar="#ffffff", shoes="#c8c8d0", ring=gc(7))
+    # 8 도깨비
+    figure("mon_8", "#c8902a", "horns", W("spiked-mace", 382, 270, 230, 0, "#8a6a4a"), skin="#d0503a", hair=None,
+           mood="angry", ring=gc(8))
+    # 9 구미호: 여우 + 꼬리 여러 개
+    tails = [icon("fox-tail", 256 + math.sin(math.radians(a)) * 150, 250 - math.cos(math.radians(a)) * 120, 130, -a)
+             for a in (-70, -35, 0, 35, 70)]
+    creature(None, None, "fox", "#e8a050", 300, 300, name="mon_9", extra_masks=tails)
+    # 10 흑호
+    creature(None, None, "tiger", "#d08a3a", 380, 260, name="mon_10")
+    # 보스 대도깨비
+    figure("mon_boss", "#7a2a2a", "horns_gold", W("spiked-mace", 382, 260, 260, 0, "#ffd040"), skin="#4a6ad0",
+           hair=None, mood="angry", armor="#c8a040", behind=lambda cv: flame_halo(cv, color="#ff3a1a"), ring="#ff4a20")
 
 
 def main():
@@ -463,9 +607,12 @@ def main():
           mood="angry", skin="#e86a6a", hair="#ff7a2a", armor="#c8a040", behind=lambda cv: flame_halo(cv, color="#ff3a2a"))
     human("budong", t("budong"), c("budong"), None, W("broadsword", 386, 270, 260, 0, "#e8ecf4"),
           mood="angry", skin="#6a8ae0", hair="#2a1a3a", armor="#c8a040", behind=lambda cv: flame_halo(cv, color="#ff6a1a"))
+    monsters()
     print("chars done")
 
 
 if __name__ == "__main__":
-    only = sys.argv[1:]
-    main()
+    if sys.argv[1:] == ["monsters"]:
+        monsters()
+    else:
+        main()

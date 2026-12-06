@@ -50,7 +50,7 @@ public class Monster : MonoBehaviour
         float size = boss ? 1.25f : 0.5f + this.grade * 0.022f;
         Visuals.MakeSprite("Shadow", transform, IconFactory.Shadow, Color.white, size * 0.9f, 11).transform.localPosition = new Vector3(0, -size * 0.38f, 0);
         var art = Art.Get(boss ? "mon_boss" : "mon_" + this.grade);
-        body = art != null ? Visuals.MakeSprite("Body", transform, art, Color.white, size * (boss ? 1.3f : 1.2f), 12)
+        body = art != null ? Visuals.MakeSprite("Body", transform, art, Color.white, size * (boss ? 1.45f : 1.5f), 12)
                            : Visuals.MakeSprite("Body", transform, IconFactory.Monster(this.grade, boss), Color.white, size, 12);
         tint = Visuals.MakeSprite("Status", transform, IconFactory.Ice, Color.white, size * 1.05f, 13);
         tint.enabled = false;
