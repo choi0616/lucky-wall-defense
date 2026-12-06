@@ -3,10 +3,10 @@
 import sys, torch, time
 from diffusers import StableDiffusionXLPipeline, LCMScheduler
 CACHE = "/tmp/hf"
-STYLE = ("full body shot, plain white background, 2.5D pre-rendered 3D game character, classic korean fantasy MMORPG, "
-         "standing pose, three-quarter view, "
-         "soft studio lighting, detailed costume, game art, high quality")
-NEG = "text, watermark, logo, cropped, out of frame, multiple people, background scenery, blurry, deformed hands"
+STYLE = ("cute chibi game character illustration, full body, plain white background, "
+         "big head small body, 2d hand-painted anime style, clean line art, soft cel shading, "
+         "vibrant colors, mobile game unit art, standing pose")
+NEG = "realistic, 3d render, photo, text, watermark, logo, cropped, out of frame, multiple people, background scenery, blurry, deformed hands"
 def main():
     name, prompt = sys.argv[1], sys.argv[2]
     seeds = [int(s) for s in sys.argv[3:]] or [1]
@@ -18,8 +18,8 @@ def main():
     pipe.fuse_lora()
     for s in seeds:
         t = time.time()
-        img = pipe(prompt + ", " + STYLE, negative_prompt=NEG, num_inference_steps=6,
-                   guidance_scale=1.5, width=768, height=1024,
+        img = pipe(prompt + ", " + STYLE, negative_prompt=NEG, num_inference_steps=8,
+                   guidance_scale=2.0, width=768, height=1024,
                    generator=torch.Generator().manual_seed(s)).images[0]
         img.save(f"/tmp/ai/{name}_{s}.png"); print(name, s, f"{time.time()-t:.0f}s", flush=True)
 if __name__ == "__main__": main()
