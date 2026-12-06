@@ -1,0 +1,124 @@
+{
+ "grades": [
+  {
+   "grade": 1,
+   "label": "초급",
+   "light": 1,
+   "medium": 1,
+   "strong": 1,
+   "special": 1,
+   "resistCooldown": 0.5,
+   "armor": 0,
+   "color": "#7cc46a",
+   "note": "기본 몬스터"
+  },
+  {
+   "grade": 2,
+   "label": "일반",
+   "light": 1,
+   "medium": 1,
+   "strong": 1,
+   "special": 1,
+   "resistCooldown": 0.5,
+   "armor": 0.03,
+   "color": "#9ad05a",
+   "note": ""
+  },
+  {
+   "grade": 3,
+   "label": "중급",
+   "light": 1,
+   "medium": 1,
+   "strong": 1,
+   "special": 1,
+   "resistCooldown": 0.6,
+   "armor": 0.06,
+   "color": "#d6c34a",
+   "note": "포박·석괴류 한계선"
+  },
+  {
+   "grade": 4,
+   "label": "고급",
+   "light": 1,
+   "medium": 0.7,
+   "strong": 1,
+   "special": 1,
+   "resistCooldown": 0.7,
+   "armor": 0.1,
+   "color": "#e09a3a",
+   "note": "포박 효율 감소"
+  },
+  {
+   "grade": 5,
+   "label": "최고급",
+   "light": 0.9,
+   "medium": 0.5,
+   "strong": 0.9,
+   "special": 1,
+   "resistCooldown": 0.8,
+   "armor": 0.14,
+   "color": "#e0663a",
+   "note": ""
+  },
+  {
+   "grade": 6,
+   "label": "준상급",
+   "light": 0.8,
+   "medium": 0,
+   "strong": 0.8,
+   "special": 1,
+   "resistCooldown": 0.9,
+   "armor": 0.18,
+   "color": "#d03a5a",
+   "note": "포박·일반 스턴 면역"
+  },
+  {
+   "grade": 7,
+   "label": "정예상급",
+   "light": 0.7,
+   "medium": 0,
+   "strong": 0.5,
+   "special": 1,
+   "resistCooldown": 1.0,
+   "armor": 0.22,
+   "color": "#a83ad0",
+   "note": "강 CC 지속시간 감소"
+  },
+  {
+   "grade": 8,
+   "label": "보스급",
+   "light": 0.6,
+   "medium": 0,
+   "strong": 0.35,
+   "special": 0.8,
+   "resistCooldown": 1.2,
+   "armor": 0.27,
+   "color": "#5a3ad0",
+   "note": "빙결·휴전류 한계선"
+  },
+  {
+   "grade": 9,
+   "label": "고위 보스급",
+   "light": 0.5,
+   "medium": 0,
+   "strong": 0,
+   "special": 0.6,
+   "resistCooldown": 1.4,
+   "armor": 0.32,
+   "color": "#2a2a7a",
+   "note": "빙결·강 CC 면역"
+  },
+  {
+   "grade": 10,
+   "label": "던전·특수 보스급",
+   "light": 0.3,
+   "medium": 0,
+   "strong": 0,
+   "special": 0.4,
+   "resistCooldown": 1.6,
+   "armor": 0.38,
+   "color": "#1a1a1a",
+   "note": "대부분의 CC 면역/저항"
+  }
+ ]
+}

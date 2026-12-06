@@ -1,0 +1,74 @@
+{
+ "difficulties": [
+  {
+   "level": 1,
+   "name": "보부상 입문",
+   "desc": "처음 하는 분께. 몬스터가 약해요.",
+   "hpMul": 1,
+   "speedMul": 1,
+   "densityMul": 1,
+   "highGradeChance": 0,
+   "gradeShift": 0,
+   "bossTimeMul": 1.0,
+   "monsterLimit": 40,
+   "coinMul": 1.1,
+   "color": "#6ac46a"
+  },
+  {
+   "level": 2,
+   "name": "객주 행수",
+   "desc": "조금 더 단단한 몬스터.",
+   "hpMul": 1.4,
+   "speedMul": 1.05,
+   "densityMul": 1.1,
+   "highGradeChance": 0.1,
+   "gradeShift": 0,
+   "bossTimeMul": 0.95,
+   "monsterLimit": 40,
+   "coinMul": 1.0,
+   "color": "#5aa0e0"
+  },
+  {
+   "level": 3,
+   "name": "거상",
+   "desc": "고등급 몬스터가 일찍 나와요.",
+   "hpMul": 2.0,
+   "speedMul": 1.1,
+   "densityMul": 1.2,
+   "highGradeChance": 0.2,
+   "gradeShift": 0,
+   "bossTimeMul": 0.9,
+   "monsterLimit": 40,
+   "coinMul": 1.0,
+   "color": "#c08ae0"
+  },
+  {
+   "level": 4,
+   "name": "천하거상",
+   "desc": "보스 제한 시간이 빠듯해요.",
+   "hpMul": 3.0,
+   "speedMul": 1.15,
+   "densityMul": 1.3,
+   "highGradeChance": 0.3,
+   "gradeShift": 1,
+   "bossTimeMul": 0.85,
+   "monsterLimit": 40,
+   "coinMul": 1.0,
+   "color": "#e0a03a"
+  },
+  {
+   "level": 5,
+   "name": "신화 지옥",
+   "desc": "운과 실력 모두 필요합니다.",
+   "hpMul": 4.5,
+   "speedMul": 1.25,
+   "densityMul": 1.45,
+   "highGradeChance": 0.45,
+   "gradeShift": 1,
+   "bossTimeMul": 0.8,
+   "monsterLimit": 40,
+   "coinMul": 1.0,
+   "color": "#e04040"
+  }
+ ]
+}

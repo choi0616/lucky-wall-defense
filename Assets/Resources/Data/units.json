@@ -1,0 +1,1096 @@
+{
+ "units": [
+  {
+   "id": "spearman",
+   "name": "창잡이",
+   "tier": "Mercenary",
+   "category": "용병",
+   "nation": "조선",
+   "icon": "spear",
+   "color": "#4f8fd6",
+   "attack": 16,
+   "interval": 0.8,
+   "range": 1.7,
+   "attackType": "Single",
+   "targeting": "Front",
+   "splash": 0,
+   "chain": 0,
+   "armorBreak": 0,
+   "combo": "None",
+   "aura": 0,
+   "cc": {
+    "type": "Knockback",
+    "chance": 0.15,
+    "duration": 0,
+    "power": 0.35
+   },
+   "skill": {
+    "name": "",
+    "chance": 0,
+    "damageMul": 1,
+    "radius": 0,
+    "armorBreak": 0,
+    "cc": {
+     "type": "None",
+     "chance": 0,
+     "duration": 0,
+     "power": 0
+    }
+   },
+   "desc": "가까운 적을 찌르고 가끔 살짝 밀어냅니다."
+  },
+  {
+   "id": "archer",
+   "name": "활잡이",
+   "tier": "Mercenary",
+   "category": "용병",
+   "nation": "조선",
+   "icon": "bow",
+   "color": "#5fb35a",
+   "attack": 11,
+   "interval": 0.55,
+   "range": 2.8,
+   "attackType": "Single",
+   "targeting": "Front",
+   "splash": 0,
+   "chain": 0,
+   "armorBreak": 0,
+   "combo": "None",
+   "aura": 0,
+   "cc": {
+    "type": "Slow",
+    "chance": 0.3,
+    "duration": 2,
+    "power": 0.25
+   },
+   "skill": {
+    "name": "",
+    "chance": 0,
+    "damageMul": 1,
+    "radius": 0,
+    "armorBreak": 0,
+    "cc": {
+     "type": "None",
+     "chance": 0,
+     "duration": 0,
+     "power": 0
+    }
+   },
+   "desc": "빠르게 쏘고 가끔 둔화를 겁니다."
+  },
+  {
+   "id": "ronin",
+   "name": "낭인",
+   "tier": "Mercenary",
+   "category": "용병",
+   "nation": "일본",
+   "icon": "katana",
+   "color": "#c9504a",
+   "attack": 24,
+   "interval": 0.95,
+   "range": 1.6,
+   "attackType": "Splash",
+   "targeting": "Front",
+   "splash": 0.7,
+   "chain": 0,
+   "armorBreak": 0,
+   "combo": "Crit",
+   "aura": 0,
+   "cc": {
+    "type": "None",
+    "chance": 0,
+    "duration": 0,
+    "power": 0
+   },
+   "skill": {
+    "name": "",
+    "chance": 0,
+    "damageMul": 1,
+    "radius": 0,
+    "armorBreak": 0,
+    "cc": {
+     "type": "None",
+     "chance": 0,
+     "duration": 0,
+     "power": 0
+    }
+   },
+   "desc": "주변을 베며, 묶인 적에게 치명타가 잘 터집니다."
+  },
+  {
+   "id": "gunner",
+   "name": "조총수",
+   "tier": "Mercenary",
+   "category": "용병",
+   "nation": "일본",
+   "icon": "musket",
+   "color": "#8a6a4a",
+   "attack": 42,
+   "interval": 1.7,
+   "range": 3.2,
+   "attackType": "Single",
+   "targeting": "Strongest",
+   "splash": 0,
+   "chain": 0,
+   "armorBreak": 0.1,
+   "combo": "None",
+   "aura": 0,
+   "cc": {
+    "type": "None",
+    "chance": 0,
+    "duration": 0,
+    "power": 0
+   },
+   "skill": {
+    "name": "",
+    "chance": 0,
+    "damageMul": 1,
+    "radius": 0,
+    "armorBreak": 0,
+    "cc": {
+     "type": "None",
+     "chance": 0,
+     "duration": 0,
+     "power": 0
+    }
+   },
+   "desc": "가장 튼튼한 적을 저격하고 방어를 깎습니다."
+  },
+  {
+   "id": "taoist",
+   "name": "도술사",
+   "tier": "Mercenary",
+   "category": "용병",
+   "nation": "중국",
+   "icon": "talisman",
+   "color": "#d8b13a",
+   "attack": 13,
+   "interval": 0.9,
+   "range": 2.6,
+   "attackType": "Chain",
+   "targeting": "Front",
+   "splash": 0,
+   "chain": 3,
+   "armorBreak": 0,
+   "combo": "None",
+   "aura": 0,
+   "cc": {
+    "type": "Stun",
+    "chance": 0.1,
+    "duration": 0.5,
+    "power": 0
+   },
+   "skill": {
+    "name": "",
+    "chance": 0,
+    "damageMul": 1,
+    "radius": 0,
+    "armorBreak": 0,
+    "cc": {
+     "type": "None",
+     "chance": 0,
+     "duration": 0,
+     "power": 0
+    }
+   },
+   "desc": "부적이 3명에게 튀고 가끔 기절시킵니다."
+  },
+  {
+   "id": "cannoneer",
+   "name": "화포수",
+   "tier": "Mercenary",
+   "category": "용병",
+   "nation": "중국",
+   "icon": "cannon",
+   "color": "#7d7f88",
+   "attack": 24,
+   "interval": 1.4,
+   "range": 2.8,
+   "attackType": "Splash",
+   "targeting": "Front",
+   "splash": 1.0,
+   "chain": 0,
+   "armorBreak": 0,
+   "combo": "Crush",
+   "aura": 0,
+   "cc": {
+    "type": "None",
+    "chance": 0,
+    "duration": 0,
+    "power": 0
+   },
+   "skill": {
+    "name": "",
+    "chance": 0,
+    "damageMul": 1,
+    "radius": 0,
+    "armorBreak": 0,
+    "cc": {
+     "type": "None",
+     "chance": 0,
+     "duration": 0,
+     "power": 0
+    }
+   },
+   "desc": "범위 포격. 기절한 적에게 1.5배 피해."
+  },
+  {
+   "id": "beastman",
+   "name": "야수전사",
+   "tier": "Mercenary",
+   "category": "용병",
+   "nation": "대만",
+   "icon": "claw",
+   "color": "#b5753a",
+   "attack": 19,
+   "interval": 0.75,
+   "range": 1.5,
+   "attackType": "Splash",
+   "targeting": "Front",
+   "splash": 0.8,
+   "chain": 0,
+   "armorBreak": 0,
+   "combo": "None",
+   "aura": 0,
+   "cc": {
+    "type": "Root",
+    "chance": 0.12,
+    "duration": 0.9,
+    "power": 0
+   },
+   "skill": {
+    "name": "",
+    "chance": 0,
+    "damageMul": 1,
+    "radius": 0,
+    "armorBreak": 0,
+    "cc": {
+     "type": "None",
+     "chance": 0,
+     "duration": 0,
+     "power": 0
+    }
+   },
+   "desc": "할퀴어 가끔 포박(묶기)합니다."
+  },
+  {
+   "id": "shaman",
+   "name": "주술사",
+   "tier": "Mercenary",
+   "category": "용병",
+   "nation": "대만",
+   "icon": "mask",
+   "color": "#8d5fc4",
+   "attack": 10,
+   "interval": 0.9,
+   "range": 2.6,
+   "attackType": "Single",
+   "targeting": "Front",
+   "splash": 0,
+   "chain": 0,
+   "armorBreak": 0.08,
+   "combo": "None",
+   "aura": 0,
+   "cc": {
+    "type": "Slow",
+    "chance": 0.45,
+    "duration": 2.5,
+    "power": 0.3
+   },
+   "skill": {
+    "name": "",
+    "chance": 0,
+    "damageMul": 1,
+    "radius": 0,
+    "armorBreak": 0,
+    "cc": {
+     "type": "None",
+     "chance": 0,
+     "duration": 0,
+     "power": 0
+    }
+   },
+   "desc": "저주로 둔화와 방깎을 겁니다."
+  },
+  {
+   "id": "yisunsin",
+   "name": "이순신",
+   "tier": "General",
+   "category": "1차 장수",
+   "nation": "조선",
+   "icon": "ship",
+   "color": "#2f6fd0",
+   "attack": 85,
+   "interval": 1.1,
+   "range": 3.3,
+   "attackType": "Splash",
+   "targeting": "Front",
+   "splash": 1.0,
+   "chain": 0,
+   "armorBreak": 0,
+   "combo": "None",
+   "aura": 0,
+   "cc": {
+    "type": "None",
+    "chance": 0,
+    "duration": 0,
+    "power": 0
+   },
+   "skill": {
+    "name": "학익진 일제포격",
+    "chance": 0.15,
+    "damageMul": 3,
+    "radius": 1.8,
+    "armorBreak": 0,
+    "cc": {
+     "type": "AreaStun",
+     "chance": 1,
+     "duration": 0.7,
+     "power": 0
+    }
+   },
+   "desc": "범위 포격. 스킬: 광역 기절."
+  },
+  {
+   "id": "gwonyul",
+   "name": "권율",
+   "tier": "General",
+   "category": "1차 장수",
+   "nation": "조선",
+   "icon": "flag",
+   "color": "#3a9a6a",
+   "attack": 60,
+   "interval": 0.7,
+   "range": 3.0,
+   "attackType": "Single",
+   "targeting": "Front",
+   "splash": 0,
+   "chain": 0,
+   "armorBreak": 0,
+   "combo": "None",
+   "aura": 0,
+   "cc": {
+    "type": "None",
+    "chance": 0,
+    "duration": 0,
+    "power": 0
+   },
+   "skill": {
+    "name": "행주 투석",
+    "chance": 0.18,
+    "damageMul": 2,
+    "radius": 1.5,
+    "armorBreak": 0,
+    "cc": {
+     "type": "Slow",
+     "chance": 1,
+     "duration": 2.5,
+     "power": 0.4
+    }
+   },
+   "desc": "빠른 공격. 스킬: 광역 둔화."
+  },
+  {
+   "id": "torano",
+   "name": "도라노스케",
+   "tier": "General",
+   "category": "1차 장수",
+   "nation": "일본",
+   "icon": "twinblade",
+   "color": "#d0453c",
+   "attack": 100,
+   "interval": 0.85,
+   "range": 1.8,
+   "attackType": "Splash",
+   "targeting": "Front",
+   "splash": 0.9,
+   "chain": 0,
+   "armorBreak": 0,
+   "combo": "Crit",
+   "aura": 0,
+   "cc": {
+    "type": "None",
+    "chance": 0,
+    "duration": 0,
+    "power": 0
+   },
+   "skill": {
+    "name": "맹호 베기",
+    "chance": 0.15,
+    "damageMul": 3,
+    "radius": 1.0,
+    "armorBreak": 0,
+    "cc": {
+     "type": "Root",
+     "chance": 1,
+     "duration": 1.2,
+     "power": 0
+    }
+   },
+   "desc": "쌍검 난무. 스킬: 포박."
+  },
+  {
+   "id": "zhuge",
+   "name": "제갈공명",
+   "tier": "General",
+   "category": "1차 장수",
+   "nation": "중국",
+   "icon": "fan",
+   "color": "#5aa7c8",
+   "attack": 55,
+   "interval": 1.0,
+   "range": 3.2,
+   "attackType": "Chain",
+   "targeting": "Front",
+   "splash": 0,
+   "chain": 4,
+   "armorBreak": 0,
+   "combo": "None",
+   "aura": 0,
+   "cc": {
+    "type": "None",
+    "chance": 0,
+    "duration": 0,
+    "power": 0
+   },
+   "skill": {
+    "name": "팔진도",
+    "chance": 0.12,
+    "damageMul": 2,
+    "radius": 1.6,
+    "armorBreak": 0,
+    "cc": {
+     "type": "Freeze",
+     "chance": 1,
+     "duration": 1.3,
+     "power": 0
+    }
+   },
+   "desc": "연쇄 공격. 스킬: 빙결."
+  },
+  {
+   "id": "leigong",
+   "name": "뇌공",
+   "tier": "General",
+   "category": "1차 장수",
+   "nation": "중국",
+   "icon": "thunder",
+   "color": "#e0c030",
+   "attack": 50,
+   "interval": 0.85,
+   "range": 3.0,
+   "attackType": "Chain",
+   "targeting": "Front",
+   "splash": 0,
+   "chain": 5,
+   "armorBreak": 0,
+   "combo": "None",
+   "aura": 0,
+   "cc": {
+    "type": "None",
+    "chance": 0,
+    "duration": 0,
+    "power": 0
+   },
+   "skill": {
+    "name": "천둥벼락",
+    "chance": 0.15,
+    "damageMul": 2.5,
+    "radius": 1.6,
+    "armorBreak": 0,
+    "cc": {
+     "type": "AreaStun",
+     "chance": 1,
+     "duration": 0.8,
+     "power": 0
+    }
+   },
+   "desc": "번개 연쇄. 스킬: 광역 기절."
+  },
+  {
+   "id": "phoenix",
+   "name": "봉황비조",
+   "tier": "General",
+   "category": "1차 장수",
+   "nation": "대만",
+   "icon": "wing",
+   "color": "#e0702a",
+   "attack": 62,
+   "interval": 0.9,
+   "range": 2.8,
+   "attackType": "Splash",
+   "targeting": "Front",
+   "splash": 1.2,
+   "chain": 0,
+   "armorBreak": 0.1,
+   "combo": "None",
+   "aura": 0,
+   "cc": {
+    "type": "None",
+    "chance": 0,
+    "duration": 0,
+    "power": 0
+   },
+   "skill": {
+    "name": "불새 깃털",
+    "chance": 0.15,
+    "damageMul": 3,
+    "radius": 2.0,
+    "armorBreak": 0.2,
+    "cc": {
+     "type": "None",
+     "chance": 0,
+     "duration": 0,
+     "power": 0
+    }
+   },
+   "desc": "불꽃 범위 공격. 스킬: 큰 방깎."
+  },
+  {
+   "id": "sihochung",
+   "name": "시호충장",
+   "tier": "Elite",
+   "category": "2차 장수",
+   "nation": "조선",
+   "icon": "halberd",
+   "color": "#3f6fb8",
+   "attack": 250,
+   "interval": 0.8,
+   "range": 2.2,
+   "attackType": "Splash",
+   "targeting": "Front",
+   "splash": 1.0,
+   "chain": 0,
+   "armorBreak": 0,
+   "combo": "None",
+   "aura": 0,
+   "cc": {
+    "type": "Knockback",
+    "chance": 0.2,
+    "duration": 0,
+    "power": 0.5
+   },
+   "skill": {
+    "name": "충장 돌격",
+    "chance": 0.15,
+    "damageMul": 3,
+    "radius": 1.4,
+    "armorBreak": 0,
+    "cc": {
+     "type": "Stun",
+     "chance": 1,
+     "duration": 1.0,
+     "power": 0
+    }
+   },
+   "desc": "돌격 범위 공격. 스킬: 기절."
+  },
+  {
+   "id": "turtle",
+   "name": "개조 거북차",
+   "tier": "Elite",
+   "category": "개조 장수",
+   "nation": "조선",
+   "icon": "turtle",
+   "color": "#2e8b7a",
+   "attack": 280,
+   "interval": 1.2,
+   "range": 3.2,
+   "attackType": "Splash",
+   "targeting": "Front",
+   "splash": 1.3,
+   "chain": 0,
+   "armorBreak": 0.15,
+   "combo": "Crush",
+   "aura": 0,
+   "cc": {
+    "type": "None",
+    "chance": 0,
+    "duration": 0,
+    "power": 0
+   },
+   "skill": {
+    "name": "용두 화포",
+    "chance": 0.15,
+    "damageMul": 4,
+    "radius": 2.0,
+    "armorBreak": 0,
+    "cc": {
+     "type": "AreaStun",
+     "chance": 1,
+     "duration": 1.0,
+     "power": 0
+    }
+   },
+   "desc": "철갑 포격. 스킬: 광역 기절."
+  },
+  {
+   "id": "firecart",
+   "name": "개조 화룡차",
+   "tier": "Elite",
+   "category": "개조 장수",
+   "nation": "중국",
+   "icon": "firecart",
+   "color": "#d0502a",
+   "attack": 240,
+   "interval": 1.0,
+   "range": 3.3,
+   "attackType": "Line",
+   "targeting": "Front",
+   "splash": 0.5,
+   "chain": 0,
+   "armorBreak": 0.12,
+   "combo": "None",
+   "aura": 0,
+   "cc": {
+    "type": "None",
+    "chance": 0,
+    "duration": 0,
+    "power": 0
+   },
+   "skill": {
+    "name": "화룡 방사",
+    "chance": 0.18,
+    "damageMul": 3,
+    "radius": 2.2,
+    "armorBreak": 0.25,
+    "cc": {
+     "type": "None",
+     "chance": 0,
+     "duration": 0,
+     "power": 0
+    }
+   },
+   "desc": "직선 화염 관통. 스킬: 방깎."
+  },
+  {
+   "id": "a_siho",
+   "name": "각성 시호충장",
+   "tier": "Elite",
+   "category": "각성 장수",
+   "nation": "조선",
+   "icon": "halberd",
+   "color": "#6d8ff0",
+   "attack": 420,
+   "interval": 0.7,
+   "range": 2.4,
+   "attackType": "Splash",
+   "targeting": "Front",
+   "splash": 1.2,
+   "chain": 0,
+   "armorBreak": 0,
+   "combo": "None",
+   "aura": 0,
+   "cc": {
+    "type": "None",
+    "chance": 0,
+    "duration": 0,
+    "power": 0
+   },
+   "skill": {
+    "name": "각성 대돌격",
+    "chance": 0.18,
+    "damageMul": 3.5,
+    "radius": 1.8,
+    "armorBreak": 0,
+    "cc": {
+     "type": "AreaStun",
+     "chance": 1,
+     "duration": 1.2,
+     "power": 0
+    }
+   },
+   "desc": "각성 돌격. 스킬: 광역 기절."
+  },
+  {
+   "id": "a_torano",
+   "name": "각성 도라노스케",
+   "tier": "Elite",
+   "category": "각성 장수",
+   "nation": "일본",
+   "icon": "twinblade",
+   "color": "#ff5a4a",
+   "attack": 500,
+   "interval": 0.75,
+   "range": 2.0,
+   "attackType": "Splash",
+   "targeting": "Front",
+   "splash": 1.0,
+   "chain": 0,
+   "armorBreak": 0,
+   "combo": "Crit",
+   "aura": 0,
+   "cc": {
+    "type": "None",
+    "chance": 0,
+    "duration": 0,
+    "power": 0
+   },
+   "skill": {
+    "name": "백호 난무",
+    "chance": 0.18,
+    "damageMul": 4,
+    "radius": 1.3,
+    "armorBreak": 0,
+    "cc": {
+     "type": "Root",
+     "chance": 1,
+     "duration": 1.5,
+     "power": 0
+    }
+   },
+   "desc": "각성 쌍검. 치명타 특화."
+  },
+  {
+   "id": "a_zhuge",
+   "name": "각성 제갈공명",
+   "tier": "Elite",
+   "category": "각성 장수",
+   "nation": "중국",
+   "icon": "fan",
+   "color": "#7fd0f0",
+   "attack": 360,
+   "interval": 0.9,
+   "range": 3.5,
+   "attackType": "Chain",
+   "targeting": "Front",
+   "splash": 0,
+   "chain": 6,
+   "armorBreak": 0,
+   "combo": "Shatter",
+   "aura": 0,
+   "cc": {
+    "type": "None",
+    "chance": 0,
+    "duration": 0,
+    "power": 0
+   },
+   "skill": {
+    "name": "대팔진 빙결",
+    "chance": 0.15,
+    "damageMul": 2.5,
+    "radius": 2.2,
+    "armorBreak": 0,
+    "cc": {
+     "type": "Freeze",
+     "chance": 1,
+     "duration": 1.6,
+     "power": 0
+    }
+   },
+   "desc": "빙결 + 쇄빙(얼은 적 2.5배)."
+  },
+  {
+   "id": "qinglong",
+   "name": "청룡",
+   "tier": "Mythic",
+   "category": "신수",
+   "nation": "천계",
+   "icon": "dragon",
+   "color": "#2fb0a0",
+   "attack": 1100,
+   "interval": 0.8,
+   "range": 4.2,
+   "attackType": "Chain",
+   "targeting": "Front",
+   "splash": 0,
+   "chain": 8,
+   "armorBreak": 0,
+   "combo": "None",
+   "aura": 0,
+   "cc": {
+    "type": "None",
+    "chance": 0,
+    "duration": 0,
+    "power": 0
+   },
+   "skill": {
+    "name": "청룡 승천",
+    "chance": 0.12,
+    "damageMul": 3,
+    "radius": 2.6,
+    "armorBreak": 0,
+    "cc": {
+     "type": "Seal",
+     "chance": 1,
+     "duration": 1.5,
+     "power": 0
+    }
+   },
+   "desc": "천둥 구름 연쇄. 스킬: 봉인(신화 CC)."
+  },
+  {
+   "id": "zhuque",
+   "name": "주작",
+   "tier": "Mythic",
+   "category": "신수",
+   "nation": "천계",
+   "icon": "wing",
+   "color": "#ff4a3a",
+   "attack": 1250,
+   "interval": 0.9,
+   "range": 3.6,
+   "attackType": "Splash",
+   "targeting": "Front",
+   "splash": 1.6,
+   "chain": 0,
+   "armorBreak": 0.2,
+   "combo": "None",
+   "aura": 0,
+   "cc": {
+    "type": "None",
+    "chance": 0,
+    "duration": 0,
+    "power": 0
+   },
+   "skill": {
+    "name": "남방 화염",
+    "chance": 0.15,
+    "damageMul": 4,
+    "radius": 2.4,
+    "armorBreak": 0.3,
+    "cc": {
+     "type": "None",
+     "chance": 0,
+     "duration": 0,
+     "power": 0
+    }
+   },
+   "desc": "불바다. 강한 방깎."
+  },
+  {
+   "id": "jiguk",
+   "name": "지국천왕",
+   "tier": "Mythic",
+   "category": "사천왕",
+   "nation": "천계",
+   "icon": "guardian",
+   "color": "#5a7ad8",
+   "attack": 1400,
+   "interval": 1.0,
+   "range": 3.0,
+   "attackType": "Splash",
+   "targeting": "Front",
+   "splash": 1.2,
+   "chain": 0,
+   "armorBreak": 0,
+   "combo": "None",
+   "aura": 0.2,
+   "cc": {
+    "type": "None",
+    "chance": 0,
+    "duration": 0,
+    "power": 0
+   },
+   "skill": {
+    "name": "지국의 비파",
+    "chance": 0.12,
+    "damageMul": 3,
+    "radius": 2.5,
+    "armorBreak": 0,
+    "cc": {
+     "type": "Seal",
+     "chance": 1,
+     "duration": 1.2,
+     "power": 0
+    }
+   },
+   "desc": "주변 8칸 아군 공격력 +20%."
+  },
+  {
+   "id": "damun",
+   "name": "다문천왕",
+   "tier": "Mythic",
+   "category": "사천왕",
+   "nation": "천계",
+   "icon": "guardian",
+   "color": "#d8a83a",
+   "attack": 2600,
+   "interval": 1.2,
+   "range": 4.5,
+   "attackType": "Single",
+   "targeting": "Strongest",
+   "splash": 0,
+   "chain": 0,
+   "armorBreak": 0,
+   "combo": "BossSlayer",
+   "aura": 0,
+   "cc": {
+    "type": "None",
+    "chance": 0,
+    "duration": 0,
+    "power": 0
+   },
+   "skill": {
+    "name": "다문 보탑",
+    "chance": 0.12,
+    "damageMul": 5,
+    "radius": 0,
+    "armorBreak": 0,
+    "cc": {
+     "type": "Seal",
+     "chance": 1,
+     "duration": 1.0,
+     "power": 0
+    }
+   },
+   "desc": "보스에게 2배 피해. 단일 저격."
+  },
+  {
+   "id": "hundun",
+   "name": "혼돈",
+   "tier": "Mythic",
+   "category": "흉수",
+   "nation": "천계",
+   "icon": "beast",
+   "color": "#7a4ab8",
+   "attack": 1300,
+   "interval": 0.85,
+   "range": 3.0,
+   "attackType": "Splash",
+   "targeting": "Front",
+   "splash": 1.4,
+   "chain": 0,
+   "armorBreak": 0,
+   "combo": "None",
+   "aura": 0,
+   "cc": {
+    "type": "Slow",
+    "chance": 0.5,
+    "duration": 2.5,
+    "power": 0.5
+   },
+   "skill": {
+    "name": "혼돈 소용돌이",
+    "chance": 0.15,
+    "damageMul": 3,
+    "radius": 2.4,
+    "armorBreak": 0,
+    "cc": {
+     "type": "Seal",
+     "chance": 1,
+     "duration": 1.0,
+     "power": 0
+    }
+   },
+   "desc": "강한 둔화 + 봉인."
+  },
+  {
+   "id": "taotie",
+   "name": "도철",
+   "tier": "Mythic",
+   "category": "흉수",
+   "nation": "천계",
+   "icon": "beast",
+   "color": "#a83a3a",
+   "attack": 1800,
+   "interval": 1.0,
+   "range": 3.0,
+   "attackType": "Single",
+   "targeting": "Strongest",
+   "splash": 0,
+   "chain": 0,
+   "armorBreak": 0.3,
+   "combo": "Execute",
+   "aura": 0,
+   "cc": {
+    "type": "None",
+    "chance": 0,
+    "duration": 0,
+    "power": 0
+   },
+   "skill": {
+    "name": "탐식",
+    "chance": 0.15,
+    "damageMul": 6,
+    "radius": 0,
+    "armorBreak": 0,
+    "cc": {
+     "type": "None",
+     "chance": 0,
+     "duration": 0,
+     "power": 0
+    }
+   },
+   "desc": "체력 12% 이하 일반 몬스터 즉사."
+  },
+  {
+   "id": "hangsamse",
+   "name": "항삼세명왕",
+   "tier": "Mythic",
+   "category": "명왕",
+   "nation": "천계",
+   "icon": "wrath",
+   "color": "#e04060",
+   "attack": 3800,
+   "interval": 1.0,
+   "range": 3.6,
+   "attackType": "Splash",
+   "targeting": "Front",
+   "splash": 1.8,
+   "chain": 0,
+   "armorBreak": 0,
+   "combo": "Crush",
+   "aura": 0,
+   "cc": {
+    "type": "None",
+    "chance": 0,
+    "duration": 0,
+    "power": 0
+   },
+   "skill": {
+    "name": "항마 일격",
+    "chance": 0.15,
+    "damageMul": 4,
+    "radius": 2.8,
+    "armorBreak": 0,
+    "cc": {
+     "type": "Seal",
+     "chance": 1,
+     "duration": 1.5,
+     "power": 0
+    }
+   },
+   "desc": "최강 범위 피해."
+  },
+  {
+   "id": "budong",
+   "name": "부동명왕",
+   "tier": "Mythic",
+   "category": "명왕",
+   "nation": "천계",
+   "icon": "wrath",
+   "color": "#3a6ae0",
+   "attack": 3500,
+   "interval": 0.9,
+   "range": 3.6,
+   "attackType": "Splash",
+   "targeting": "Front",
+   "splash": 1.5,
+   "chain": 0,
+   "armorBreak": 0,
+   "combo": "Crit",
+   "aura": 0.15,
+   "cc": {
+    "type": "None",
+    "chance": 0,
+    "duration": 0,
+    "power": 0
+   },
+   "skill": {
+    "name": "부동 결계",
+    "chance": 0.15,
+    "damageMul": 3,
+    "radius": 3.0,
+    "armorBreak": 0,
+    "cc": {
+     "type": "Seal",
+     "chance": 1,
+     "duration": 2.0,
+     "power": 0
+    }
+   },
+   "desc": "넓은 봉인 + 주변 공격력 +15%."
+  }
+ ]
+}

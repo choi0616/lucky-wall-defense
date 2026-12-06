@@ -1,0 +1,43 @@
+{
+ "startCoins": 100,
+ "startStones": 1,
+ "summonBaseCost": 15,
+ "summonCostStep": 1,
+ "summonCostMax": 45,
+ "sellRefund": 0.5,
+ "basePopulation": 16,
+ "highSummonBase": 0.03,
+ "killCoinByGrade": [
+  2,
+  2,
+  3,
+  3,
+  3,
+  4,
+  4,
+  5,
+  5,
+  6
+ ],
+ "stoneEveryWaves": 5,
+ "tradeSeconds": 15,
+ "tradeWaves": [
+  10,
+  20,
+  30,
+  40
+ ],
+ "settleOnlyWaves": [
+  45
+ ],
+ "ccResistBase": 0.5,
+ "vulnerablePerStack": 0.08,
+ "vulnerableMaxStack": 5,
+ "bonusVsSlow": 0.1,
+ "bonusVsStun": 0.2,
+ "bonusVsFreeze": 0.3,
+ "bonusVsBroken": 0.1,
+ "critChance": 0.15,
+ "critMul": 2.0,
+ "shatterMul": 2.5
+}

@@ -1,0 +1,85 @@
+{
+ "goods": [
+  {
+   "id": "ginseng",
+   "name": "조선 인삼",
+   "origin": "조선",
+   "icon": "ginseng",
+   "color": "#d8b070",
+   "price": 20,
+   "maxBuy": 10,
+   "risk": "안전형: 크게 잃지 않아요",
+   "outcomes": [
+    {
+     "label": "폭락",
+     "multiplier": 0.6,
+     "weight": 20
+    },
+    {
+     "label": "본전",
+     "multiplier": 1.0,
+     "weight": 40
+    },
+    {
+     "label": "폭등",
+     "multiplier": 1.6,
+     "weight": 40
+    }
+   ]
+  },
+  {
+   "id": "silk",
+   "name": "명나라 비단",
+   "origin": "명나라",
+   "icon": "silk",
+   "color": "#d05a8a",
+   "price": 40,
+   "maxBuy": 8,
+   "risk": "균형형: 잃거나 두 배",
+   "outcomes": [
+    {
+     "label": "폭락",
+     "multiplier": 0.3,
+     "weight": 35
+    },
+    {
+     "label": "본전",
+     "multiplier": 1.0,
+     "weight": 25
+    },
+    {
+     "label": "폭등",
+     "multiplier": 2.2,
+     "weight": 40
+    }
+   ]
+  },
+  {
+   "id": "pearl",
+   "name": "대만 진주",
+   "origin": "대만",
+   "icon": "pearl",
+   "color": "#e8f0ff",
+   "price": 80,
+   "maxBuy": 5,
+   "risk": "도박형: 반은 휴지, 대박은 4배",
+   "outcomes": [
+    {
+     "label": "폭락",
+     "multiplier": 0,
+     "weight": 50
+    },
+    {
+     "label": "본전",
+     "multiplier": 1.0,
+     "weight": 15
+    },
+    {
+     "label": "폭등",
+     "multiplier": 4.0,
+     "weight": 35
+    }
+   ]
+  }
+ ]
+}
