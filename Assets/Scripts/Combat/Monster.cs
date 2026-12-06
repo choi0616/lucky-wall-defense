@@ -77,6 +77,7 @@ public class Monster : MonoBehaviour
 
     void Update()
     {
+        if (!GameManager.I.IsPlaying) return;
         float speed = baseSpeed * GameManager.I.Difficulty.speedMul;
         if (IsHardCC) speed = 0f;
         else if (IsSlowed) speed *= 1f - slowPower;

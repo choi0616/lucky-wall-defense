@@ -20,7 +20,7 @@ public static class Bootstrap
         cam.orthographic = true;
         cam.orthographicSize = 8f;
         cam.clearFlags = CameraClearFlags.SolidColor;
-        cam.backgroundColor = new Color(0.12f, 0.16f, 0.14f);
+        cam.backgroundColor = new Color(0.16f, 0.27f, 0.16f);
         cam.transform.position = new Vector3(0f, 1f, -10f);
 
         new GameObject("GameManager").AddComponent<GameManager>();

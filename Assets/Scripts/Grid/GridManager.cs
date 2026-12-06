@@ -22,17 +22,33 @@ public class GridManager
 
     public List<Unit> AllList() => new List<Unit>(All());
 
-    // 빈 칸 중 하나를 무작위로 고른다
-    public bool TryGetEmptyCell(out Vector2Int cell)
+    // 빈 칸 중 하나를 무작위로 고른다. 사거리를 주면 길에 닿는 칸을 먼저 고른다
+    public bool TryGetEmptyCell(out Vector2Int cell, float range = 99f)
     {
         var empty = new List<Vector2Int>();
+        var reach = new List<Vector2Int>();
         for (int y = 0; y < BoardLayout.Rows; y++)
         for (int x = 0; x < BoardLayout.Cols; x++)
-            if (cells[x, y] == null) empty.Add(new Vector2Int(x, y));
+        {
+            if (cells[x, y] != null) continue;
+            var c = new Vector2Int(x, y);
+            empty.Add(c);
+            if (DistanceToRoad(c) <= range - 0.3f) reach.Add(c);
+        }
         cell = default;
         if (empty.Count == 0) return false;
-        cell = empty[Random.Range(0, empty.Count)];
+        var pool = reach.Count > 0 ? reach : empty;
+        cell = pool[Random.Range(0, pool.Count)];
         return true;
+    }
+
+    // 칸 중심에서 가장 가까운 길까지 거리
+    public static float DistanceToRoad(Vector2Int c)
+    {
+        Vector3 p = BoardLayout.CellPos(c);
+        float dx = BoardLayout.HalfW - Mathf.Abs(p.x - BoardLayout.Center.x);
+        float dy = BoardLayout.HalfH - Mathf.Abs(p.y - BoardLayout.Center.y);
+        return Mathf.Min(dx, dy);
     }
 
     public void Place(Unit u, Vector2Int c)

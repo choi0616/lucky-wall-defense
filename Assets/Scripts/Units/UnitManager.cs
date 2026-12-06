@@ -25,13 +25,12 @@ public class UnitManager
         if (grid.IsFull) return "인구수가 가득 찼어요 (객잔 증축으로 늘릴 수 있어요)";
         int cost = SummonCost;
         if (GM.Coins < cost) return "코인이 부족해요";
-        if (!grid.TryGetEmptyCell(out var cell)) return "빈 칸이 없어요";
-        GM.Coins -= cost;
-        SummonCount++;
-
         bool high = Random.value < HighSummonChance;
         var pool = GameDB.UnitsOfTier(high ? UnitTier.General : UnitTier.Mercenary);
         var data = pool[Random.Range(0, pool.Count)];
+        if (!grid.TryGetEmptyCell(out var cell, data.range)) return "빈 칸이 없어요";
+        GM.Coins -= cost;
+        SummonCount++;
         var u = Spawn(data, cell);
         if (high)
         {
@@ -152,7 +151,7 @@ public class UnitManager
         var result = Spawn(GameDB.Unit(r.result), cell);
         Visuals.Burst(result.transform.position, 0.3f, 3.2f, new Color(1f, 0.9f, 0.5f, 0.9f), 0.7f);
         Visuals.Burst(result.transform.position, 0.2f, 2.0f, new Color(1f, 1f, 1f, 0.9f), 0.35f);
-        GM.Toast(result.data.category + " 강림! 《" + result.data.name + "》");
+        GM.Toast(result.data.category + " 강림! [" + result.data.name + "]");
         return result;
     }
 
