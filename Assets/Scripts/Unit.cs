@@ -52,7 +52,7 @@ public class Unit : MonoBehaviour
         // 영웅 이상은 빛이 숨쉬듯 깜빡이고, 전설은 빛줄기가 돈다
         if (glow != null)
         {
-            var c = glow.color; c.a = 0.35f + 0.25f * Mathf.Sin(Time.unscaledTime * 3f + cell.x); glow.color = c;
+            var gc = glow.color; gc.a = 0.35f + 0.25f * Mathf.Sin(Time.unscaledTime * 3f + cell.x); glow.color = gc;
         }
         if (rays != null) rays.transform.Rotate(0f, 0f, 40f * Time.unscaledDeltaTime);
         if (icon != null && grade >= 3)
