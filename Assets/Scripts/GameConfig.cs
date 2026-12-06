@@ -12,6 +12,7 @@ public struct UnitDef
     public float cooldown;    // 공격 간격(초)
     public float range;       // 사거리(월드 단위)
     public bool physical;     // 물리(true) / 마법(false)
+    public string desc;       // 정보창 설명
 }
 
 public static class GameConfig
@@ -19,14 +20,14 @@ public static class GameConfig
     // 유닛 정의: UnitKind 순서와 같아야 한다.
     public static readonly UnitDef[] Units =
     {
-        new UnitDef { name = "궁수",     letter = "궁", color = new Color(0.30f, 0.75f, 0.30f), damage = 6f,  cooldown = 0.55f, range = 4.5f, physical = true  },
-        new UnitDef { name = "도끼병",   letter = "도", color = new Color(0.65f, 0.45f, 0.25f), damage = 7f,  cooldown = 0.9f,  range = 2.6f, physical = true  },
-        new UnitDef { name = "불 마법사", letter = "불", color = new Color(0.95f, 0.40f, 0.15f), damage = 5f,  cooldown = 0.8f,  range = 4.0f, physical = false },
-        new UnitDef { name = "얼음 마법사", letter = "얼", color = new Color(0.40f, 0.80f, 1.00f), damage = 3f,  cooldown = 0.8f,  range = 4.0f, physical = false },
-        new UnitDef { name = "번개 정령", letter = "번", color = new Color(1.00f, 0.90f, 0.20f), damage = 4f,  cooldown = 1.0f,  range = 4.0f, physical = false },
-        new UnitDef { name = "저격수",   letter = "저", color = new Color(0.55f, 0.55f, 0.60f), damage = 30f, cooldown = 2.2f,  range = 7.0f, physical = true  },
-        new UnitDef { name = "상인",     letter = "상", color = new Color(1.00f, 0.80f, 0.45f), damage = 0f,  cooldown = 5.0f,  range = 0f,   physical = true  },
-        new UnitDef { name = "드러머",   letter = "드", color = new Color(0.80f, 0.40f, 0.85f), damage = 0f,  cooldown = 1.0f,  range = 1.5f, physical = true  },
+        new UnitDef { name = "궁수",     letter = "궁", color = new Color(0.30f, 0.75f, 0.30f), damage = 6f,  cooldown = 0.55f, range = 4.5f, physical = true , desc = "빠르게 화살을 쏴서 가장 앞선 적 하나를 공격해요." },
+        new UnitDef { name = "도끼병",   letter = "도", color = new Color(0.65f, 0.45f, 0.25f), damage = 7f,  cooldown = 0.9f,  range = 2.6f, physical = true , desc = "도끼를 휘둘러 주변의 모든 적에게 피해를 줘요. 사거리가 짧아요." },
+        new UnitDef { name = "불 마법사", letter = "불", color = new Color(0.95f, 0.40f, 0.15f), damage = 5f,  cooldown = 0.8f,  range = 4.0f, physical = false, desc = "불덩이를 던져 피해를 주고, 3초 동안 불타게 만들어요(초당 피해의 50%)." },
+        new UnitDef { name = "얼음 마법사", letter = "얼", color = new Color(0.40f, 0.80f, 1.00f), damage = 3f,  cooldown = 0.8f,  range = 4.0f, physical = false, desc = "얼음 구슬로 피해를 주고 1.5초 동안 이동속도를 늦춰요(35%, 등급마다 +5%)." },
+        new UnitDef { name = "번개 정령", letter = "번", color = new Color(1.00f, 0.90f, 0.20f), damage = 4f,  cooldown = 1.0f,  range = 4.0f, physical = false, desc = "번개가 적 사이를 튀며 여러 마리를 맞혀요(3마리, 등급마다 +1)." },
+        new UnitDef { name = "저격수",   letter = "저", color = new Color(0.55f, 0.55f, 0.60f), damage = 30f, cooldown = 2.2f,  range = 7.0f, physical = true , desc = "느리지만 사거리가 아주 길고, 체력이 가장 많은 적(보스)을 노려요." },
+        new UnitDef { name = "상인",     letter = "상", color = new Color(1.00f, 0.80f, 0.45f), damage = 0f,  cooldown = 5.0f,  range = 0f,   physical = true , desc = "공격은 못 하지만 5초마다 코인을 벌어요(등급이 오를수록 많이)." },
+        new UnitDef { name = "드러머",   letter = "드", color = new Color(0.80f, 0.40f, 0.85f), damage = 0f,  cooldown = 1.0f,  range = 1.5f, physical = true , desc = "공격은 못 하지만 주변 8칸 유닛의 피해를 올려줘요(+15%, 등급마다 +10%)." },
     };
 
     public static readonly string[] GradeNames = { "일반", "희귀", "영웅", "전설" };
@@ -62,6 +63,8 @@ public static class GameConfig
     public static int KillReward(int wave) => 1 + wave / 8;
     public const int BossReward = 60;
 
+    public static int SellValue(int grade) => Mathf.RoundToInt(10f * Mathf.Pow(2.5f, grade));
+
     public static int UpgradeCost(int level) => 30 + level * 25;
     public const float UpgradeBonus = 0.15f;     // 강화 1단계당 피해 +15%
     public static int LuckCost(int level) => 60 + level * 40;
@@ -90,6 +93,25 @@ public static class BuffInfo
             case BuffKind.BossDamage:     return "보스에게 주는 피해 +50%";
             case BuffKind.InstantCoins:   return "즉시 코인 +150";
             case BuffKind.BiggerLimit:    return "적 한도 +20";
+        }
+        return b.ToString();
+    }
+
+    // 상단에 짧게 보여줄 이름
+    public static string Short(BuffKind b)
+    {
+        switch (b)
+        {
+            case BuffKind.PhysicalDamage: return "물리+30%";
+            case BuffKind.MagicDamage:    return "마법+30%";
+            case BuffKind.AttackSpeed:    return "공속+20%";
+            case BuffKind.CheaperSummon:  return "소환-20%";
+            case BuffKind.LuckyMerge:     return "행운합성";
+            case BuffKind.MoreCoins:      return "코인+50%";
+            case BuffKind.SlowEnemies:    return "적감속";
+            case BuffKind.BossDamage:     return "보스+50%";
+            case BuffKind.InstantCoins:   return "코인150";
+            case BuffKind.BiggerLimit:    return "한도+20";
         }
         return b.ToString();
     }

@@ -9,6 +9,7 @@ public class Enemy : MonoBehaviour
 
     float slowUntil, slowFactor;
     float burnUntil, burnDps;
+    float flashUntil;
     SpriteRenderer body;
     Color baseColor;
 
@@ -32,7 +33,11 @@ public class Enemy : MonoBehaviour
 
         if (Time.time < burnUntil) Damage(burnDps * Time.deltaTime, false);
 
-        body.color = Time.time < slowUntil ? Color.Lerp(baseColor, new Color(0.4f, 0.8f, 1f), 0.5f) : baseColor;
+        Color col = baseColor;
+        if (Time.time < slowUntil) col = Color.Lerp(col, new Color(0.4f, 0.8f, 1f), 0.55f);
+        if (Time.time < burnUntil) col = Color.Lerp(col, new Color(1f, 0.6f, 0.1f), 0.35f + 0.25f * Mathf.Sin(Time.time * 20f));
+        if (Time.time < flashUntil) col = Color.white;
+        body.color = col;
     }
 
     public void Damage(float amount, bool showHit = true)
@@ -40,6 +45,7 @@ public class Enemy : MonoBehaviour
         if (hp <= 0f) return;
         if (isBoss) amount *= GameManager.I.BossDamageMultiplier;
         hp -= amount;
+        if (showHit) flashUntil = Time.time + 0.05f;
         if (hp <= 0f) GameManager.I.OnEnemyKilled(this);
     }
 

@@ -24,6 +24,17 @@ public class Unit : MonoBehaviour
         cooldownLeft = Random.Range(0f, Def.cooldown);
     }
 
+    SpriteRenderer halo;
+
+    public void SetSelected(bool on)
+    {
+        if (halo == null)
+        {
+            halo = Visuals.MakeSprite("Halo", transform, Visuals.Square, new Color(1f, 1f, 1f, 0.9f), 1.04f, 1);
+        }
+        halo.enabled = on;
+    }
+
     public void SetDragging(bool dragging)
     {
         border.sortingOrder = dragging ? 30 : 2;
@@ -42,11 +53,15 @@ public class Unit : MonoBehaviour
         switch (kind)
         {
             case UnitKind.Merchant:
-                gm.AddCoins(Mathf.RoundToInt(3f * Mathf.Pow(2.5f, grade)), transform.position);
+                int earn = Mathf.RoundToInt(3f * Mathf.Pow(2.5f, grade));
+                gm.AddCoins(earn, transform.position);
+                Visuals.Burst(transform.position, 0.2f, 0.6f, new Color(1f, 0.85f, 0.2f, 0.6f), 0.35f);
                 cooldownLeft = Def.cooldown;
                 return;
             case UnitKind.Drummer:
-                cooldownLeft = Def.cooldown; // 드러머는 공격하지 않고 주변 유닛을 강화한다
+                // 공격하지 않고 주변 유닛을 강화한다. 북소리처럼 퍼지는 원으로 보여준다.
+                Visuals.Burst(transform.position, 0.3f, 1.5f, new Color(0.8f, 0.4f, 0.85f, 0.35f), 0.5f);
+                cooldownLeft = Def.cooldown;
                 return;
         }
 
@@ -57,27 +72,41 @@ public class Unit : MonoBehaviour
 
         float dmg = gm.DamageFor(this);
         Color c = Def.color;
+        int g = grade;
 
         switch (kind)
         {
             case UnitKind.Archer:
+                // 화살: 가늘고 빠른 탄
+                Visuals.Shoot(pos, target, Visuals.Square, c, 0.12f, 16f, (e, at) => { if (e != null) e.Damage(dmg); }, true);
+                break;
             case UnitKind.Sniper:
-                Visuals.Tracer(pos, target.transform.position, c, kind == UnitKind.Sniper ? 0.1f : 0.05f);
+                // 저격: 굵은 선 + 맞은 곳 섬광
+                Visuals.Tracer(pos, target.transform.position, Color.white, 0.12f);
+                Visuals.Burst(pos, 0.15f, 0.45f, new Color(1f, 1f, 0.8f, 0.8f), 0.12f);
+                Visuals.Burst(target.transform.position, 0.1f, 0.7f, new Color(1f, 1f, 1f, 0.9f), 0.15f);
                 target.Damage(dmg);
                 break;
             case UnitKind.Axe:
-                Visuals.Ring(pos, range, c);
+                // 도끼: 회전하며 퍼지는 베기
+                Visuals.Swing(pos, range, c);
                 foreach (var e in gm.EnemiesInRange(pos, range)) e.Damage(dmg);
                 break;
             case UnitKind.Fire:
-                Visuals.Tracer(pos, target.transform.position, c, 0.08f);
-                target.Damage(dmg);
-                target.Burn(dmg * 0.5f, 3f);
+                // 불덩이: 날아가서 폭발
+                Visuals.Shoot(pos, target, Visuals.Circle, c, 0.28f, 8f, (e, at) =>
+                {
+                    Visuals.Burst(at, 0.2f, 0.8f, new Color(1f, 0.5f, 0.1f, 0.7f), 0.25f);
+                    if (e != null) { e.Damage(dmg); e.Burn(dmg * 0.5f, 3f); }
+                });
                 break;
             case UnitKind.Ice:
-                Visuals.Tracer(pos, target.transform.position, c, 0.08f);
-                target.Damage(dmg);
-                target.Slow(0.35f + 0.05f * grade, 1.5f);
+                // 얼음 구슬: 맞으면 서리 원
+                Visuals.Shoot(pos, target, Visuals.Circle, new Color(0.75f, 0.95f, 1f), 0.22f, 9f, (e, at) =>
+                {
+                    Visuals.Burst(at, 0.3f, 0.6f, new Color(0.6f, 0.9f, 1f, 0.6f), 0.3f);
+                    if (e != null) { e.Damage(dmg); e.Slow(0.35f + 0.05f * g, 1.5f); }
+                });
                 break;
             case UnitKind.Lightning:
                 ChainLightning(target, dmg, 2 + grade);
@@ -94,7 +123,7 @@ public class Unit : MonoBehaviour
         Enemy cur = first;
         for (int i = 0; i <= extraJumps && cur != null; i++)
         {
-            Visuals.Tracer(from, cur.transform.position, Def.color, 0.06f);
+            Visuals.Zigzag(from, cur.transform.position, Def.color);
             hit.Add(cur);
             from = cur.transform.position;
             cur.Damage(dmg * (i == 0 ? 1f : 0.7f));
