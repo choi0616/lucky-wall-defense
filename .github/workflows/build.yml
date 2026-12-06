@@ -16,7 +16,14 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # 이 저장소는 SHA-256 형식이라 actions/checkout 대신 git으로 직접 받는다
+      - name: Checkout
+        run: |
+          git --version
+          git clone --depth 1 --branch "${GITHUB_REF_NAME}" "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" src
+          shopt -s dotglob
+          mv src/* .
+          rmdir src
 
       - uses: actions/cache@v4
         with:
@@ -33,6 +40,7 @@ jobs:
           targetPlatform: WebGL
           buildMethod: BuildScript.BuildWebGL
           buildName: WebGL
+          versioning: None
 
       # 빌드 결과물을 webgl-build 브랜치에 커밋 하나로 덮어쓴다 (테스트 링크용)
       - name: Publish build to webgl-build branch
