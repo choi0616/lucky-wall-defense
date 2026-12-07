@@ -24,7 +24,7 @@ pipe.scheduler = LCMScheduler.from_config(pipe.scheduler.config)
 pipe.load_lora_weights(L); pipe.fuse_lora()
 for s in seeds:
     t = time.time()
-    out = pipe(prompt + ", " + STYLE, negative_prompt=neg, image=im, mask_image=mask, strength=0.95,
+    out = pipe(prompt + ", " + STYLE, negative_prompt=neg, image=im, mask_image=mask, strength=float(__import__('os').environ.get('STRENGTH', '0.95')),
                num_inference_steps=10, guidance_scale=2.0, width=im.width, height=im.height,
                generator=torch.Generator().manual_seed(s)).images[0]
     # 마스크 밖은 원본 그대로
