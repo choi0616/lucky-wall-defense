@@ -130,3 +130,9 @@ if __name__ == "__main__":
         build(k, v)
     for k, v in TOKENS.items():
         build_token(k, v)
+    # 무기를 따로 움직이는 유닛(활·칼·조총·화포): 기존 무기를 지우고 코드 무기를 만든다
+    import rigs
+    for k, v in rigs.RIGS.items():
+        if os.path.exists(os.path.join(os.path.dirname(__file__), "src", f"_rig_{k}.png")):
+            os.remove(os.path.join(os.path.dirname(__file__), "src", f"_rig_{k}.png"))
+        rigs.build(k, v)
