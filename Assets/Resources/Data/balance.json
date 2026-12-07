@@ -40,9 +40,10 @@
  "critChance": 0.15,
  "critMul": 2.0,
  "shatterMul": 2.5,
- "bonusFirstWave": 3,
- "bonusEveryWaves": 5,
- "bonusTime": 25,
+ "bonusFirstWave": 5,
+ "bonusCooldown": 300,
+ "bonusLevelHp": 0.8,
+ "bonusTime": 30,
  "bonusHpMul": 18,
  "bonusStones": 1,
  "bonusCoins": 20

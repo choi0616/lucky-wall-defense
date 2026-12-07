@@ -12,7 +12,7 @@ public class Unit : MonoBehaviour
     SpriteRenderer glow, rays;
 
     // ---------- 공격 모션 ----------
-    enum Motion { Swing, Thrust, Bow, Gun, Magic, Lunge }
+    enum Motion { Swing, Thrust, Bow, Gun, Magic, Lunge, Flap, Pounce, Vehicle }
     Motion motion;
     Transform body, weaponT;          // 몸과 무기를 따로 움직인다 (그림이 있을 때)
     Vector3 bodyBase, weaponBase;
@@ -41,6 +41,20 @@ public class Unit : MonoBehaviour
             { "ronin", new Vector2(333f / 512f, 1f - 368f / 512f) },
             { "gunner", new Vector2(318f / 512f, 1f - 272f / 512f) },
             { "cannoneer", new Vector2(346f / 512f, 1f - 398f / 512f) },
+            // AI가 그린 무기를 잘라 낸 유닛 (rigs.py CUTS)
+            { "beastman", new Vector2(322f / 512f, 1f - 292f / 512f) },
+            { "gwonyul", new Vector2(356f / 512f, 1f - 278f / 512f) },
+            { "yisunsin", new Vector2(192f / 512f, 1f - 372f / 512f) },
+            { "torano", new Vector2(185f / 512f, 1f - 385f / 512f) },
+            { "a_torano", new Vector2(160f / 512f, 1f - 360f / 512f) },
+            { "sihochung", new Vector2(195f / 512f, 1f - 370f / 512f) },
+            { "a_siho", new Vector2(165f / 512f, 1f - 300f / 512f) },
+            { "jiguk", new Vector2(184f / 512f, 1f - 382f / 512f) },
+            { "budong", new Vector2(185f / 512f, 1f - 380f / 512f) },
+            { "zhuge", new Vector2(158f / 512f, 1f - 338f / 512f) },
+            { "a_zhuge", new Vector2(189f / 512f, 1f - 379f / 512f) },
+            { "shaman", new Vector2(152f / 512f, 1f - 340f / 512f) },
+            { "taoist", new Vector2(285f / 512f, 1f - 320f / 512f) },
         };
     // 손(기준점)에서 칼끝·총구까지 (무기 스프라이트 로컬 좌표 = 픽셀/512)
     static readonly Dictionary<string, Vector2> WeaponTip = new Dictionary<string, Vector2>
@@ -48,6 +62,33 @@ public class Unit : MonoBehaviour
         { "ronin", new Vector2(72.1f / 512f, 197.5f / 512f) },
         { "gunner", new Vector2(118f / 512f, 7.5f / 512f) },
         { "cannoneer", new Vector2(101.4f / 512f, 17.9f / 512f) },
+        { "beastman", new Vector2(38f / 512f, 172f / 512f) },
+        { "gwonyul", new Vector2(0f / 512f, 212f / 512f) },
+        { "zhuge", new Vector2(-28f / 512f, 168f / 512f) },
+        { "shaman", new Vector2(-17f / 512f, 55f / 512f) },
+        { "a_zhuge", new Vector2(-6f / 512f, 34f / 512f) },
+        { "taoist", new Vector2(63f / 512f, 2f / 512f) },
+    };
+    // 칼을 휘두르는 각도(치켜들기, 내려베기). 왼손에 든 칼은 머리 위로 크게 돌려 앞으로 벤다
+    static readonly Dictionary<string, Vector2> SwingArc = new Dictionary<string, Vector2>
+    {
+        { "ronin", new Vector2(80f, -125f) },
+        { "yisunsin", new Vector2(20f, -190f) }, { "torano", new Vector2(30f, -150f) }, { "a_torano", new Vector2(20f, -170f) },
+        { "sihochung", new Vector2(20f, -175f) }, { "a_siho", new Vector2(25f, -130f) }, { "jiguk", new Vector2(20f, -170f) },
+        { "budong", new Vector2(20f, -180f) },
+    };
+    // 술법 유닛이 부채·지팡이·구슬을 앞으로 휘두르는 각도
+    static readonly Dictionary<string, float> MagicRot = new Dictionary<string, float>
+    {
+        { "zhuge", -60f }, { "a_zhuge", -45f }, { "shaman", -40f }, { "taoist", 0f },
+    };
+    // 무기 종류와 다른 모션을 쓰는 유닛
+    static readonly Dictionary<string, Motion> MotionOverride = new Dictionary<string, Motion>
+    {
+        { "gwonyul", Motion.Thrust }, { "damun", Motion.Magic }, { "hangsamse", Motion.Magic },
+        { "phoenix", Motion.Flap }, { "zhuque", Motion.Flap },
+        { "qinglong", Motion.Pounce }, { "hundun", Motion.Pounce }, { "taotie", Motion.Pounce },
+        { "turtle", Motion.Vehicle }, { "firecart", Motion.Vehicle },
     };
     const float BowTipX = -24.2f / 512f, BowTipY = 116.2f / 512f;  // 활 양 끝(시위 거는 곳)
     const float CannonRest = 10f;     // 포신이 그림에서 이미 들려 있는 각도
@@ -62,7 +103,9 @@ public class Unit : MonoBehaviour
         };
     // 무기를 몸 뒤에 그리는 유닛 (주먹이 자루를 덮어 쥔 것처럼 보임)
     static readonly System.Collections.Generic.HashSet<string> WeaponBehind =
-        new System.Collections.Generic.HashSet<string> { "spearman", "ronin", "gunner" };
+        new System.Collections.Generic.HashSet<string>
+        { "spearman", "ronin", "gunner", "beastman", "gwonyul", "yisunsin", "torano", "a_torano", "sihochung", "a_siho",
+          "jiguk", "budong", "zhuge", "a_zhuge", "shaman" };
     const float CharScale = 1.3f;
     static readonly Vector3 CharOffset = new Vector3(0, 0.16f, 0);
 
@@ -106,7 +149,7 @@ public class Unit : MonoBehaviour
         }
         if (tier == 3)
             rays = Visuals.MakeSprite("Rays", visual, IconFactory.Rays, new Color(1f, 0.9f, 0.5f, 0.5f), 1.6f, 4);
-        motion = MotionFor(d);
+        motion = MotionOverride.TryGetValue(d.id, out var mo) ? mo : MotionFor(d);
         var token = Art.Get("unit_" + d.id);
         var bodyArt = Art.Get("unit_" + d.id + "_body");
         var hand = HandOverride.TryGetValue(d.id, out var hp) ? hp : HandPivot;
@@ -234,11 +277,12 @@ public class Unit : MonoBehaviour
             Vector3 dl = new Vector3(to.x * facing, to.y, 0f) / Mathf.Max(dist, 0.001f);
             aimRot = -Mathf.Atan2(dl.x, dl.y) * Mathf.Rad2Deg;
             float scale = Mathf.Abs(visual.lossyScale.y);
-            thrustExt = Mathf.Max(0f, (dist - 0.25f) / scale - SpearReach * CharScale);
+            float reach = WeaponTip.TryGetValue(data.id, out var tip) ? tip.magnitude : SpearReach;
+            thrustExt = Mathf.Max(0f, (dist - 0.25f) / scale - reach * CharScale);
             // 먼저 자루를 밀어내고, 모자라면 창을 늘여 닿게 한다(남는 거리는 타격 때 빛줄기로 잇는다)
             thrustSlide = Mathf.Min(thrustExt, MaxSlide);
             float rest = thrustExt - thrustSlide;
-            thrustStretch = Mathf.Min(1f + rest / ((SpearReach * CharScale) + thrustSlide), MaxStretch);
+            thrustStretch = Mathf.Min(1f + rest / ((reach * CharScale) + thrustSlide), MaxStretch);
         }
         swingFx = false;
         if (weaponT != null && (motion == Motion.Bow || motion == Motion.Gun))
@@ -274,14 +318,15 @@ public class Unit : MonoBehaviour
         // 바라보는 방향 기준 로컬 방향 (visual이 뒤집혀 있으므로 x에 facing을 곱함)
         Vector3 d = new Vector3(animDir.x * facing, animDir.y, 0);
         Vector3 bOff = Vector3.zero, wOff = Vector3.zero;
-        float wRot = 0f, bScaleY = 1f, wStretch = 1f;
+        float wRot = 0f, bScaleY = 1f, wStretch = 1f, bScaleX = 1f, bRot = 0f;
         switch (motion)
         {
             case Motion.Swing:
             {
                 // 천천히 들어올렸다가(+50°) 빠르게 내려베고(-100°) 부드럽게 원위치
                 // 칼을 따로 든 유닛은 머리 위로 크게 치켜들었다 앞으로 깊게 내려벤다
-                float up = weaponT != null ? 80f : 50f, down = weaponT != null ? -125f : -100f;
+                float up = 50f, down = -100f;
+                if (weaponT != null) { var arc = SwingArc.TryGetValue(data.id, out var sa) ? sa : new Vector2(80f, -125f); up = arc.x; down = arc.y; }
                 if (k < 0.3f) wRot = up * EaseInOut(k / 0.3f);
                 else if (k < 0.42f) wRot = Mathf.Lerp(up, down, EaseOut((k - 0.3f) / 0.12f));
                 else if (k < 0.55f) wRot = down;
@@ -369,6 +414,48 @@ public class Unit : MonoBehaviour
                 wOff = new Vector3(0, 0.1f * h, 0);
                 wRot = 35f * h;
                 bScaleY = 1f + 0.04f * h;
+                if (weaponT != null && MagicRot.TryGetValue(data.id, out var mr))
+                {
+                    // 들어 올렸다가(뒤로 젖힘) 앞으로 크게 휘둘러 기운을 보낸다
+                    float lift = k < 0.35f ? EaseInOut(k / 0.35f) : 1f - EaseInOut((k - 0.35f) / 0.65f);
+                    float swing = k < 0.35f ? -0.35f * EaseInOut(k / 0.35f) : k < 0.5f ? Mathf.Lerp(-0.35f, 1f, EaseOut((k - 0.35f) / 0.15f)) : 1f - EaseInOut((k - 0.5f) / 0.5f);
+                    wRot = mr * swing;
+                    wOff = new Vector3(0, 0.08f * lift, 0) + (mr == 0f ? d * 0.12f * Mathf.Max(0f, swing) : Vector3.zero);
+                }
+                break;
+            }
+            case Motion.Flap:
+            {
+                // 떠오르며 날개를 두 번 퍼덕이고(위아래로 늘었다 줄었다) 앞으로 살짝 돌진
+                float h = Mathf.Sin(k * Mathf.PI);
+                float flap = Mathf.Sin(k * Mathf.PI * 4f);
+                bOff = new Vector3(0, 0.1f * h + 0.025f * flap, 0) + d * 0.1f * Mathf.Max(0f, Mathf.Sin((k - 0.35f) / 0.65f * Mathf.PI));
+                bScaleY = 1f + 0.07f * flap;
+                bScaleX = 1f - 0.05f * flap;
+                break;
+            }
+            case Motion.Pounce:
+            {
+                // 웅크렸다가(납작) 앞으로 덮치고(길쭉, 앞으로 기울임) 천천히 돌아옴
+                if (k < 0.35f) { float c = EaseInOut(k / 0.35f); bOff = -d * 0.05f * c; bScaleY = 1f - 0.13f * c; bScaleX = 1f + 0.07f * c; bRot = 6f * c; }
+                else if (k < 0.55f)
+                {
+                    float t = EaseOut((k - 0.35f) / 0.2f);
+                    bOff = Vector3.Lerp(-d * 0.05f, d * 0.2f, t) + new Vector3(0, 0.1f * Mathf.Sin(t * Mathf.PI), 0);
+                    bScaleY = Mathf.Lerp(0.87f, 1.1f, t); bScaleX = Mathf.Lerp(1.07f, 0.93f, t); bRot = Mathf.Lerp(6f, -12f, t);
+                }
+                else { float t = EaseInOut((k - 0.55f) / 0.45f); bOff = d * 0.2f * (1f - t); bScaleY = Mathf.Lerp(1.1f, 1f, t); bScaleX = Mathf.Lerp(0.93f, 1f, t); bRot = -12f * (1f - t); }
+                break;
+            }
+            case Motion.Vehicle:
+            {
+                // 발사 반동: 뒤로 밀리며 앞이 들리고, 통통 튀었다 제자리
+                float t = k - 0.1f;
+                float r = t < 0f ? 0f : Mathf.Exp(-t * 7f) * (1f - Mathf.Exp(-t * 70f));
+                float bounce = t < 0f ? 0f : Mathf.Abs(Mathf.Sin(t * 14f)) * Mathf.Exp(-t * 5f);
+                bOff = -d * 0.09f * r + new Vector3(0, 0.03f * bounce, 0);
+                bRot = 7f * r;
+                bScaleY = 1f - 0.05f * r + 0.03f * bounce;
                 break;
             }
             case Motion.Lunge:
@@ -381,13 +468,13 @@ public class Unit : MonoBehaviour
             }
         }
         body.localPosition = bodyBase + bOff;
-        body.localScale = new Vector3(CharScale, CharScale * bScaleY, 1f);
+        body.localScale = new Vector3(CharScale * bScaleX, CharScale * bScaleY, 1f);
         if (weaponT == null)
         {
             // 무기가 따로 없으면 몸을 기울여 휘두름·반동을 보여준다
             float tilt = motion == Motion.Swing ? -wRot * 0.14f
                        : motion == Motion.Thrust ? -wRot * 0.1f
-                       : motion == Motion.Gun ? wRot * 0.5f : 0f;
+                       : motion == Motion.Gun ? wRot * 0.5f : bRot;
             body.localRotation = Quaternion.Euler(0, 0, tilt);
             if (motion == Motion.Thrust || motion == Motion.Swing) body.localPosition += d * 0.1f * Mathf.Sin(k * Mathf.PI);
         }
@@ -515,7 +602,7 @@ public class Unit : MonoBehaviour
         if (motion == Motion.Thrust && weaponT != null)
         {
             // 창끝에서 적까지 짧은 찌르기 빛줄기
-            Vector3 tip = weaponT.TransformPoint(new Vector3(0f, 0.56f, 0f));  // 스프라이트 기준 손→창끝
+            Vector3 tip = weaponT.TransformPoint(WeaponTip.TryGetValue(data.id, out var tl) ? (Vector3)tl : new Vector3(0f, 0.56f, 0f));  // 손→창끝
             if ((at - tip).sqrMagnitude > 0.04f) Visuals.Tracer(tip, at, new Color(1f, 1f, 0.92f, 0.8f), 0.08f);
         }
         Vector3 dir = at - transform.position; dir.z = 0;
@@ -542,8 +629,9 @@ public class Unit : MonoBehaviour
     {
         string ic = data.icon;
         bool rig = weaponT != null && (ic == "bow" || ic == "musket" || ic == "cannon");
-        float release = ic == "bow" ? (rig ? 0.55f : 0.6f) : ic == "musket" || ic == "cannon" ? (rig ? 0.2f : 0.12f) : ic == "turtle" ? 0.12f
-                      : motion == Motion.Magic ? 0.4f : 0.35f;
+        float release = ic == "bow" ? (rig ? 0.55f : 0.6f) : ic == "musket" || ic == "cannon" ? (rig ? 0.2f : 0.12f)
+                      : motion == Motion.Vehicle ? 0.12f : motion == Motion.Pounce ? 0.45f : motion == Motion.Flap ? 0.5f
+                      : motion == Motion.Thrust ? ImpactAt : motion == Motion.Magic ? (weaponT != null ? 0.45f : 0.4f) : 0.35f;
         bool magic = motion == Motion.Magic;
         if (magic) Visuals.Burst(transform.position + Vector3.down * 0.25f, 0.1f, 0.6f, new Color(col.r, col.g, col.b, 0.5f), animDur * 0.6f);
         yield return new WaitForSeconds(animDur * release);
@@ -556,6 +644,21 @@ public class Unit : MonoBehaviour
             if (ic == "bow" && arrowT != null) from = arrowT.position;
             else if (WeaponTip.TryGetValue(data.id, out var tp)) from = weaponT.TransformPoint(tp);
             from.z = 0f;
+        }
+        else if (weaponT != null)
+        {
+            // 칼끝·부채·지팡이·구슬에서 기운이 나간다
+            from = WeaponTip.TryGetValue(data.id, out var tp2) ? weaponT.TransformPoint(tp2) : weaponT.position + dir * 0.2f;
+            from.z = 0f;
+            if (motion == Motion.Thrust)
+            {
+                // 창을 뻗은 끝에서 적까지 찌르기 빛줄기
+                Vector3 at = target.transform.position;
+                Visuals.Tracer(from, at, new Color(1f, 1f, 0.92f, 0.85f), 0.09f);
+                Visuals.Burst(at, 0.05f, 0.42f, new Color(1f, 1f, 0.9f, 0.85f), 0.12f);
+                if (splash) Splash(at, dmg, col); else OnHit(target, dmg);
+                yield break;
+            }
         }
         System.Action<Monster, Vector3> hit = (m, pos) =>
         {

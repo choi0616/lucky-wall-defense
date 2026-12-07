@@ -211,5 +211,47 @@ def build(uid, cfg):
     print(uid, "hand", g, "rel(px, y down)", rel)
 
 
-if __name__ == "__main__":
+
+
+# ---------------- AI가 그린 무기를 그대로 잘라 따로 움직이기 ----------------
+# hand: 회전 기준점(손), boxes: 무기 부분(손 바깥쪽). Unit.cs HandOverride와 같게.
+CUTS = {
+    "beastman": dict(hand=(322, 292), boxes=[(323, 105, 390, 284)]),
+    "gwonyul": dict(hand=(356, 278), boxes=[(342, 60, 382, 264), (342, 292, 382, 478)]),
+    "yisunsin": dict(hand=(192, 372), boxes=[(100, 348, 182, 394)]),
+    "torano": dict(hand=(185, 385), boxes=[(112, 244, 168, 372)]),
+    "a_torano": dict(hand=(160, 360), boxes=[(108, 335, 150, 402)]),
+    "sihochung": dict(hand=(195, 370), boxes=[(104, 305, 180, 362)]),
+    "a_siho": dict(hand=(165, 300), boxes=[(98, 138, 150, 372)]),
+    "jiguk": dict(hand=(184, 382), boxes=[(104, 278, 170, 372)]),
+    "budong": dict(hand=(185, 380), boxes=[(98, 372, 172, 434)]),
+    "zhuge": dict(hand=(158, 338), boxes=[(104, 165, 163, 326), (148, 352, 180, 414)]),
+    "a_zhuge": dict(hand=(189, 379), boxes=[(162, 322, 204, 368)]),
+    "shaman": dict(hand=(152, 340), boxes=[(118, 282, 152, 330), (128, 352, 162, 414)]),
+    "taoist": dict(hand=(285, 320), boxes=[(290, 262, 410, 384)]),
+}
+
+
+def cut(uid, cfg):
+    path = os.path.join(ART, f"unit_{uid}.png")
+    src = os.path.join(os.path.dirname(__file__), "src", f"_rig_{uid}.png")
+    if not os.path.exists(src): Image.open(path).save(src)
+    full = Image.open(src).convert("RGBA")
+    a = np.asarray(full)
+    m = np.zeros(a.shape[:2], bool)
+    for x0, y0, x1, y1 in cfg["boxes"]: m[y0:y1, x0:x1] = True
+    w = a.copy(); w[~m] = 0
+    b = a.copy(); b[m] = 0
+    Image.fromarray(b).save(os.path.join(ART, f"unit_{uid}_body.png"))
+    Image.fromarray(w).save(os.path.join(ART, f"unit_{uid}_wpn.png"))
+    full.save(path)
+    print(uid, "cut", cfg["hand"])
+
+
+def all_rigs():
     for k, v in RIGS.items(): build(k, v)
+    for k, v in CUTS.items(): cut(k, v)
+
+
+if __name__ == "__main__":
+    all_rigs()

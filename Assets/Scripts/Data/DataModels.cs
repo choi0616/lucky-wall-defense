@@ -219,9 +219,10 @@ public class BalanceData
     public float critChance;
     public float critMul;
     public float shatterMul;
-    // 보물 도깨비(보너스 사냥): bonusFirstWave부터 bonusEveryWaves마다 등장, 제한 시간 안에 잡으면 신수석
-    public int bonusFirstWave = 3;
-    public int bonusEveryWaves = 5;
+    // 보물 도깨비(보너스 사냥): bonusFirstWave부터 소환 버튼. 잡으면 bonusCooldown초 뒤 다음 단계(체력 +bonusLevelHp배씩, 보상 단계배)
+    public int bonusFirstWave = 5;
+    public float bonusCooldown = 300f;
+    public float bonusLevelHp = 0.8f;
     public float bonusTime = 25f;
     public float bonusHpMul = 18f;
     public int bonusStones = 1;

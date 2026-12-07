@@ -275,11 +275,33 @@ public class Hud : MonoBehaviour
 
         // 보스 체력
         var b = w.Boss;
-        if (b != null && b.Alive)
+        bool bossBar = b != null && b.Alive;
+        if (bossBar)
         {
             Box(new Rect(40, TopBar + 6, W - 80, 30), new Color(0, 0, 0, 0.7f));
             Bar(new Rect(44, TopBar + 10, W - 88, 22), b.hp / b.maxHp, new Color(0.85f, 0.2f, 0.2f));
             Label(new Rect(44, TopBar + 10, W - 88, 22), b.bossName + " (" + b.grade + "등급)  " + CombatSystem.Fmt(b.hp), 14, Color.white, TextAnchor.MiddleCenter, true, true);
+        }
+
+        // 보물 도깨비 소환 버튼 (5웨이브부터)
+        if (w.BonusUnlocked)
+        {
+            var br = new Rect(W - 156, TopBar + (bossBar ? 42 : 8), 144, 50);
+            string lv = "Lv." + w.BonusLevel;
+            if (w.Bonus != null)
+                Button(br, "보물 도깨비 " + lv + "\n" + Col("사냥 중 " + Mathf.CeilToInt(w.BonusLeft) + "초", Gold), new Color(0.5f, 0.4f, 0.15f), false, 14);
+            else if (w.BonusCooldown > 0f)
+            {
+                int sec = Mathf.CeilToInt(w.BonusCooldown);
+                Button(br, "다음 도깨비 " + lv + "\n" + (sec / 60) + ":" + (sec % 60).ToString("00"), new Color(0.3f, 0.3f, 0.3f), false, 14);
+            }
+            else
+            {
+                float pulse = 0.85f + 0.15f * Mathf.Sin(Time.unscaledTime * 5f);
+                if (Button(br, "보물 도깨비 " + lv + "\n" + Col("소환 · 신수석 +" + w.BonusStonesFor(w.BonusLevel), new Color(0.75f, 1f, 0.9f)),
+                           new Color(0.85f * pulse, 0.65f * pulse, 0.15f), true, 14))
+                    w.SummonBonus();
+            }
         }
     }
 
@@ -589,7 +611,7 @@ public class Hud : MonoBehaviour
             Col("패배", Red * 1.4f) + "  필드 몬스터가 " + gm.Difficulty.monsterLimit + "마리를 넘거나 보스 제한 시간 초과.\n\n" +
             Col("소환", Gold) + "  코인으로 용병 8종 중 하나. 신용등급이 높으면 1차 장수가 바로 나오기도 해요.\n" +
             Col("합성", Gold) + "  같은 유닛 3기 → 상위 장수 (용병→1차 장수→2차·개조·각성 장수). 이름표가 초록이면 합성 가능.\n" +
-            Col("조합", Gold) + "  레시피 재료 + 신수석으로 신수·사천왕·흉수·명왕 강림. 신수석은 보스 처치(+3), 5의 배수 웨이브(+1), 보물 도깨비 사냥(3·8·13… 웨이브에 등장, 25초 안에 잡으면 +1).\n\n" +
+            Col("조합", Gold) + "  레시피 재료 + 신수석으로 신수·사천왕·흉수·명왕 강림. 신수석은 보스 처치(+3), 5의 배수 웨이브(+1), 보물 도깨비 사냥(5웨이브부터 위쪽 버튼으로 소환, 30초 안에 잡으면 단계만큼. 잡은 뒤 5분이 지나면 더 강한 다음 단계).\n\n" +
             Col("몬스터 등급 1~10", Gold) + "  등급이 높을수록 CC가 덜 통해요. 6등급부터 포박·기절 면역, 9등급부터 빙결 면역. 면역·저항이 뜨면 대신 '취약'(받는 피해 증가)과 방깎이 쌓여요.\n" +
             Col("연계", Gold) + "  둔화·기절·빙결·방깎 상태의 적은 더 아프게 맞아요. 치명타 유닛은 묶인 적에게, 쇄빙 유닛은 얼은 적에게 강해요.\n\n" +
             Col("보부상", Gold) + "  10·20·30·40웨이브 보스 뒤 15초. 인삼(안전)·비단(균형)·진주(도박)를 사 두면 다음 방문 때 시세대로 정산.\n" +
