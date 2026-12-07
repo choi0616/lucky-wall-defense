@@ -216,6 +216,8 @@ public partial class Hud : MonoBehaviour
     void OnGUI()
     {
         if (!GameDB.Loaded) return;
+        // 새로 누르기 시작하면 '끌어서 스크롤 중' 표시를 지운다(창을 닫은 뒤 버튼이 안 눌리던 문제)
+        if (Event.current.type == EventType.MouseDown) { dragMoved = false; dragging = false; }
         InitStyles();
         GUI.matrix = Matrix4x4.Scale(new Vector3(S, S, 1f));
 
@@ -535,7 +537,8 @@ public partial class Hud : MonoBehaviour
                 mats.Add(Col("아무 1차 장수", mu != null ? new Color(0.5f, 1f, 0.5f) : new Color(0.65f, 0.6f, 0.55f)));
             }
             string stones = Col("신수석 " + rcp.stones, gm.Stones >= rcp.stones ? Jade : new Color(0.65f, 0.6f, 0.55f));
-            Label(new Rect(18, y + 42, row.width - 140, 60), string.Join(" + ", mats) + " + " + stones, 15, Color.white);
+            string credit = rcp.credit > 0 ? "  ·  " + Col("신용등급 " + rcp.credit + " 이상", UnitManager.CreditOk(rcp) ? new Color(0.5f, 1f, 0.5f) : new Color(1f, 0.55f, 0.45f)) : "";
+            Label(new Rect(18, y + 42, row.width - 140, 64), string.Join(" + ", mats) + " + " + stones + credit, 15, Color.white);
             if (Button(new Rect(row.width - 120, y + 26, 100, 58), "강림", Gold * 0.85f, ok, 20))
             {
                 var made = gm.Units.Combine(rcp);
@@ -692,7 +695,7 @@ public partial class Hud : MonoBehaviour
             {
                 var names = new List<string>();
                 foreach (var m in r.materials) names.Add(m == GameDB.AnyGeneral ? "아무 1차 장수" : GameDB.Unit(m).name);
-                line += "\n" + Col("레시피: " + string.Join(" + ", names) + " + 신수석 " + r.stones, new Color(0.85f, 0.65f, 1f));
+                line += "\n" + Col("레시피: " + string.Join(" + ", names) + " + 신수석 " + r.stones + (r.credit > 0 ? " · 신용등급 " + r.credit : ""), new Color(0.85f, 0.65f, 1f));
             }
             else line += "\n" + Col(d.desc, new Color(0.75f, 0.75f, 0.75f));
             Label(new Rect(18, y + 38, view.width - 56, rowH - 46), line, 13, Color.white);

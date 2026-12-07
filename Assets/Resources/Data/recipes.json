@@ -3,115 +3,126 @@
   {
    "result": "qinglong",
    "materials": [
-    "zhuge",
     "leigong",
-    "ANY_GENERAL"
+    "ANY_GENERAL",
+    "spearman"
    ],
-   "stones": 2
+   "stones": 2,
+   "credit": 2
   },
   {
    "result": "zhuque",
    "materials": [
     "phoenix",
-    "firecart"
+    "ANY_GENERAL",
+    "cannoneer"
    ],
-   "stones": 2
-  },
-  {
-   "result": "jiguk",
-   "materials": [
-    "sihochung",
-    "yisunsin",
-    "turtle"
-   ],
-   "stones": 3
-  },
-  {
-   "result": "damun",
-   "materials": [
-    "a_zhuge",
-    "shaman",
-    "taoist"
-   ],
-   "stones": 3
-  },
-  {
-   "result": "hundun",
-   "materials": [
-    "beastman",
-    "ronin",
-    "ANY_GENERAL"
-   ],
-   "stones": 2
-  },
-  {
-   "result": "taotie",
-   "materials": [
-    "turtle",
-    "cannoneer",
-    "gunner"
-   ],
-   "stones": 2
-  },
-  {
-   "result": "hangsamse",
-   "materials": [
-    "hundun",
-    "a_torano"
-   ],
-   "stones": 4
-  },
-  {
-   "result": "budong",
-   "materials": [
-    "taotie",
-    "a_siho"
-   ],
-   "stones": 4
+   "stones": 2,
+   "credit": 2
   },
   {
    "result": "baekho",
    "materials": [
     "torano",
-    "beastman",
-    "ANY_GENERAL"
+    "ANY_GENERAL",
+    "beastman"
    ],
-   "stones": 2
+   "stones": 2,
+   "credit": 2
   },
   {
    "result": "hyeonmu",
    "materials": [
     "turtle",
-    "shaman",
-    "ANY_GENERAL"
+    "ANY_GENERAL",
+    "shaman"
    ],
-   "stones": 2
+   "stones": 2,
+   "credit": 2
+  },
+  {
+   "result": "hundun",
+   "materials": [
+    "sihochung",
+    "ANY_GENERAL",
+    "ronin"
+   ],
+   "stones": 2,
+   "credit": 2
+  },
+  {
+   "result": "taotie",
+   "materials": [
+    "firecart",
+    "ANY_GENERAL",
+    "gunner"
+   ],
+   "stones": 2,
+   "credit": 2
   },
   {
    "result": "gungi",
    "materials": [
     "a_torano",
-    "ronin"
+    "ANY_GENERAL",
+    "archer"
    ],
-   "stones": 2
+   "stones": 2,
+   "credit": 2
+  },
+  {
+   "result": "jiguk",
+   "materials": [
+    "zhuque",
+    "a_siho"
+   ],
+   "stones": 3,
+   "credit": 4
+  },
+  {
+   "result": "damun",
+   "materials": [
+    "qinglong",
+    "a_zhuge"
+   ],
+   "stones": 3,
+   "credit": 4
   },
   {
    "result": "jeungjang",
    "materials": [
-    "leigong",
-    "a_siho",
-    "ANY_GENERAL"
+    "baekho",
+    "leigong"
    ],
-   "stones": 3
+   "stones": 3,
+   "credit": 4
   },
   {
    "result": "gwangmok",
    "materials": [
-    "phoenix",
-    "a_zhuge",
-    "ANY_GENERAL"
+    "hyeonmu",
+    "phoenix"
    ],
-   "stones": 3
+   "stones": 3,
+   "credit": 4
+  },
+  {
+   "result": "hangsamse",
+   "materials": [
+    "taotie",
+    "firecart"
+   ],
+   "stones": 3,
+   "credit": 4
+  },
+  {
+   "result": "budong",
+   "materials": [
+    "hundun",
+    "a_torano"
+   ],
+   "stones": 3,
+   "credit": 4
   },
   {
    "result": "a_jiguk",
@@ -119,7 +130,8 @@
     "jiguk",
     "zhuque"
    ],
-   "stones": 5
+   "stones": 5,
+   "credit": 6
   },
   {
    "result": "a_damun",
@@ -127,23 +139,26 @@
     "damun",
     "qinglong"
    ],
-   "stones": 5
+   "stones": 5,
+   "credit": 6
   },
   {
    "result": "a_jeungjang",
    "materials": [
     "jeungjang",
-    "taotie"
+    "baekho"
    ],
-   "stones": 5
+   "stones": 5,
+   "credit": 6
   },
   {
    "result": "a_gwangmok",
    "materials": [
     "gwangmok",
-    "hundun"
+    "hyeonmu"
    ],
-   "stones": 5
+   "stones": 5,
+   "credit": 6
   }
  ]
 }

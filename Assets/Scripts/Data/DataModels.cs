@@ -89,6 +89,7 @@ public class RecipeData
     public string result;             // 결과 유닛 id
     public string[] materials;        // 재료 유닛 id. "ANY_GENERAL" = 아무 1차 장수
     public int stones;                // 필요한 신수석
+    public int credit;                // 필요한 신용등급(상단 강화). 거상의 '요구 신용도'를 본뜸
 }
 
 // 몬스터 등급(1~10)별 CC 효율·저항 규칙

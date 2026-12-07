@@ -154,12 +154,13 @@ public class UnitManager
         return true;
     }
 
-    public bool CanCombine(RecipeData r) => Available(r) && GM.Stones >= r.stones && FindMaterials(r) != null;
+    public static bool CreditOk(RecipeData r) => GM.Guild.Level("credit") >= r.credit;
+    public bool CanCombine(RecipeData r) => Available(r) && CreditOk(r) && GM.Stones >= r.stones && FindMaterials(r) != null;
 
     public Unit Combine(RecipeData r)
     {
         var mats = FindMaterials(r);
-        if (mats == null || GM.Stones < r.stones) return null;
+        if (mats == null || GM.Stones < r.stones || !CreditOk(r)) return null;
         GM.Stones -= r.stones;
         var cell = mats[0].cell;
         foreach (var m in mats) Consume(m);
