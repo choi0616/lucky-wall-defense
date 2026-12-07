@@ -22,6 +22,15 @@ public class Unit : MonoBehaviour
 
     // 그림 좌표(512)에서 오른손 위치 → 스프라이트 기준점
     static readonly Vector2 HandPivot = new Vector2(334f / 512f, 1f - 246f / 512f);
+    // AI로 그린 유닛은 손 위치가 달라 따로 둔다 (Tools/ai/make_units.py 출력과 같게)
+    static readonly System.Collections.Generic.Dictionary<string, Vector2> HandOverride =
+        new System.Collections.Generic.Dictionary<string, Vector2>
+        {
+            { "spearman", new Vector2(364.4f / 512f, 1f - 299.5f / 512f) },
+        };
+    // 무기를 몸 뒤에 그리는 유닛 (주먹이 자루를 덮어 쥔 것처럼 보임)
+    static readonly System.Collections.Generic.HashSet<string> WeaponBehind =
+        new System.Collections.Generic.HashSet<string> { "spearman" };
     const float CharScale = 1.02f;
     static readonly Vector3 CharOffset = new Vector3(0, 0.08f, 0);
 
@@ -58,15 +67,16 @@ public class Unit : MonoBehaviour
         motion = MotionFor(d);
         var token = Art.Get("unit_" + d.id);
         var bodyArt = Art.Get("unit_" + d.id + "_body");
-        var wpnArt = Art.GetPivot("unit_" + d.id + "_wpn", HandPivot);
+        var hand = HandOverride.TryGetValue(d.id, out var hp) ? hp : HandPivot;
+        var wpnArt = Art.GetPivot("unit_" + d.id + "_wpn", hand);
         if (bodyArt != null && wpnArt != null)
         {
             // 몸 + 손에 든 무기 (활·깃발은 등 뒤라 몸 아래에 그린다)
-            bool back = d.icon == "bow" || d.icon == "flag";
+            bool back = d.icon == "bow" || d.icon == "flag" || WeaponBehind.Contains(d.id);
             var b = Visuals.MakeSprite("Body", visual, bodyArt, Color.white, CharScale, 6);
             b.transform.localPosition = CharOffset;
             var w = Visuals.MakeSprite("Weapon", visual, wpnArt, Color.white, CharScale, back ? 5 : 7);
-            w.transform.localPosition = CharOffset + new Vector3((HandPivot.x - 0.5f) * CharScale, (HandPivot.y - 0.5f) * CharScale, 0);
+            w.transform.localPosition = CharOffset + new Vector3((hand.x - 0.5f) * CharScale, (hand.y - 0.5f) * CharScale, 0);
             body = b.transform; weaponT = w.transform;
             bodyBase = body.localPosition; weaponBase = weaponT.localPosition;
         }
@@ -192,9 +202,16 @@ public class Unit : MonoBehaviour
             }
             case Motion.Thrust:
             {
-                float s = k < 0.35f ? -0.3f * (k / 0.35f) : Mathf.Sin((k - 0.35f) / 0.65f * Mathf.PI);
-                wOff = d * 0.22f * s;
-                bOff = d * 0.07f * Mathf.Max(0f, s);
+                // 낮게 웅크리며 창끝을 앞으로 눕혔다가(준비) → 앞으로 힘껏 찌르고 → 제자리
+                float ready = k < 0.3f ? Mathf.SmoothStep(0f, 1f, k / 0.3f)
+                            : k > 0.75f ? 1f - Mathf.SmoothStep(0f, 1f, (k - 0.75f) / 0.25f) : 1f;
+                float s = k < 0.3f ? -0.25f * (k / 0.3f)
+                        : k < 0.75f ? Mathf.Sin((k - 0.3f) / 0.45f * Mathf.PI * 0.5f) : 1f - (k - 0.75f) / 0.25f;
+                wRot = -62f * ready;
+                // 창은 자기 자루 방향으로 미끄러지듯 나간다(손 안에서 밀어 찌르기)
+                wOff = Quaternion.Euler(0, 0, wRot) * Vector3.up * (0.2f * s) + new Vector3(0, -0.04f * ready, 0);
+                bOff = d * 0.08f * Mathf.Max(0f, s) + new Vector3(0, -0.03f * ready, 0);
+                bScaleY = 1f - 0.08f * ready;
                 break;
             }
             case Motion.Bow:

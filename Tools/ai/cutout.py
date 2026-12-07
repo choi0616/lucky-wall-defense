@@ -7,7 +7,8 @@ from PIL import Image
 from scipy import ndimage
 
 
-def cut(src, dst, size=512, tol=16.0):
+def matte(src, tol=16.0):
+    """배경을 지운 RGBA(원래 크기 그대로)를 돌려준다."""
     im = np.asarray(Image.open(src).convert("RGB")).astype(np.float32)
     h, w, _ = im.shape
     # 행마다 좌우 가장자리 색으로 배경 그라데이션 추정
@@ -36,7 +37,11 @@ def cut(src, dst, size=512, tol=16.0):
     a = np.clip((a - 0.15) / 0.7, 0, 1)
     rgb = np.clip((im - bg * (1 - a[..., None])) / np.maximum(a[..., None], 0.35), 0, 255)
     rgb = np.where(a[..., None] > 0.98, im, rgb)
-    out = Image.fromarray(np.dstack([rgb, a * 255]).astype(np.uint8), "RGBA")
+    return Image.fromarray(np.dstack([rgb, a * 255]).astype(np.uint8), "RGBA")
+
+
+def cut(src, dst, size=512, tol=16.0):
+    out = matte(src, tol)
     bb = out.getbbox()
     out = out.crop(bb)
     cw, ch = out.size

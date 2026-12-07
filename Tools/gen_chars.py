@@ -629,7 +629,13 @@ def figure_real(name, robe, hat, weapon_spec=None, skin=SKIN, mood="normal", hai
 REAL = True
 
 
+# AI로 그린 유닛(Tools/ai/make_units.py가 만듦)은 여기서 덮어쓰지 않는다
+AI_UNITS = {"spearman"}
+
+
 def human(uid, tier, robe, hat, weapon_spec=None, **kw):
+    if uid in AI_UNITS:
+        return
     (figure_real if REAL else figure)("unit_" + uid, robe, hat, weapon_spec, tier=tier, **kw)
 
 
