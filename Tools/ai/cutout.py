@@ -17,7 +17,7 @@ def cut(src, dst, size=512, tol=16.0):
     # 바닥 그림자: 채도가 낮고 배경보다 약간 어두운 회색도 배경 후보
     sat = im.max(-1) - im.min(-1)
     lum = im.mean(-1) - bg.mean(-1)
-    cand = (d < tol) | ((sat < 14) & (lum > -75) & (lum < 6))
+    cand = (d < tol) | ((sat < 14) & (lum > -75) & (lum < 40))
     lab, _ = ndimage.label(cand)
     border = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
     border = border[border > 0]
