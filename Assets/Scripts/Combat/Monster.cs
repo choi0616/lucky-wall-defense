@@ -47,7 +47,8 @@ public class Monster : MonoBehaviour
         bob = Random.value * 10f;
         coinReward = GameDB.Balance.killCoinByGrade[this.grade - 1] * (boss ? 15 : 1);
 
-        float size = boss ? 1.25f : 0.5f + this.grade * 0.022f;
+        // 화면에서 잘 보이고 창끝이 닿는 느낌이 나도록 25% 크게
+        float size = (boss ? 1.25f : 0.5f + this.grade * 0.022f) * 1.25f;
         Visuals.MakeSprite("Shadow", transform, IconFactory.Shadow, Color.white, size * 0.9f, 11).transform.localPosition = new Vector3(0, -size * 0.38f, 0);
         var art = Art.Get(boss ? "mon_boss" : "mon_" + this.grade);
         body = art != null ? Visuals.MakeSprite("Body", transform, art, Color.white, size * (boss ? 1.45f : 1.5f), 12)

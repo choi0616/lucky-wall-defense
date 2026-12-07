@@ -18,10 +18,13 @@ public class Unit : MonoBehaviour
     Vector3 bodyBase, weaponBase;
     float animT = -1f, animDur = 0.35f;
     Vector3 animDir = Vector3.right;
-    Vector3 dashOff;                  // 근접 유닛이 적에게 달려드는 거리(월드 좌표)
-    const float MeleeReach = 0.7f;    // 몸 중심에서 무기 끝까지 대략의 거리
-    const float MaxDash = 2.2f;
-    const float ImpactAt = 0.6f;      // 동작 중 무기가 적에게 닿는 시점(0~1)
+    float aimRot;                     // 찌르기: 창끝이 적을 향하는 각도
+    float thrustExt;                  // 찌르기: 창이 적까지 뻗어 나가는 길이(로컬)
+    const float SpearReach = 0.62f;   // 손에서 창끝까지(그림 기준, CharScale 1일 때)
+    const float MaxSlide = 0.34f;     // 손이 자루 끝을 잡을 때까지 창을 밀어낼 수 있는 길이
+    const float MaxStretch = 1.35f;   // 찌르는 순간 창을 길게 늘여 속도감(애니메이션 스미어)
+    float thrustSlide, thrustStretch = 1f;
+    const float ImpactAt = 0.42f;     // 동작 중 무기가 적에게 닿는 시점(0~1)
     float facing = 1f;
 
     // 그림 좌표(512)에서 오른손 위치 → 스프라이트 기준점
@@ -35,8 +38,8 @@ public class Unit : MonoBehaviour
     // 무기를 몸 뒤에 그리는 유닛 (주먹이 자루를 덮어 쥔 것처럼 보임)
     static readonly System.Collections.Generic.HashSet<string> WeaponBehind =
         new System.Collections.Generic.HashSet<string> { "spearman" };
-    const float CharScale = 1.02f;
-    static readonly Vector3 CharOffset = new Vector3(0, 0.08f, 0);
+    const float CharScale = 1.3f;
+    static readonly Vector3 CharOffset = new Vector3(0, 0.16f, 0);
 
     // 창·칼·발톱처럼 붙어서 때리는 유닛: 적에게 달려들어 치고 돌아온다
     static bool IsMelee(UnitData d)
@@ -177,13 +180,22 @@ public class Unit : MonoBehaviour
         var sc = visual.localScale; sc.x = Mathf.Abs(sc.x) * facing; visual.localScale = sc;
         animDur = Mathf.Clamp(data.interval * 0.8f, 0.18f, 0.45f);
         animT = 0f;
-        dashOff = Vector3.zero;
         if (IsMelee(data))
+            animDur = Mathf.Clamp(data.interval * 0.85f, 0.38f, 0.6f);
+        if (motion == Motion.Thrust && weaponT != null)
         {
-            Vector3 to = target.transform.position - transform.position; to.z = 0;
+            // 손 위치 기준으로 적을 겨누고, 창끝이 적 가장자리에 닿을 만큼 뻗는다
+            Vector3 hand = weaponT.parent.TransformPoint(weaponBase);
+            Vector3 to = target.transform.position - hand; to.z = 0;
             float dist = to.magnitude;
-            if (dist > MeleeReach) dashOff = to / dist * Mathf.Min(dist - MeleeReach, MaxDash);
-            animDur = Mathf.Clamp(data.interval * 0.8f, 0.3f, 0.5f);
+            Vector3 dl = new Vector3(to.x * facing, to.y, 0f) / Mathf.Max(dist, 0.001f);
+            aimRot = -Mathf.Atan2(dl.x, dl.y) * Mathf.Rad2Deg;
+            float scale = Mathf.Abs(visual.lossyScale.y);
+            thrustExt = Mathf.Max(0f, (dist - 0.25f) / scale - SpearReach * CharScale);
+            // 먼저 자루를 밀어내고, 모자라면 창을 늘여 닿게 한다(남는 거리는 타격 때 빛줄기로 잇는다)
+            thrustSlide = Mathf.Min(thrustExt, MaxSlide);
+            float rest = thrustExt - thrustSlide;
+            thrustStretch = Mathf.Min(1f + rest / ((SpearReach * CharScale) + thrustSlide), MaxStretch);
         }
         if (motion == Motion.Gun && weaponT != null)
             Visuals.Burst(weaponT.position + animDir * 0.35f, 0.05f, 0.35f, new Color(1f, 0.85f, 0.4f, 0.9f), 0.12f);
@@ -197,9 +209,8 @@ public class Unit : MonoBehaviour
         {
             // 쉬는 동안 아주 살짝 숨쉬기
             float br = Mathf.Sin(Time.time * 2.2f + cell.x * 1.3f + cell.y) * 0.008f;
-            visual.localPosition = Vector3.zero;
             body.localPosition = bodyBase + new Vector3(0, br, 0);
-            if (weaponT != null) { weaponT.localPosition = weaponBase + new Vector3(0, br, 0); weaponT.localRotation = Quaternion.identity; }
+            if (weaponT != null) { weaponT.localPosition = weaponBase + new Vector3(0, br, 0); weaponT.localRotation = Quaternion.identity; weaponT.localScale = new Vector3(CharScale, CharScale, 1f); }
             return;
         }
         animT += Time.deltaTime;
@@ -207,34 +218,36 @@ public class Unit : MonoBehaviour
         // 바라보는 방향 기준 로컬 방향 (visual이 뒤집혀 있으므로 x에 facing을 곱함)
         Vector3 d = new Vector3(animDir.x * facing, animDir.y, 0);
         Vector3 bOff = Vector3.zero, wOff = Vector3.zero;
-        float wRot = 0f, bScaleY = 1f;
+        float wRot = 0f, bScaleY = 1f, wStretch = 1f;
         switch (motion)
         {
             case Motion.Swing:
             {
-                // 들어올렸다가(+) 크게 내려베기(-)
-                if (k < 0.3f) wRot = 45f * (k / 0.3f);
-                else
-                {
-                    float cut = Mathf.Sin(Mathf.Clamp01((k - 0.3f) / 0.45f) * Mathf.PI * 0.5f);
-                    float back = k > 0.75f ? (k - 0.75f) / 0.25f : 0f;
-                    wRot = Mathf.Lerp(45f, -95f, cut) * (1f - back);
-                }
-                bOff = d * 0.1f * Mathf.Sin(k * Mathf.PI);
+                // 천천히 들어올렸다가(+50°) 빠르게 내려베고(-100°) 부드럽게 원위치
+                if (k < 0.3f) wRot = 50f * EaseInOut(k / 0.3f);
+                else if (k < 0.45f) wRot = Mathf.Lerp(50f, -100f, EaseOut((k - 0.3f) / 0.15f));
+                else if (k < 0.55f) wRot = -100f;
+                else wRot = -100f * (1f - EaseInOut((k - 0.55f) / 0.45f));
+                float lean = k < 0.3f ? -EaseInOut(k / 0.3f) * 0.3f : Mathf.Sin(Mathf.Clamp01((k - 0.3f) / 0.7f) * Mathf.PI);
+                bOff = d * 0.08f * lean;
+                bScaleY = 1f - 0.04f * Mathf.Abs(lean);
                 break;
             }
             case Motion.Thrust:
             {
-                // 낮게 웅크리며 창끝을 앞으로 눕혔다가(준비) → 앞으로 힘껏 찌르고 → 제자리
-                float ready = k < 0.3f ? Mathf.SmoothStep(0f, 1f, k / 0.3f)
-                            : k > 0.75f ? 1f - Mathf.SmoothStep(0f, 1f, (k - 0.75f) / 0.25f) : 1f;
-                float s = k < 0.3f ? -0.25f * (k / 0.3f)
-                        : k < 0.75f ? Mathf.Sin((k - 0.3f) / 0.45f * Mathf.PI * 0.5f) : 1f - (k - 0.75f) / 0.25f;
-                wRot = -62f * ready;
-                // 창은 자기 자루 방향으로 미끄러지듯 나간다(손 안에서 밀어 찌르기)
-                wOff = Quaternion.Euler(0, 0, wRot) * Vector3.up * (0.2f * s) + new Vector3(0, -0.04f * ready, 0);
-                bOff = d * 0.08f * Mathf.Max(0f, s) + new Vector3(0, -0.03f * ready, 0);
-                bScaleY = 1f - 0.08f * ready;
+                // 0~0.28 준비: 웅크리며 창을 적 쪽으로 겨누고 살짝 뒤로 당김 (부드럽게)
+                // 0.28~0.42 찌르기: 빠르게 뻗음(감속 곡선)  0.42~0.55 멈춤  0.55~1 천천히 복귀
+                float aim, pull, reach;
+                if (k < 0.28f) { float t = EaseInOut(k / 0.28f); aim = t; pull = t; reach = 0f; }
+                else if (k < 0.42f) { float t = EaseOut((k - 0.28f) / 0.14f); aim = 1f; pull = 1f - t; reach = t; }
+                else if (k < 0.55f) { aim = 1f; pull = 0f; reach = 1f; }
+                else { float t = EaseInOut((k - 0.55f) / 0.45f); aim = 1f - t; pull = 0f; reach = 1f - t; }
+                wRot = aimRot * aim;
+                Vector3 axis = Quaternion.Euler(0, 0, wRot) * Vector3.up;
+                wOff = axis * (thrustSlide * reach - 0.12f * pull) + new Vector3(0, -0.05f * aim, 0);
+                wStretch = 1f + (thrustStretch - 1f) * reach;
+                bOff = d * (0.06f * reach - 0.04f * pull) + new Vector3(0, -0.035f * aim, 0);
+                bScaleY = 1f - 0.07f * aim + 0.03f * reach;
                 break;
             }
             case Motion.Bow:
@@ -272,22 +285,19 @@ public class Unit : MonoBehaviour
                 break;
             }
         }
-        // 달려들기: 빠르게 나갔다가(0~0.35) 찌르는 동안 머물고 천천히 복귀(0.8~1)
-        if (dashOff != Vector3.zero)
-        {
-            float go = k < 0.35f ? Mathf.SmoothStep(0f, 1f, k / 0.35f)
-                     : k < 0.8f ? 1f : 1f - Mathf.SmoothStep(0f, 1f, (k - 0.8f) / 0.2f);
-            visual.localPosition = dashOff * go;
-        }
         body.localPosition = bodyBase + bOff;
         body.localScale = new Vector3(CharScale, CharScale * bScaleY, 1f);
         if (weaponT != null)
         {
             weaponT.localPosition = weaponBase + bOff + wOff;
             weaponT.localRotation = Quaternion.Euler(0, 0, wRot);
+            weaponT.localScale = new Vector3(CharScale, CharScale * wStretch, 1f);
         }
         if (k >= 1f) animT = -1f;
     }
+
+    static float EaseInOut(float t) { t = Mathf.Clamp01(t); return t * t * (3f - 2f * t); }
+    static float EaseOut(float t) { t = Mathf.Clamp01(t); return 1f - (1f - t) * (1f - t) * (1f - t); }
 
     void Attack(Monster target)
     {
@@ -369,6 +379,12 @@ public class Unit : MonoBehaviour
         yield return new WaitForSeconds(delay);
         if (target == null || !target.Alive) yield break;
         Vector3 at = target.transform.position;
+        if (motion == Motion.Thrust && weaponT != null)
+        {
+            // 창끝에서 적까지 짧은 찌르기 빛줄기
+            Vector3 tip = weaponT.TransformPoint(new Vector3(0f, 0.56f, 0f));  // 스프라이트 기준 손→창끝
+            if ((at - tip).sqrMagnitude > 0.04f) Visuals.Tracer(tip, at, new Color(1f, 1f, 0.92f, 0.8f), 0.08f);
+        }
         Visuals.Burst(at, 0.05f, 0.42f, new Color(1f, 1f, 0.9f, 0.85f), 0.12f);
         Visuals.Swing(at, data.Attack == AttackType.Splash ? data.splash : 0.45f, col);
         if (data.Attack == AttackType.Splash) Splash(at, dmg, col);
