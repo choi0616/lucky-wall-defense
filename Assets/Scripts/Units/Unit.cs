@@ -66,7 +66,7 @@ public class Unit : MonoBehaviour
             case "spear": case "claw": return Motion.Thrust;
             case "bow": return Motion.Bow;
             case "musket": case "cannon": return Motion.Gun;
-            case "talisman": case "fan": case "wing": case "flag": case "mask": return Motion.Magic;
+            case "talisman": case "fan": case "wing": case "flag": case "mask": case "thunder": return Motion.Magic;
             case "turtle": case "firecart": case "dragon": case "beast": return Motion.Lunge;
         }
         if (d.Attack == AttackType.Chain) return Motion.Magic;

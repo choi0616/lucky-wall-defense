@@ -41,3 +41,33 @@ if __name__ == "__main__":
     k = sys.argv[1]
     if k == "cannon":
         cannon(sys.argv[2], sys.argv[3], tuple(map(float, sys.argv[4].split(","))), tuple(map(float, sys.argv[5].split(","))), float(sys.argv[6]))
+
+
+def headband(src, dst, pts, thick=32, color=(246, 246, 242, 255), tails=True):
+    """머리띠(이마를 가로지르는 띠 + 뒤로 날리는 두 가닥 끈)를 덧그린다. pts: 띠 중심선 3점 이상."""
+    im = Image.open(src).convert("RGBA")
+    big = Image.new("RGBA", (im.width * SS, im.height * SS)); d = ImageDraw.Draw(big)
+    ink, shade = (30, 26, 28, 255), (200, 200, 206, 255)
+    pts = [np.array(p, float) for p in pts]
+    # 부드러운 곡선(2차 베지어 연결)
+    curve = []
+    for t in np.linspace(0, 1, 30):
+        a, b, c = pts[0], pts[1], pts[2]
+        curve.append((1 - t) ** 2 * a + 2 * (1 - t) * t * b + t ** 2 * c)
+    def strip(cs, w, fill):
+        L, R = [], []
+        for i, p in enumerate(cs):
+            tg = cs[min(i + 1, len(cs) - 1)] - cs[max(i - 1, 0)]; tg /= np.linalg.norm(tg)
+            n = np.array([-tg[1], tg[0]])
+            L.append(p + n * w / 2); R.append(p - n * w / 2)
+        d.polygon([tuple(q * SS) for q in L + R[::-1]], fill=fill)
+    if tails:
+        e = curve[-1]
+        for k, (dx, dy) in enumerate([(70, 40), (55, 85)]):
+            tc = [e + np.array([dx * s, dy * s + 12 * np.sin(s * 3)]) for s in np.linspace(0, 1, 12)]
+            strip(tc, 22 + 6 * 0, ink); strip(tc, 14, color if k == 0 else shade)
+    strip(curve, thick + 10, ink)
+    strip(curve, thick, color)
+    strip([p + np.array([0, thick * 0.22]) for p in curve], thick * 0.25, shade)
+    big = big.resize(im.size, Image.LANCZOS)
+    im.alpha_composite(big); im.convert("RGB").save(dst)

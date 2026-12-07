@@ -85,10 +85,17 @@ def build(uid, cfg):
 TOKENS = {
     "archer": dict(), "ronin": dict(), "gunner": dict(flip=True), "taoist": dict(flip=True),
     "cannoneer": dict(), "beastman": dict(flip=True), "shaman": dict(),
+    # 고급
+    "yisunsin": dict(), "gwonyul": dict(), "torano": dict(), "zhuge": dict(), "leigong": dict(), "phoenix": dict(),
+    # 정예·각성
+    "sihochung": dict(), "turtle": dict(flip=True), "firecart": dict(), "a_siho": dict(), "a_torano": dict(), "a_zhuge": dict(),
+    # 전설
+    "qinglong": dict(), "zhuque": dict(), "jiguk": dict(), "damun": dict(), "hundun": dict(), "taotie": dict(),
+    "hangsamse": dict(), "budong": dict(),
 }
 
 
-def build_token(uid, cfg):
+def build_token(uid, cfg, out_name=None):
     src = os.path.join(os.path.dirname(__file__), "src", uid + ".png")
     m = matte(src)
     if cfg.get("flip"):
@@ -99,6 +106,8 @@ def build_token(uid, cfg):
     m = m.resize((round(w * s), round(h * s)), Image.LANCZOS)
     out = Image.new("RGBA", (N, N))
     out.alpha_composite(m, (round(256 - m.width / 2 + cfg.get("dx", 0)), 472 - m.height))
+    if out_name:
+        out.save(os.path.join(ART, out_name + ".png")); print(out_name, out.getbbox()); return
     out.save(os.path.join(ART, f"unit_{uid}.png"))
     for suf in ("_body", "_wpn", "_arm"):
         p = os.path.join(ART, f"unit_{uid}{suf}.png")
@@ -109,7 +118,14 @@ def build_token(uid, cfg):
     print(uid, "token", out.getbbox())
 
 
+# 몬스터(오른쪽을 보게): 원본 Tools/ai/src/mon_*.png → Art/mon_*.png
+MONSTERS = {k: dict(height=420) for k in
+            ["mon_1", "mon_2", "mon_3", "mon_4", "mon_5", "mon_6", "mon_7", "mon_8", "mon_9", "mon_10", "mon_boss"]}
+
+
 if __name__ == "__main__":
+    for k, v in MONSTERS.items():
+        build_token(k, v, out_name=k)
     for k, v in UNITS.items():
         build(k, v)
     for k, v in TOKENS.items():

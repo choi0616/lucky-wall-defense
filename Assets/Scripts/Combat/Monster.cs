@@ -87,6 +87,9 @@ public class Monster : MonoBehaviour
         distance += speed * Time.deltaTime;
         bob += Time.deltaTime * (speed > 0 ? 9f : 0f);
         Vector3 p = BoardLayout.PathPoint(distance);
+        // 그림은 오른쪽을 보고 있으므로 왼쪽으로 갈 때 좌우 반전
+        float dx = p.x - transform.position.x;
+        if (Mathf.Abs(dx) > 0.0005f) body.flipX = dx < 0f;
         transform.position = p;
         body.transform.localPosition = new Vector3(0, Mathf.Abs(Mathf.Sin(bob)) * 0.06f, 0);
 

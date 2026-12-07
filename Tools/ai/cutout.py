@@ -7,8 +7,43 @@ from PIL import Image
 from scipy import ndimage
 
 
+ISNET = "/tmp/rembg/isnet-anime.onnx"   # rembg 배포본(Apache-2.0), 애니풍 캐릭터 분리 모델
+_sess = None
+
+
+def matte_isnet(src):
+    """애니풍 분리 모델로 배경을 지운다(복잡한 배경·테두리에 강함)."""
+    global _sess
+    import onnxruntime as ort
+    if _sess is None:
+        _sess = ort.InferenceSession(ISNET, providers=["CPUExecutionProvider"])
+    im = Image.open(src).convert("RGB")
+    x = np.asarray(im.resize((1024, 1024), Image.LANCZOS)).astype(np.float32) / 255.0
+    x = (x - np.array([0.485, 0.456, 0.406], np.float32)) / 1.0
+    x = x.transpose(2, 0, 1)[None]
+    pred = _sess.run(None, {_sess.get_inputs()[0].name: x})[0][0, 0]
+    pred = (pred - pred.min()) / max(pred.max() - pred.min(), 1e-6)
+    a = np.asarray(Image.fromarray((pred * 255).astype(np.uint8)).resize(im.size, Image.LANCZOS)).astype(np.float32) / 255.0
+    a = np.clip((a - 0.1) / 0.8, 0, 1)
+    # 작은 떨어진 조각 제거
+    lab, n = ndimage.label(a > 0.5)
+    if n > 1:
+        sizes = ndimage.sum(a > 0.5, lab, range(1, n + 1))
+        keep = np.isin(lab, np.where(sizes > sizes.max() * 0.02)[0] + 1)
+        keep = ndimage.binary_dilation(keep, iterations=3)
+        a = a * keep
+    rgb = np.asarray(im).astype(np.float32)
+    return Image.fromarray(np.dstack([rgb, a * 255]).astype(np.uint8), "RGBA")
+
+
 def matte(src, tol=16.0):
     """배경을 지운 RGBA(원래 크기 그대로)를 돌려준다."""
+    import os
+    if os.path.exists(ISNET) and os.environ.get("CUTOUT") != "simple":
+        try:
+            return matte_isnet(src)
+        except ImportError:
+            pass
     im = np.asarray(Image.open(src).convert("RGB")).astype(np.float32)
     h, w, _ = im.shape
     # 행마다 좌우 가장자리 색으로 배경 그라데이션 추정

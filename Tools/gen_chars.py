@@ -801,7 +801,12 @@ def main():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["monsters"]:
+    # 2026-12: 모든 유닛·몬스터 그림은 AI 그림(Tools/ai/make_units.py)으로 바뀌었다.
+    # 예전 코드 그림이 필요할 때만 --legacy 로 실행한다(AI 그림을 덮어씀).
+    if "--legacy" not in sys.argv:
+        print("모든 유닛·몬스터는 Tools/ai/make_units.py가 만든다. 예전 그림: --legacy")
+        sys.exit(0)
+    if "monsters" in sys.argv:
         monsters()
     else:
         main()
