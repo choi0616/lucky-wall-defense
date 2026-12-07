@@ -13,7 +13,7 @@ public class WaveManager
     public float BonusLeft { get; private set; }
     public const string BonusName = "보물 도깨비";
     public int BonusLevel { get; private set; } = 1;  // 잡을 때마다 한 단계 강해지고 보상도 커짐
-    public float BonusCooldown { get; private set; }  // 다음 단계 소환까지 남은 시간(실제 시간, 멈춤 제외)
+    public float BonusCooldown { get; private set; }  // 다음 단계 소환까지 남은 시간(게임 시간: 배속 적용, 멈춤 제외)
     public bool BonusUnlocked => Wave >= B.bonusFirstWave;
     public bool CanSummonBonus => BonusUnlocked && Bonus == null && BonusCooldown <= 0f && Data != null;
     bool bonusAnnounced;
@@ -110,7 +110,7 @@ public class WaveManager
         TimeLeft -= dt;
         if (BonusCooldown > 0f)
         {
-            BonusCooldown -= Time.unscaledDeltaTime;   // 배속과 상관없이 실제 시간으로 센다
+            BonusCooldown -= dt;   // 게임 시간으로 센다(배속이면 빨리 줄어듦, 멈추면 멈춤)
             if (BonusCooldown <= 0f) { BonusCooldown = 0f; GM.Toast(BonusName + " Lv." + BonusLevel + " 소환할 수 있어요!"); }
         }
 

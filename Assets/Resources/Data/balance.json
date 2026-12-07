@@ -6,7 +6,9 @@
  "summonCostMax": 45,
  "sellRefund": 0.5,
  "basePopulation": 16,
- "highSummonBase": 0.03,
+ "highSummonBase": 0.04,
+ "eliteSummonBase": 0.005,
+ "eliteCreditRatio": 0.2,
  "killCoinByGrade": [
   2,
   2,

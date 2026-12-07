@@ -205,6 +205,8 @@ public class BalanceData
     public float sellRefund;          // 판매 시 돌려받는 비율(소환비 기준)
     public int basePopulation;
     public float highSummonBase;      // 소환 시 1차 장수가 바로 나올 기본 확률
+    public float eliteSummonBase = 0.005f;   // 소환 시 2차 장수(에픽)가 바로 나올 기본 확률
+    public float eliteCreditRatio = 0.2f;    // 신용등급으로 오르는 희귀 확률 중 에픽에도 붙는 비율
     public int[] killCoinByGrade;     // 등급 1~10 처치 코인
     public int stoneEveryWaves;       // 이 웨이브마다 신수석 +1
     public float tradeSeconds;        // 보부상 체류 시간

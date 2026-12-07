@@ -30,7 +30,7 @@
   {
    "id": "credit",
    "name": "신용등급 상승",
-   "desc": "소환 시 1차 장수 확률 +2.5%",
+   "desc": "소환 시 희귀 확률 +2.5%, 에픽 확률 +0.5%",
    "maxLevel": 8,
    "baseCost": 60,
    "costStep": 50,

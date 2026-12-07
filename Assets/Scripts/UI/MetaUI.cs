@@ -56,7 +56,7 @@ public partial class Hud
         const int cols = 3;
         float cw = (view.width - 20) / cols, ch = 176f;
         int rows = (list.Count + cols - 1) / cols;
-        scroll = GUI.BeginScrollView(view, scroll, new Rect(0, 0, view.width - 20, rows * ch + 8));
+        scroll = BeginScroll(view, scroll, new Rect(0, 0, view.width - 20, rows * ch + 8));
         for (int i = 0; i < list.Count; i++)
         {
             var d = list[i];
@@ -65,7 +65,7 @@ public partial class Hud
             if (Button(c, "", own ? new Color(0.22f, 0.18f, 0.14f) : new Color(0.12f, 0.11f, 0.1f), true, 14)) { selUnit = d; }
             Box(new Rect(c.x, c.y, c.width, 4), TierColor[(int)d.Tier]);
             Portrait(new Rect(c.x + 6, c.y + 6, c.width - 12, 104), d, !own);
-            Label(new Rect(c.x, c.y + 110, c.width, 24), d.name, d.name.Length > 6 ? 13 : 16, TierColor[(int)d.Tier], TextAnchor.MiddleCenter, true, true);
+            Label(new Rect(c.x + 4, c.y + 110, c.width - 8, 24), d.name, Fit(d.name, c.width - 14, 16), TierColor[(int)d.Tier], TextAnchor.MiddleCenter, true, true);
             if (own)
             {
                 int lv = Meta.Level(d.id), need = Meta.ShardsToLevel(lv), have = Meta.Shards(d.id);
@@ -186,7 +186,7 @@ public partial class Hud
             Box(c, new Color(0.2f, 0.16f, 0.12f));
             Box(new Rect(c.x, c.y, c.width, 4), TierColor[(int)d.Tier]);
             Portrait(new Rect(c.x + 6, c.y + 6, c.width - 12, 96), d, sl.sold);
-            Label(new Rect(c.x, c.y + 102, c.width, 22), d.name, d.name.Length > 6 ? 13 : 15, TierColor[(int)d.Tier], TextAnchor.MiddleCenter, true, true);
+            Label(new Rect(c.x + 4, c.y + 102, c.width - 8, 22), d.name, Fit(d.name, c.width - 14, 15), TierColor[(int)d.Tier], TextAnchor.MiddleCenter, true, true);
             Label(new Rect(c.x, c.y + 124, c.width, 20), "조각 x" + sl.shards + "  (보유 " + Meta.Shards(d.id) + ")", 12, Color.white, TextAnchor.MiddleCenter);
             if (sl.sold) Label(new Rect(c.x, c.y + 148, c.width, 40), "구매 완료", 15, new Color(0.6f, 0.6f, 0.6f), TextAnchor.MiddleCenter, true);
             else if (Button(new Rect(c.x + 8, c.y + 148, c.width - 16, 40), Col("금전 " + sl.price, Gold), new Color(0.45f, 0.35f, 0.2f), Meta.Gold >= sl.price, 15))
@@ -216,7 +216,7 @@ public partial class Hud
             Box(new Rect(c.x, c.y, c.width, 4), TierColor[(int)d.Tier]);
             float ih = ch - 56;
             Portrait(new Rect(c.x + 4, c.y + 6, c.width - 8, ih), d, false);
-            Label(new Rect(c.x, c.y + ih + 6, c.width, 20), d.name, cols > 1 ? (d.name.Length > 5 ? 10 : 12) : 18, TierColor[(int)d.Tier], TextAnchor.MiddleCenter, true, true);
+            Label(new Rect(c.x + 2, c.y + ih + 6, c.width - 4, 20), d.name, Fit(d.name, c.width - 8, cols > 1 ? 13 : 18), TierColor[(int)d.Tier], TextAnchor.MiddleCenter, true, true);
             Label(new Rect(c.x, c.y + ih + 26, c.width, 20), p.isNew ? Col("NEW!", new Color(1f, 0.4f, 0.4f)) : "조각 +" + p.shards, cols > 1 ? 11 : 15, Color.white, TextAnchor.MiddleCenter, true, true);
         }
     }

@@ -78,6 +78,34 @@ public partial class Hud : MonoBehaviour
         txt.normal.textColor = Color.white;
     }
 
+    // 글자가 상자 안에 다 들어가는 가장 큰 글자 크기
+    int Fit(string text, float width, int max, int min = 8, bool bold = true)
+    {
+        var gc = new GUIContent(text);
+        for (int s = max; s > min; s--)
+            if (T(s, TextAnchor.MiddleCenter, bold).CalcSize(gc).x <= width) return s;
+        return min;
+    }
+
+    // 창 안을 손가락(마우스)으로 끌어서 스크롤. 스크롤바는 숨긴다
+    bool dragging, dragMoved;
+    Vector2 dragStart; float dragScroll0;
+    Vector2 BeginScroll(Rect view, Vector2 sc, Rect content)
+    {
+        var e = Event.current;
+        float max = Mathf.Max(0f, content.height - view.height);
+        if (e.type == EventType.MouseDown && view.Contains(e.mousePosition)) { dragging = true; dragMoved = false; dragStart = e.mousePosition; dragScroll0 = sc.y; }
+        else if (e.type == EventType.MouseDrag && dragging)
+        {
+            float dy = e.mousePosition.y - dragStart.y;
+            if (Mathf.Abs(dy) > 8f) dragMoved = true;
+            if (dragMoved) sc.y = Mathf.Clamp(dragScroll0 - dy, 0f, max);
+        }
+        else if (e.type == EventType.MouseUp) dragging = false;
+        sc.y = Mathf.Clamp(sc.y, 0f, max);
+        return GUI.BeginScrollView(view, sc, content, false, false, GUIStyle.none, GUIStyle.none);
+    }
+
     GUIStyle T(int size, TextAnchor a = TextAnchor.UpperLeft, bool bold = false)
     {
         int key = size * 100 + (int)a * 2 + (bold ? 1 : 0);
@@ -160,7 +188,7 @@ public partial class Hud : MonoBehaviour
         bool hit = GUI.Button(r, text, btn);
         GUI.enabled = oldEnabled;
         GUI.backgroundColor = old;
-        return hit && enabled;
+        return hit && enabled && !dragMoved;   // 끌어서 스크롤한 손가락을 뗄 때는 버튼이 눌리지 않게
     }
 
     void Label(Rect r, string text, int size, Color c, TextAnchor a = TextAnchor.UpperLeft, bool bold = false, bool shadow = false)
@@ -202,8 +230,11 @@ public partial class Hud : MonoBehaviour
         }
 
         DrawWorldLabels();
+        bool hudEn = GUI.enabled;
+        GUI.enabled = modal == Modal.None;   // 창이 떠 있으면 뒤 버튼은 눌리지 않게(바깥 누르면 창 닫힘)
         DrawTop();
         DrawBottom();
+        GUI.enabled = hudEn;
         DrawToast();
 
         if (gm.state == GameManager.State.Trading) DrawTrade();
@@ -226,7 +257,7 @@ public partial class Hud : MonoBehaviour
             float cellW = Mathf.Abs(WorldToVirtual(u.transform.position + Vector3.right * BoardLayout.Cell * 0.5f).x - p.x) * 2f;
             string n = u.data.name.Replace("각성 ", "각").Replace("개량된 ", "").Replace("신수", "").Replace("고용", "");
             float boxW = Mathf.Min(cellW * 0.94f, 68f);
-            int fs = Mathf.Clamp(Mathf.FloorToInt((boxW - 6f) / (n.Length * 1.12f)), 8, 13);
+            int fs = Fit(n, boxW - 8f, 13);
             var r = new Rect(p.x - boxW / 2f, p.y - 9, boxW, 18);
             Box(r, merge ? new Color(0.2f, 0.6f, 0.25f, 0.9f) : new Color(0, 0, 0, 0.6f));
             Label(r, n, fs, TierColor[(int)u.data.Tier], TextAnchor.MiddleCenter, true);
@@ -358,7 +389,7 @@ public partial class Hud : MonoBehaviour
         string s = "유닛을 누르면 정보·합성·판매, 끌면 자리 이동.\n" +
                    "같은 유닛 3기 → 상위 장수로 " + Col("합성", Gold) + "!\n" +
                    "재료와 신수석이 모이면 " + Col("조합", new Color(0.85f, 0.6f, 1f)) + "으로 신수 강림.\n" +
-                   "1차 장수 확률 " + Mathf.RoundToInt(gm.Units.HighSummonChance * 100) + "%  ·  처치 " + gm.Waves.Kills;
+                   "소환 확률 희귀 " + (gm.Units.HighSummonChance * 100).ToString("0.#") + "% · 에픽 " + (gm.Units.EliteSummonChance * 100).ToString("0.#") + "%  ·  처치 " + gm.Waves.Kills;
         Label(new Rect(r.x + 14, r.y + 10, r.width - 28, r.height - 20), s, 16, new Color(0.9f, 0.86f, 0.78f));
         if (Button(new Rect(r.xMax - 96, r.yMax - 44, 86, 36), "도감", new Color(0.35f, 0.3f, 0.25f), true, 16)) { modal = Modal.Codex; scroll = Vector2.zero; }
     }
@@ -456,10 +487,14 @@ public partial class Hud : MonoBehaviour
     {
         Fill(new Rect(0, 0, W, H), new Color(0, 0, 0, 0.6f));
         var r = new Rect(16, 70, W - 32, H - 140);
+        // 창 바깥을 누르면 닫힘
+        var ev = Event.current;
+        bool outside = ev.type == EventType.MouseDown && !r.Contains(ev.mousePosition);
+        if (outside) ev.Use();
         Box(r, new Color(0.17f, 0.14f, 0.11f, 0.98f));
         Box(new Rect(r.x, r.y, r.width, 56), new Color(0.45f, 0.32f, 0.17f));
         Label(new Rect(r.x + 18, r.y, r.width, 56), title, 22, Color.white, TextAnchor.MiddleLeft, true);
-        close = Button(new Rect(r.xMax - 64, r.y + 8, 54, 40), "닫기", new Color(0.3f, 0.22f, 0.15f), true, 15);
+        close = Button(new Rect(r.xMax - 64, r.y + 8, 54, 40), "닫기", new Color(0.3f, 0.22f, 0.15f), true, 15) || outside;
         return new Rect(r.x + 10, r.y + 64, r.width - 20, r.height - 74);
     }
 
@@ -471,7 +506,7 @@ public partial class Hud : MonoBehaviour
         const float rowH = 106f;
         var avail = new List<RecipeData>();
         foreach (var rc in GameDB.Recipes) if (UnitManager.Available(rc)) avail.Add(rc);
-        scroll = GUI.BeginScrollView(area, scroll, new Rect(0, 0, area.width - 20, rowH * avail.Count + 40));
+        scroll = BeginScroll(area, scroll, new Rect(0, 0, area.width - 20, rowH * avail.Count + 40));
         float y = 0;
         Label(new Rect(8, 0, area.width - 36, 34), "보유한 유닛의 조합만 보여요. 새 신수·사천왕은 홈 화면 상점의 뽑기로 얻어요.", 13, new Color(0.8f, 0.75f, 0.65f), TextAnchor.MiddleLeft);
         y += 40;
@@ -548,7 +583,7 @@ public partial class Hud : MonoBehaviour
             case "train_merc": return "현재 용병 공격력 x" + gm.Guild.DamageMul(UnitTier.Mercenary).ToString("0.00");
             case "train_general": return "현재 장수 공격력 x" + gm.Guild.DamageMul(UnitTier.General).ToString("0.00");
             case "train_mythic": return "현재 신화 공격력 x" + gm.Guild.DamageMul(UnitTier.Mythic).ToString("0.00");
-            case "credit": return "현재 1차 장수 소환 확률 " + (gm.Units.HighSummonChance * 100f).ToString("0.#") + "%";
+            case "credit": return "현재 소환 확률 희귀 " + (gm.Units.HighSummonChance * 100f).ToString("0.#") + "% · 에픽 " + (gm.Units.EliteSummonChance * 100f).ToString("0.#") + "%";
             case "inn": return "현재 최대 인구 " + gm.Guild.Capacity;
         }
         return "";
@@ -644,7 +679,7 @@ public partial class Hud : MonoBehaviour
         var list = GameDB.UnitsOfTier((UnitTier)codexTier);
         var view = new Rect(area.x, area.y + 48, area.width, area.height - 48);
         const float rowH = 96f;
-        scroll = GUI.BeginScrollView(view, scroll, new Rect(0, 0, view.width - 20, rowH * list.Count));
+        scroll = BeginScroll(view, scroll, new Rect(0, 0, view.width - 20, rowH * list.Count));
         float y = 0;
         foreach (var d in list)
         {
