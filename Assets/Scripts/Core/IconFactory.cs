@@ -460,6 +460,51 @@ public static class IconFactory
         return new Color(1, 1, 1, ray * fall);
     }));
 
+    // 화살: 오른쪽(+x)을 향함. 자루 + 촉 + 깃
+    public static Sprite Arrow => Cached("arrow", () => Render(64, p =>
+    {
+        float a = 0f; Color c = new Color(0.55f, 0.36f, 0.2f);
+        if (Mathf.Abs(p.y) < 0.045f && p.x > -0.85f && p.x < 0.55f) a = 1f;
+        float head = 0.95f - p.x;   // 촉(삼각형)
+        if (p.x > 0.45f && Mathf.Abs(p.y) < head * 0.38f) { a = 1f; c = new Color(0.85f, 0.88f, 0.92f); }
+        float f = p.x + 0.95f;      // 깃
+        if (p.x < -0.6f && p.x > -0.98f && Mathf.Abs(p.y) < 0.05f + f * 0.45f && Mathf.Abs(p.y) > 0.03f) { a = 1f; c = new Color(0.95f, 0.95f, 0.9f); }
+        c.a = a; return c;
+    }));
+
+    // 베기 궤적: 오른쪽이 볼록한 초승달, 가운데가 가장 밝다
+    public static Sprite Slash => Cached("slash", () => Render(128, p =>
+    {
+        float outer = 0.95f - p.magnitude;
+        float inner = (p - new Vector2(-0.32f, 0f)).magnitude - 0.82f;
+        float a = Mathf.Clamp01(Mathf.Min(outer, inner) * 40f);
+        float fade = Mathf.Clamp01(1f - Mathf.Abs(p.y) * 1.05f);
+        return new Color(1f, 1f, 1f, a * fade);
+    }));
+
+    // 할퀴기 자국: 대각선 세 줄
+    public static Sprite Claw => Cached("claw", () => Render(96, p =>
+    {
+        float a = 0f;
+        for (int k = -1; k <= 1; k++)
+        {
+            float d = Mathf.Abs(p.y - p.x * 1.2f - k * 0.42f) / 1.56f;
+            float len = Mathf.Clamp01(1f - Mathf.Abs(p.x + p.y * 0.3f) / 0.75f);
+            a = Mathf.Max(a, Mathf.Clamp01((0.05f * len - d) * 60f));
+        }
+        return new Color(1f, 1f, 1f, a);
+    }));
+
+    // 포탄: 어두운 쇠공 + 반사광
+    public static Sprite Ball => Cached("ball", () => Render(48, p =>
+    {
+        float d = p.magnitude;
+        float a = Mathf.Clamp01((0.9f - d) * 24f);
+        float hl = Mathf.Clamp01(1f - (p - new Vector2(-0.3f, 0.3f)).magnitude * 2.2f);
+        var c = Color.Lerp(new Color(0.13f, 0.12f, 0.14f), new Color(0.6f, 0.6f, 0.65f), hl);
+        c.a = a; return c;
+    }));
+
     // 사거리 원 (테두리만)
     public static Sprite RangeRing => Cached("rangering", () =>
     {

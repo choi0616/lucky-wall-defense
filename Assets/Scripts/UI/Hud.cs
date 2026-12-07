@@ -213,10 +213,14 @@ public class Hud : MonoBehaviour
         {
             var p = WorldToVirtual(u.transform.position + new Vector3(0, -0.4f, 0));
             bool merge = gm.Units.CanMerge(u);
-            var r = new Rect(p.x - 34, p.y - 9, 68, 18);
-            Box(r, merge ? new Color(0.2f, 0.6f, 0.25f, 0.9f) : new Color(0, 0, 0, 0.6f));
+            // 칸 너비에 맞춰 이름표 크기와 글자 크기를 정한다(긴 이름도 칸을 넘지 않게)
+            float cellW = Mathf.Abs(WorldToVirtual(u.transform.position + Vector3.right * BoardLayout.Cell * 0.5f).x - p.x) * 2f;
             string n = u.data.name.Replace("각성 ", "각").Replace("개조 ", "");
-            Label(r, n, n.Length > 4 ? 11 : 13, TierColor[(int)u.data.Tier], TextAnchor.MiddleCenter, true);
+            float boxW = Mathf.Min(cellW * 0.94f, 68f);
+            int fs = Mathf.Clamp(Mathf.FloorToInt((boxW - 6f) / (n.Length * 1.12f)), 8, 13);
+            var r = new Rect(p.x - boxW / 2f, p.y - 9, boxW, 18);
+            Box(r, merge ? new Color(0.2f, 0.6f, 0.25f, 0.9f) : new Color(0, 0, 0, 0.6f));
+            Label(r, n, fs, TierColor[(int)u.data.Tier], TextAnchor.MiddleCenter, true);
         }
 
         foreach (var m in gm.Monsters)
@@ -226,6 +230,7 @@ public class Hud : MonoBehaviour
             float off = m.boss ? 52 : 24;
             Label(new Rect(p.x - 30, p.y - off - 16, 26, 16), m.grade.ToString(), 13, Color.white, TextAnchor.MiddleCenter, true, true);
             if (m.boss) Label(new Rect(p.x - 100, p.y + 34, 200, 20), m.bossName, 15, Gold, TextAnchor.MiddleCenter, true, true);
+            if (m.bonus) Label(new Rect(p.x - 100, p.y + 26, 200, 20), m.bossName + " " + Mathf.CeilToInt(gm.Waves.BonusLeft) + "초", 14, Gold, TextAnchor.MiddleCenter, true, true);
         }
 
         float now = Time.unscaledTime;
@@ -261,7 +266,7 @@ public class Hud : MonoBehaviour
         float k = gm.Monsters.Count / (float)limit;
         Color mc = k < 0.5f ? Green : k < 0.8f ? new Color(0.9f, 0.7f, 0.2f) : Red;
         Bar(new Rect(14, 64, W - 28, 26), k, mc);
-        Label(new Rect(14, 64, W - 28, 26), "몬스터 " + gm.Monsters.Count + " / " + limit, 15, Color.white, TextAnchor.MiddleCenter, true, true);
+        Label(new Rect(14, 64, W - 28, 26), "몬스터 " + (gm.Monsters.Count - (gm.Waves.Bonus != null ? 1 : 0)) + " / " + limit, 15, Color.white, TextAnchor.MiddleCenter, true, true);
 
         // 자원
         Chip(new Rect(14, 98, 160, 42), "코인", gm.Coins.ToString(), Gold);
@@ -584,7 +589,7 @@ public class Hud : MonoBehaviour
             Col("패배", Red * 1.4f) + "  필드 몬스터가 " + gm.Difficulty.monsterLimit + "마리를 넘거나 보스 제한 시간 초과.\n\n" +
             Col("소환", Gold) + "  코인으로 용병 8종 중 하나. 신용등급이 높으면 1차 장수가 바로 나오기도 해요.\n" +
             Col("합성", Gold) + "  같은 유닛 3기 → 상위 장수 (용병→1차 장수→2차·개조·각성 장수). 이름표가 초록이면 합성 가능.\n" +
-            Col("조합", Gold) + "  레시피 재료 + 신수석으로 신수·사천왕·흉수·명왕 강림. 신수석은 보스 처치(+3)와 5의 배수 웨이브(+1).\n\n" +
+            Col("조합", Gold) + "  레시피 재료 + 신수석으로 신수·사천왕·흉수·명왕 강림. 신수석은 보스 처치(+3), 5의 배수 웨이브(+1), 보물 도깨비 사냥(3·8·13… 웨이브에 등장, 25초 안에 잡으면 +1).\n\n" +
             Col("몬스터 등급 1~10", Gold) + "  등급이 높을수록 CC가 덜 통해요. 6등급부터 포박·기절 면역, 9등급부터 빙결 면역. 면역·저항이 뜨면 대신 '취약'(받는 피해 증가)과 방깎이 쌓여요.\n" +
             Col("연계", Gold) + "  둔화·기절·빙결·방깎 상태의 적은 더 아프게 맞아요. 치명타 유닛은 묶인 적에게, 쇄빙 유닛은 얼은 적에게 강해요.\n\n" +
             Col("보부상", Gold) + "  10·20·30·40웨이브 보스 뒤 15초. 인삼(안전)·비단(균형)·진주(도박)를 사 두면 다음 방문 때 시세대로 정산.\n" +

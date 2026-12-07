@@ -357,28 +357,11 @@ public class Unit : MonoBehaviour
         switch (data.Attack)
         {
             case AttackType.Single:
-                if (data.range >= 2.4f)
-                {
-                    bool bullet = data.icon == "musket";
-                    if (bullet) Visuals.Tracer(from, target.transform.position, new Color(1f, 0.95f, 0.7f), 0.05f);
-                    if (bullet) OnHit(target, dmg);
-                    else Visuals.Shoot(from, target, IconFactory.Glow, col, 0.28f, 11f, (m, pos) => { if (m != null) OnHit(m, dmg); }, data.icon == "bow");
-                }
-                else
-                {
-                    Visuals.Swing(target.transform.position, 0.5f, col);
-                    OnHit(target, dmg);
-                }
-                break;
-
             case AttackType.Splash:
                 if (data.range >= 2.4f)
-                    Visuals.Shoot(from, target, IconFactory.Glow, col, 0.32f, 9f, (m, pos) => Splash(pos, dmg, col));
+                    StartCoroutine(Ranged(target, dmg, col, data.Attack == AttackType.Splash));
                 else
-                {
-                    Visuals.Swing(target.transform.position, data.splash, col);
-                    Splash(target.transform.position, dmg, col);
-                }
+                    StartCoroutine(MeleeImpact(target, dmg, col, animDur * ImpactAt));
                 break;
 
             case AttackType.Chain:
@@ -417,6 +400,22 @@ public class Unit : MonoBehaviour
     {
         yield return new WaitForSeconds(delay);
         if (target == null || !target.Alive) yield break;
+        Vector3 to = target.transform.position - transform.position; to.z = 0;
+        if (weaponT == null && to.magnitude > 1.1f)
+        {
+            // 한 장짜리 그림의 근접 유닛: 멀리 있는 적에게는 칼바람(할퀴기는 기운)이 날아가 닿는다
+            bool claw = data.icon == "claw";
+            Visuals.Fly(transform.position + Vector3.up * 0.2f + to.normalized * 0.35f, target,
+                        claw ? IconFactory.Claw : IconFactory.Slash, new Color(1f, 1f, 1f, 0.9f), claw ? 0.45f : 0.55f, 16f,
+                        (m, pos) => { if (m != null) Impact(m, dmg, col); }, true, 0f, new Color(col.r, col.g, col.b, 0.3f));
+            yield break;
+        }
+        Impact(target, dmg, col);
+    }
+
+    void Impact(Monster target, float dmg, Color col)
+    {
+        if (target == null || !target.Alive) return;
         Vector3 at = target.transform.position;
         if (motion == Motion.Thrust && weaponT != null)
         {
@@ -424,10 +423,109 @@ public class Unit : MonoBehaviour
             Vector3 tip = weaponT.TransformPoint(new Vector3(0f, 0.56f, 0f));  // 스프라이트 기준 손→창끝
             if ((at - tip).sqrMagnitude > 0.04f) Visuals.Tracer(tip, at, new Color(1f, 1f, 0.92f, 0.8f), 0.08f);
         }
+        Vector3 dir = at - transform.position; dir.z = 0;
+        float ang = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+        switch (data.icon)
+        {
+            case "katana": case "twinblade": case "halberd":
+                // 칼날 궤적(초승달)이 적 위를 크게 지나감
+                Visuals.Flash(at - dir.normalized * 0.1f, IconFactory.Slash, new Color(1f, 1f, 1f, 0.95f), ang + 25f, 0.55f, 1.0f, 0.18f, -260f);
+                if (data.icon == "twinblade")
+                    Visuals.Flash(at, IconFactory.Slash, new Color(col.r, col.g, col.b, 0.9f), ang - 25f, 0.5f, 0.9f, 0.2f, 260f);
+                break;
+            case "claw":
+                Visuals.Flash(at, IconFactory.Claw, new Color(1f, 0.92f, 0.85f, 0.95f), ang - 10f, 0.5f, 0.75f, 0.22f);
+                break;
+        }
         Visuals.Burst(at, 0.05f, 0.42f, new Color(1f, 1f, 0.9f, 0.85f), 0.12f);
-        Visuals.Swing(at, data.Attack == AttackType.Splash ? data.splash : 0.45f, col);
         if (data.Attack == AttackType.Splash) Splash(at, dmg, col);
         else OnHit(target, dmg);
+    }
+
+    // 원거리: 무기별 발사 시점·탄·이펙트
+    System.Collections.IEnumerator Ranged(Monster target, float dmg, Color col, bool splash)
+    {
+        string ic = data.icon;
+        float release = ic == "bow" ? 0.6f : ic == "musket" || ic == "cannon" || ic == "turtle" ? 0.12f
+                      : motion == Motion.Magic ? 0.4f : 0.35f;
+        bool magic = motion == Motion.Magic;
+        if (magic) Visuals.Burst(transform.position + Vector3.down * 0.25f, 0.1f, 0.6f, new Color(col.r, col.g, col.b, 0.5f), animDur * 0.6f);
+        yield return new WaitForSeconds(animDur * release);
+        if (target == null || !target.Alive) yield break;
+        Vector3 dir = target.transform.position - transform.position; dir.z = 0; dir.Normalize();
+        Vector3 from = transform.position + Vector3.up * 0.28f + dir * 0.35f;
+        System.Action<Monster, Vector3> hit = (m, pos) =>
+        {
+            if (splash) Splash(pos, dmg, col);
+            else if (m != null) OnHit(m, dmg);
+        };
+        switch (ic)
+        {
+            case "bow":
+                Visuals.Fly(from, target, IconFactory.Arrow, Color.white, 0.42f, 15f, (m, pos) =>
+                { Visuals.Burst(pos, 0.03f, 0.25f, new Color(1f, 1f, 0.9f, 0.8f), 0.1f); hit(m, pos); }, true, 0.3f);
+                break;
+            case "musket":
+                Visuals.Burst(from, 0.05f, 0.32f, new Color(1f, 0.85f, 0.35f, 0.95f), 0.09f);
+                Visuals.Puff(from + dir * 0.1f, new Color(0.8f, 0.8f, 0.8f, 0.55f), 0.2f, 0.6f, 0.5f);
+                Visuals.Tracer(from, target.transform.position, new Color(1f, 0.95f, 0.7f), 0.05f);
+                Visuals.Burst(target.transform.position, 0.03f, 0.3f, new Color(1f, 0.9f, 0.6f, 0.9f), 0.1f);
+                hit(target, target.transform.position);
+                break;
+            case "cannon": case "turtle":
+                Visuals.Burst(from, 0.08f, 0.5f, new Color(1f, 0.75f, 0.3f, 0.95f), 0.12f);
+                Visuals.Puff(from + dir * 0.15f, new Color(0.75f, 0.75f, 0.75f, 0.6f), 0.3f, 0.9f, 0.7f);
+                Visuals.Puff(from - dir * 0.05f, new Color(0.6f, 0.6f, 0.62f, 0.5f), 0.25f, 0.7f, 0.6f);
+                Visuals.Fly(from, target, IconFactory.Ball, Color.white, 0.24f, 8f, (m, pos) =>
+                {
+                    Visuals.Burst(pos, 0.1f, 0.8f, new Color(1f, 0.6f, 0.2f, 0.9f), 0.25f);
+                    Visuals.Puff(pos, new Color(0.45f, 0.42f, 0.4f, 0.6f), 0.4f, 1.0f, 0.6f);
+                    hit(m, pos);
+                }, false, 0.7f, new Color(0.7f, 0.7f, 0.7f, 0.35f));
+                break;
+            case "firecart":
+                for (int i = 0; i < 3; i++)
+                {
+                    bool first = i == 0;
+                    var off = new Vector3(Random.Range(-0.15f, 0.15f), Random.Range(-0.1f, 0.15f), 0);
+                    Visuals.Fly(from + off, target, IconFactory.Arrow, new Color(1f, 0.8f, 0.5f), 0.38f, 12f - i, (m, pos) =>
+                    {
+                        Visuals.Burst(pos, 0.05f, 0.45f, new Color(1f, 0.55f, 0.15f, 0.85f), 0.18f);
+                        if (first) hit(m, pos);
+                    }, true, 0.25f + i * 0.15f, new Color(1f, 0.6f, 0.2f, 0.45f));
+                }
+                break;
+            case "thunder":
+                Vector3 at = target.transform.position;
+                Visuals.Zigzag(at + Vector3.up * 3f, at, new Color(0.6f, 0.8f, 1f));
+                Visuals.Zigzag(at + Vector3.up * 3f + Vector3.right * 0.3f, at, new Color(0.8f, 0.9f, 1f));
+                Visuals.Burst(at, 0.1f, 0.7f, new Color(0.6f, 0.85f, 1f, 0.8f), 0.18f);
+                hit(target, at);
+                break;
+            case "fan": case "ship": case "guardian": case "wrath": case "halberd": case "twinblade":
+                // 부채바람·검기: 초승달 모양 칼바람이 날아감
+                Visuals.Fly(from, target, IconFactory.Slash, new Color(col.r, col.g, col.b, 0.95f), 0.6f, 11f, (m, pos) =>
+                {
+                    Visuals.Flash(pos, IconFactory.Slash, Color.white, Random.Range(-40f, 40f), 0.5f, 0.9f, 0.16f, -200f);
+                    hit(m, pos);
+                }, true, 0f, new Color(col.r, col.g, col.b, 0.3f));
+                break;
+            case "beast":
+                Visuals.Fly(from, target, IconFactory.Glow, new Color(0.5f, 0.2f, 0.7f, 0.95f), 0.4f, 10f, (m, pos) =>
+                {
+                    Visuals.Flash(pos, IconFactory.Claw, new Color(1f, 0.85f, 1f, 0.95f), -15f, 0.5f, 0.8f, 0.22f);
+                    hit(m, pos);
+                }, false, 0f, new Color(0.4f, 0.15f, 0.6f, 0.4f));
+                break;
+            default:
+                // 부적·구슬·불새·용 등 술법: 꼬리를 남기는 빛 구슬
+                Visuals.Fly(from, target, IconFactory.Glow, new Color(col.r, col.g, col.b, 1f), 0.42f, 10f, (m, pos) =>
+                {
+                    Visuals.Burst(pos, 0.08f, 0.55f, new Color(col.r, col.g, col.b, 0.75f), 0.2f);
+                    hit(m, pos);
+                }, false, 0.15f, new Color(col.r, col.g, col.b, 0.4f));
+                break;
+        }
     }
 
     void Splash(Vector3 at, float dmg, Color col)

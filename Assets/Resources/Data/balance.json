@@ -39,5 +39,11 @@
  "bonusVsBroken": 0.1,
  "critChance": 0.15,
  "critMul": 2.0,
- "shatterMul": 2.5
+ "shatterMul": 2.5,
+ "bonusFirstWave": 3,
+ "bonusEveryWaves": 5,
+ "bonusTime": 25,
+ "bonusHpMul": 18,
+ "bonusStones": 1,
+ "bonusCoins": 20
 }

@@ -11,6 +11,7 @@ public class Monster : MonoBehaviour
     public float distance;
     public int coinReward;
     public int stoneReward;
+    public bool bonus;                 // 보물 도깨비(보너스 사냥 대상)
 
     // ---------- CC 상태 ----------
     public float slowPower, slowUntil;          // 경 CC
@@ -36,8 +37,9 @@ public class Monster : MonoBehaviour
     float bob;
     float hitFlash;
 
-    public void Init(int grade, float hp, float speed, bool boss, string bossName)
+    public void Init(int grade, float hp, float speed, bool boss, string bossName, bool bonus = false)
     {
+        this.bonus = bonus;
         this.grade = Mathf.Clamp(grade, 1, 10);
         rule = GameDB.Grade(this.grade);
         this.boss = boss;
@@ -48,9 +50,9 @@ public class Monster : MonoBehaviour
         coinReward = GameDB.Balance.killCoinByGrade[this.grade - 1] * (boss ? 15 : 1);
 
         // 화면에서 잘 보이고 창끝이 닿는 느낌이 나도록 25% 크게
-        float size = (boss ? 1.25f : 0.5f + this.grade * 0.022f) * 1.25f;
+        float size = (boss ? 1.25f : bonus ? 0.85f : 0.5f + this.grade * 0.022f) * 1.25f;
         Visuals.MakeSprite("Shadow", transform, IconFactory.Shadow, Color.white, size * 0.9f, 11).transform.localPosition = new Vector3(0, -size * 0.38f, 0);
-        var art = Art.Get(boss ? "mon_boss" : "mon_" + this.grade);
+        var art = Art.Get(boss ? "mon_boss" : bonus ? "mon_bonus" : "mon_" + this.grade);
         body = art != null ? Visuals.MakeSprite("Body", transform, art, Color.white, size * (boss ? 1.45f : 1.5f), 12)
                            : Visuals.MakeSprite("Body", transform, IconFactory.Monster(this.grade, boss), Color.white, size, 12);
         tint = Visuals.MakeSprite("Status", transform, IconFactory.Ice, Color.white, size * 1.05f, 13);

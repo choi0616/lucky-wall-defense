@@ -120,7 +120,7 @@ def build_token(uid, cfg, out_name=None):
 
 # 몬스터(오른쪽을 보게): 원본 Tools/ai/src/mon_*.png → Art/mon_*.png
 MONSTERS = {k: dict(height=420) for k in
-            ["mon_1", "mon_2", "mon_3", "mon_4", "mon_5", "mon_6", "mon_7", "mon_8", "mon_9", "mon_10", "mon_boss"]}
+            ["mon_1", "mon_2", "mon_3", "mon_4", "mon_5", "mon_6", "mon_7", "mon_8", "mon_9", "mon_10", "mon_boss", "mon_bonus"]}
 
 
 if __name__ == "__main__":

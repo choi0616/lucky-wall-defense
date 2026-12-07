@@ -9,6 +9,9 @@ public class WaveManager
     public Monster Boss { get; private set; }
     public bool BossWave => Data != null && Data.boss;
     public int Kills { get; private set; }
+    public Monster Bonus { get; private set; }        // 보물 도깨비(보너스 사냥)
+    public float BonusLeft { get; private set; }
+    public const string BonusName = "보물 도깨비";
 
     int toSpawn, spawned;
     float spawnInterval, spawnTimer;
@@ -19,7 +22,7 @@ public class WaveManager
 
     public void Reset()
     {
-        Wave = 0; Data = null; Boss = null; Kills = 0;
+        Wave = 0; Data = null; Boss = null; Kills = 0; Bonus = null;
     }
 
     public void StartNext()
@@ -50,7 +53,24 @@ public class WaveManager
             spawnInterval = Data.spawnTime / toSpawn;
             spawnTimer = 0f;
             TimeLeft = Data.duration;
+            if (B.bonusEveryWaves > 0 && Wave >= B.bonusFirstWave && (Wave - B.bonusFirstWave) % B.bonusEveryWaves == 0 && Bonus == null)
+                SpawnBonus();
         }
+    }
+
+    // 보물 도깨비: 단단하지만 제한 시간 안에 잡으면 신수석. 놓쳐도 벌칙 없음(도망감)
+    void SpawnBonus()
+    {
+        var diff = GM.Difficulty;
+        float hp = Data.hp * diff.hpMul * B.bonusHpMul;
+        var go = new GameObject("Bonus");
+        var m = go.AddComponent<Monster>();
+        m.Init(Mathf.Min(Data.grade + 1, 10), hp, Data.speed * 0.85f, false, BonusName, true);
+        m.stoneReward = B.bonusStones + Wave / 20;
+        GM.Monsters.Add(m);
+        Bonus = m;
+        BonusLeft = B.bonusTime;
+        GM.Toast(BonusName + " 출현! " + Mathf.RoundToInt(B.bonusTime) + "초 안에 잡으면 신수석 +" + m.stoneReward);
     }
 
     public void Update(float dt)
@@ -74,8 +94,21 @@ public class WaveManager
 
         TimeLeft -= dt;
 
-        // 패배 조건 1: 필드 몬스터 수 초과
-        if (GM.Monsters.Count > diff.monsterLimit)
+        if (Bonus != null)
+        {
+            BonusLeft -= dt;
+            if (BonusLeft <= 0f && Bonus.Alive)
+            {
+                GM.Monsters.Remove(Bonus);
+                Visuals.Puff(Bonus.transform.position, new Color(1f, 0.9f, 0.5f, 0.7f), 0.4f, 1.2f, 0.5f);
+                Object.Destroy(Bonus.gameObject);
+                Bonus = null;
+                GM.Toast(BonusName + "가 보물을 들고 도망갔어요");
+            }
+        }
+
+        // 패배 조건 1: 필드 몬스터 수 초과 (보물 도깨비는 세지 않음)
+        if (GM.Monsters.Count - (Bonus != null ? 1 : 0) > diff.monsterLimit)
         {
             GM.Lose("몬스터가 " + diff.monsterLimit + "마리를 넘었어요");
             return;
@@ -108,6 +141,17 @@ public class WaveManager
         GM.Coins += Mathf.RoundToInt(m.coinReward * GM.Difficulty.coinMul);
         Visuals.Burst(m.transform.position, 0.1f, m.boss ? 2f : 0.6f, new Color(1f, 0.9f, 0.6f, 0.7f), 0.25f);
         Object.Destroy(m.gameObject);
+
+        if (m.bonus)
+        {
+            if (m == Bonus) Bonus = null;
+            GM.Stones += m.stoneReward;
+            GM.Coins += B.bonusCoins;
+            GM.FloatText(m.transform.position + Vector3.up * 0.8f, "신수석 +" + m.stoneReward, new Color(0.6f, 1f, 0.9f), 1.3f);
+            GM.Toast(BonusName + " 사냥 성공! 신수석 +" + m.stoneReward + " · 코인 +" + B.bonusCoins);
+            Visuals.Burst(m.transform.position, 0.2f, 1.6f, new Color(1f, 0.85f, 0.3f, 0.8f), 0.4f);
+            return;
+        }
 
         if (m.boss && m == Boss)
         {

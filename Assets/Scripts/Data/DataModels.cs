@@ -219,6 +219,13 @@ public class BalanceData
     public float critChance;
     public float critMul;
     public float shatterMul;
+    // 보물 도깨비(보너스 사냥): bonusFirstWave부터 bonusEveryWaves마다 등장, 제한 시간 안에 잡으면 신수석
+    public int bonusFirstWave = 3;
+    public int bonusEveryWaves = 5;
+    public float bonusTime = 25f;
+    public float bonusHpMul = 18f;
+    public int bonusStones = 1;
+    public int bonusCoins = 20;
 }
 
 // ---------- JsonUtility는 최상위 배열을 못 읽어서 감싸는 클래스 ----------
