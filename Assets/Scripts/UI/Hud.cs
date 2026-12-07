@@ -681,7 +681,7 @@ public partial class Hud : MonoBehaviour
         TierTabs(area);
         var list = GameDB.UnitsOfTier((UnitTier)codexTier);
         var view = new Rect(area.x, area.y + 48, area.width, area.height - 48);
-        const float rowH = 108f;
+        const float rowH = 124f;
         scroll = BeginScroll(view, scroll, new Rect(0, 0, view.width - 20, rowH * list.Count));
         float y = 0;
         foreach (var d in list)
