@@ -26,7 +26,7 @@ public class UnitManager
         int cost = SummonCost;
         if (GM.Coins < cost) return "코인이 부족해요";
         bool high = Random.value < HighSummonChance;
-        var pool = GameDB.UnitsOfTier(high ? UnitTier.General : UnitTier.Mercenary);
+        var pool = GameDB.UnitsOfTier(high ? UnitTier.General : UnitTier.Mercenary, true);
         var data = pool[Random.Range(0, pool.Count)];
         if (!grid.TryGetEmptyCell(out var cell, data.range)) return "빈 칸이 없어요";
         GM.Coins -= cost;
@@ -76,7 +76,7 @@ public class UnitManager
         foreach (var m in mats) Consume(m);
 
         var nextTier = u.data.Tier == UnitTier.Mercenary ? UnitTier.General : UnitTier.Elite;
-        var pool = GameDB.UnitsOfTier(nextTier);
+        var pool = GameDB.UnitsOfTier(nextTier, true);
         var result = Spawn(pool[Random.Range(0, pool.Count)], cell);
         Visuals.Burst(result.transform.position, 0.3f, 1.5f, new Color(0.6f, 0.85f, 1f, 0.8f), 0.45f);
         GM.FloatText(result.transform.position + Vector3.up * 0.6f, result.data.name + "!", Color.white);
@@ -91,7 +91,9 @@ public class UnitManager
             case UnitTier.Mercenary: return Mathf.RoundToInt(B.summonBaseCost * B.sellRefund);
             case UnitTier.General: return 30;
             case UnitTier.Elite: return 80;
-            default: return 200;
+            case UnitTier.Legendary: return 200;
+            case UnitTier.Mythic: return 300;
+            default: return 500;
         }
     }
 
@@ -139,7 +141,15 @@ public class UnitManager
         return null;
     }
 
-    public bool CanCombine(RecipeData r) => GM.Stones >= r.stones && FindMaterials(r) != null;
+    // 결과 유닛과 재료를 모두 보유해야(뽑기로 얻어야) 쓸 수 있는 레시피
+    public static bool Available(RecipeData r)
+    {
+        if (!Meta.Owns(r.result)) return false;
+        foreach (var m in r.materials) if (m != GameDB.AnyGeneral && !Meta.Owns(m)) return false;
+        return true;
+    }
+
+    public bool CanCombine(RecipeData r) => Available(r) && GM.Stones >= r.stones && FindMaterials(r) != null;
 
     public Unit Combine(RecipeData r)
     {

@@ -92,6 +92,10 @@ TOKENS = {
     # 전설
     "qinglong": dict(), "zhuque": dict(), "jiguk": dict(), "damun": dict(), "hundun": dict(), "taotie": dict(),
     "hangsamse": dict(), "budong": dict(),
+    # 신규(뽑기) 유닛 — 거상 용병 기반
+    "swordsman": dict(), "monk": dict(), "scholar": dict(), "sinrip": dict(), "seimei": dict(), "zhurong": dict(),
+    "dongfang": dict(), "kimyusin": dict(), "baekho": dict(), "hyeonmu": dict(), "gungi": dict(), "jeungjang": dict(),
+    "gwangmok": dict(), "a_jiguk": dict(), "a_damun": dict(), "a_jeungjang": dict(), "a_gwangmok": dict(),
 }
 
 
@@ -130,6 +134,10 @@ if __name__ == "__main__":
         build(k, v)
     for k, v in TOKENS.items():
         build_token(k, v)
+    # 배경 조각이 남는 그림 정리
+    from deblob import deblob
+    for k in ("monk", "baekho", "hyeonmu"):
+        deblob(os.path.join(ART, f"unit_{k}.png"))
     # 무기를 따로 움직이는 유닛: 기존 무기를 지우고 코드 무기를 만들거나(RIGS), AI 무기를 잘라낸다(CUTS)
     import rigs
     for k in list(rigs.RIGS) + list(rigs.CUTS):

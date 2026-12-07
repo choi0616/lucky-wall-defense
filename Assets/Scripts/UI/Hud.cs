@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // 화면 UI (IMGUI). 가로 540 기준의 가상 좌표로 그리고 화면 크기에 맞게 늘린다.
-public class Hud : MonoBehaviour
+public partial class Hud : MonoBehaviour
 {
     public const float W = 540f;
     public const float TopBar = 150f;
@@ -10,7 +10,7 @@ public class Hud : MonoBehaviour
     static float S => Screen.width / W;
     public static float PanelTop => TopBar + (BoardView.TopWorld - BoardView.BottomWorld) * 60f;
 
-    enum Modal { None, Recipes, Guild, Help, Codex }
+    enum Modal { None, Recipes, Guild, Help, Codex, Units, Shop }
     Modal modal = Modal.None;
     Vector2 scroll;
     int codexTier;
@@ -29,7 +29,8 @@ public class Hud : MonoBehaviour
     static readonly Color Green = new Color(0.3f, 0.7f, 0.35f);
     static readonly Color Blue = new Color(0.25f, 0.5f, 0.85f);
     static readonly Color Purple = new Color(0.55f, 0.35f, 0.8f);
-    static readonly Color[] TierColor = { new Color(0.85f, 0.7f, 0.5f), new Color(0.55f, 0.8f, 1f), new Color(0.85f, 0.6f, 1f), new Color(1f, 0.85f, 0.35f) };
+    // 일반·희귀·에픽·전설·신화·초월
+    static readonly Color[] TierColor = { new Color(0.85f, 0.8f, 0.72f), new Color(0.45f, 0.75f, 1f), new Color(0.8f, 0.55f, 1f), new Color(1f, 0.82f, 0.3f), new Color(1f, 0.45f, 0.35f), new Color(0.6f, 1f, 0.95f) };
 
     void Awake()
     {
@@ -154,7 +155,7 @@ public class Hud : MonoBehaviour
         var old = GUI.backgroundColor;
         bool oldEnabled = GUI.enabled;
         GUI.backgroundColor = enabled ? c : new Color(0.3f, 0.3f, 0.3f, 0.9f);
-        GUI.enabled = enabled;
+        GUI.enabled = enabled && oldEnabled;
         btn.fontSize = size;
         bool hit = GUI.Button(r, text, btn);
         GUI.enabled = oldEnabled;
@@ -190,7 +191,15 @@ public class Hud : MonoBehaviour
         InitStyles();
         GUI.matrix = Matrix4x4.Scale(new Vector3(S, S, 1f));
 
-        if (gm.state == GameManager.State.Title) { DrawTitle(); if (modal == Modal.Help) DrawHelp(); if (modal == Modal.Codex) DrawCodex(); return; }
+        if (gm.state == GameManager.State.Title)
+        {
+            DrawTitle();
+            if (modal == Modal.Help) DrawHelp();
+            else if (modal == Modal.Codex) DrawCodex();
+            else if (modal == Modal.Units) DrawUnits();
+            else if (modal == Modal.Shop) DrawShop();
+            return;
+        }
 
         DrawWorldLabels();
         DrawTop();
@@ -215,7 +224,7 @@ public class Hud : MonoBehaviour
             bool merge = gm.Units.CanMerge(u);
             // 칸 너비에 맞춰 이름표 크기와 글자 크기를 정한다(긴 이름도 칸을 넘지 않게)
             float cellW = Mathf.Abs(WorldToVirtual(u.transform.position + Vector3.right * BoardLayout.Cell * 0.5f).x - p.x) * 2f;
-            string n = u.data.name.Replace("각성 ", "각").Replace("개조 ", "");
+            string n = u.data.name.Replace("각성 ", "각").Replace("개량된 ", "").Replace("신수", "").Replace("고용", "");
             float boxW = Mathf.Min(cellW * 0.94f, 68f);
             int fs = Mathf.Clamp(Mathf.FloorToInt((boxW - 6f) / (n.Length * 1.12f)), 8, 13);
             var r = new Rect(p.x - boxW / 2f, p.y - 9, boxW, 18);
@@ -360,7 +369,7 @@ public class Hud : MonoBehaviour
         Box(r, Ink);
         Color tc = TierColor[(int)d.Tier];
         Label(new Rect(r.x + 14, r.y + 8, 300, 30), d.name, 24, tc, TextAnchor.MiddleLeft, true);
-        Label(new Rect(r.x + 14, r.y + 38, 300, 20), d.category + " · " + d.nation, 14, new Color(0.75f, 0.7f, 0.62f), TextAnchor.MiddleLeft);
+        Label(new Rect(r.x + 14, r.y + 38, 300, 20), GameDB.TierName(d.Tier) + " · " + d.category + " · " + d.nation + " · Lv." + Meta.Level(d.id), 14, new Color(0.75f, 0.7f, 0.62f), TextAnchor.MiddleLeft);
 
         float dmg = gm.DamageFor(u);
         string lines = "공격 " + Col(CombatSystem.Fmt(dmg), Gold) + "  ·  " + d.interval.ToString("0.0#") + "초  ·  사거리 " + d.range.ToString("0.0") + "\n" +
@@ -460,15 +469,19 @@ public class Hud : MonoBehaviour
         var area = Window("조합 · 신수석 " + gm.Stones + "개", out bool close);
         if (close) { modal = Modal.None; return; }
         const float rowH = 106f;
-        scroll = GUI.BeginScrollView(area, scroll, new Rect(0, 0, area.width - 20, rowH * GameDB.Recipes.Length));
+        var avail = new List<RecipeData>();
+        foreach (var rc in GameDB.Recipes) if (UnitManager.Available(rc)) avail.Add(rc);
+        scroll = GUI.BeginScrollView(area, scroll, new Rect(0, 0, area.width - 20, rowH * avail.Count + 40));
         float y = 0;
-        foreach (var rcp in GameDB.Recipes)
+        Label(new Rect(8, 0, area.width - 36, 34), "보유한 유닛의 조합만 보여요. 새 신수·사천왕은 홈 화면 상점의 뽑기로 얻어요.", 13, new Color(0.8f, 0.75f, 0.65f), TextAnchor.MiddleLeft);
+        y += 40;
+        foreach (var rcp in avail)
         {
             var res = GameDB.Unit(rcp.result);
             var row = new Rect(0, y, area.width - 20, rowH - 8);
             bool ok = gm.Units.CanCombine(rcp);
             Box(row, ok ? new Color(0.3f, 0.22f, 0.38f) : new Color(0.12f, 0.1f, 0.09f));
-            Label(new Rect(12, y + 6, 300, 28), res.name + "  " + Col(res.category, new Color(0.8f, 0.7f, 1f)), 20, TierColor[3], TextAnchor.MiddleLeft, true);
+            Label(new Rect(12, y + 6, 300, 28), res.name + "  " + Col(res.category, new Color(0.8f, 0.7f, 1f)), 20, TierColor[(int)res.Tier], TextAnchor.MiddleLeft, true);
 
             var mats = new List<string>();
             var have = new List<Unit>();
@@ -616,6 +629,8 @@ public class Hud : MonoBehaviour
             Col("연계", Gold) + "  둔화·기절·빙결·방깎 상태의 적은 더 아프게 맞아요. 치명타 유닛은 묶인 적에게, 쇄빙 유닛은 얼은 적에게 강해요.\n\n" +
             Col("보부상", Gold) + "  10·20·30·40웨이브 보스 뒤 15초. 인삼(안전)·비단(균형)·진주(도박)를 사 두면 다음 방문 때 시세대로 정산.\n" +
             Col("상단", Gold) + "  용병·장수·신화 훈련(공격력), 신용등급(고급 소환), 객잔 증축(인구수).\n\n" +
+            Col("등급", Gold) + "  일반(용병) · 희귀(1차 장수) · 에픽(2차·개량·각성 장수) · 전설(신수·흉수) · 신화(사천왕·명왕) · 초월(각성 사천왕).\n" +
+            Col("용병 창·상점", Gold) + "  게임이 끝나면 금전·옥을 받아요. 상점에서 조각을 사거나 옥으로 뽑기(새 유닛 획득). 용병 창에서 조각으로 레벨업하면 공격력이 오르고 5레벨마다 특수 능력(스킬 강화, 영웅·전설·신화 스킬)을 얻어요.\n\n" +
             Col("그림 실루엣: game-icons.net (CC BY 3.0) · 글꼴: Noto Sans KR (OFL)", new Color(0.6f, 0.6f, 0.6f));
         GUI.Label(new Rect(area.x + 8, area.y + 4, area.width - 16, area.height), s, T(16));
     }
@@ -625,9 +640,7 @@ public class Hud : MonoBehaviour
     {
         var area = Window("유닛 도감", out bool close);
         if (close) { modal = Modal.None; return; }
-        string[] tabs = { "용병", "1차 장수", "2차·각성", "신화" };
-        for (int i = 0; i < 4; i++)
-            if (Button(new Rect(area.x + i * (area.width / 4f), area.y, area.width / 4f - 6, 40), tabs[i], codexTier == i ? Purple : new Color(0.3f, 0.25f, 0.2f), true, 15)) { codexTier = i; scroll = Vector2.zero; }
+        TierTabs(area);
         var list = GameDB.UnitsOfTier((UnitTier)codexTier);
         var view = new Rect(area.x, area.y + 48, area.width, area.height - 48);
         const float rowH = 96f;
@@ -636,7 +649,7 @@ public class Hud : MonoBehaviour
         foreach (var d in list)
         {
             Box(new Rect(0, y, view.width - 20, rowH - 6), new Color(0.12f, 0.1f, 0.09f));
-            Label(new Rect(12, y + 4, 340, 26), d.name + "  " + Col(d.category + " · " + d.nation, new Color(0.75f, 0.7f, 0.62f)), 18, TierColor[(int)d.Tier], TextAnchor.MiddleLeft, true);
+            Label(new Rect(12, y + 4, view.width - 40, 26), d.name + "  " + Col(d.category + " · " + d.nation, new Color(0.75f, 0.7f, 0.62f)) + (Meta.Owns(d.id) ? "  Lv." + Meta.Level(d.id) : "  " + Col("미보유(뽑기)", Red)), 18, TierColor[(int)d.Tier], TextAnchor.MiddleLeft, true);
             string line = "공격 " + d.attack + " · " + AttackText(d) + CCText(d.cc);
             if (d.skill != null && d.skill.chance > 0f) line += "\n스킬 " + d.skill.name + SkillText(d.skill);
             var r = GameDB.RecipeFor(d.id);
@@ -660,36 +673,45 @@ public class Hud : MonoBehaviour
         float y = Mathf.Max(60f, H * 0.08f);
         Label(new Rect(0, y, W, 70), "운빨거상전", 56, Gold, TextAnchor.MiddleCenter, true, true);
         Label(new Rect(0, y + 72, W, 30), "소환 · 합성 · 조합 랜덤 디펜스", 18, new Color(0.9f, 0.85f, 0.75f), TextAnchor.MiddleCenter, false, true);
-        y += 130;
+        y += 120;
+        bool oldEn = GUI.enabled;
+        GUI.enabled = modal == Modal.None;   // 창이 열려 있으면 뒤의 버튼은 눌리지 않게
         Label(new Rect(0, y, W, 28), "난이도를 고르세요", 18, Color.white, TextAnchor.MiddleCenter, true);
-        y += 36;
+        y += 34;
         foreach (var d in GameDB.Difficulties)
         {
-            var r = new Rect(40, y, W - 80, 86);
+            var r = new Rect(40, y, W - 80, 80);
             int best = gm.Best(d.level);
             string bestText = best == 0 ? "" : best > 50 ? "  " + Col("클리어!", Gold) : "  최고 " + best + "웨이브";
             if (Button(r, "", GameDB.Hex(d.color) * 0.75f)) { modal = Modal.None; gm.NewGame(d.level - 1); }
             Label(new Rect(r.x + 18, r.y + 8, r.width - 36, 34), d.level + "단계  " + d.name + Col(bestText, new Color(1f, 1f, 0.8f)), 22, Color.white, TextAnchor.MiddleLeft, true, true);
-            Label(new Rect(r.x + 18, r.y + 44, r.width - 36, 30), d.desc + "  (체력 x" + d.hpMul.ToString("0.#") + ")", 14, new Color(1f, 1f, 1f, 0.9f), TextAnchor.MiddleLeft, false, true);
-            y += 96;
+            Label(new Rect(r.x + 18, r.y + 42, r.width - 36, 30), d.desc + "  (체력 x" + d.hpMul.ToString("0.#") + ")", 14, new Color(1f, 1f, 1f, 0.9f), TextAnchor.MiddleLeft, false, true);
+            y += 88;
         }
         y += 6;
-        if (Button(new Rect(40, y, (W - 90) / 2f, 56), "게임 방법", new Color(0.35f, 0.3f, 0.25f), true, 18)) modal = Modal.Help;
-        if (Button(new Rect(50 + (W - 90) / 2f, y, (W - 90) / 2f, 56), "유닛 도감", new Color(0.35f, 0.3f, 0.25f), true, 18)) { modal = Modal.Codex; scroll = Vector2.zero; }
+        float bw = (W - 90) / 2f;
+        if (Button(new Rect(40, y, bw, 64), "용병\n" + Col("레벨업 · 특수 능력", new Color(0.85f, 0.85f, 0.85f)), Blue, true, 20)) { modal = Modal.Units; scroll = Vector2.zero; selUnit = null; }
+        if (Button(new Rect(50 + bw, y, bw, 64), "상점\n" + Col("조각 · 뽑기", new Color(0.85f, 0.85f, 0.85f)), new Color(0.8f, 0.45f, 0.15f), true, 20)) { modal = Modal.Shop; scroll = Vector2.zero; pullShow = null; }
+        y += 72;
+        if (Button(new Rect(40, y, bw, 50), "게임 방법", new Color(0.35f, 0.3f, 0.25f), true, 17)) modal = Modal.Help;
+        if (Button(new Rect(50 + bw, y, bw, 50), "유닛 도감", new Color(0.35f, 0.3f, 0.25f), true, 17)) { modal = Modal.Codex; scroll = Vector2.zero; }
+        GUI.enabled = oldEn;
+        Wallet(new Rect(W - 250, 10, 240, 34));
     }
 
     // ---------- 결과 ----------
     void DrawResult()
     {
         Fill(new Rect(0, 0, W, H), new Color(0, 0, 0, 0.7f));
-        var r = new Rect(40, H * 0.25f, W - 80, 360);
+        var r = new Rect(40, H * 0.22f, W - 80, 400);
         bool win = gm.state == GameManager.State.Won;
         Box(r, new Color(0.18f, 0.14f, 0.1f, 0.98f));
         Label(new Rect(r.x, r.y + 20, r.width, 60), win ? "천하제일 거상!" : "상단 패배", 40, win ? Gold : new Color(1f, 0.5f, 0.4f), TextAnchor.MiddleCenter, true, true);
         string s = gm.EndReason + "\n\n" + gm.Difficulty.level + "단계 " + gm.Difficulty.name + "\n" +
                    "도달 웨이브 " + Col(gm.Waves.Wave.ToString(), Gold) + "  ·  처치 " + gm.Waves.Kills + "\n" +
-                   "무역 손익 " + (gm.Trade.TotalProfit >= 0 ? "+" : "") + gm.Trade.TotalProfit;
-        Label(new Rect(r.x + 20, r.y + 90, r.width - 40, 150), s, 18, Color.white, TextAnchor.UpperCenter);
+                   "무역 손익 " + (gm.Trade.TotalProfit >= 0 ? "+" : "") + gm.Trade.TotalProfit + "\n\n" +
+                   "보상  " + Col("금전 +" + gm.RewardGold, Gold) + "  ·  " + Col("옥 +" + gm.RewardJade, Jade);
+        Label(new Rect(r.x + 20, r.y + 90, r.width - 40, 190), s, 18, Color.white, TextAnchor.UpperCenter);
         if (Button(new Rect(r.x + 20, r.yMax - 84, (r.width - 50) / 2f, 64), "다시 하기", Green, true, 20)) gm.NewGame(gm.Difficulty.level - 1);
         if (Button(new Rect(r.x + 30 + (r.width - 50) / 2f, r.yMax - 84, (r.width - 50) / 2f, 64), "처음으로", new Color(0.4f, 0.32f, 0.24f), true, 20)) gm.ToTitle();
     }

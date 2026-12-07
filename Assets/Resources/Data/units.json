@@ -313,6 +313,126 @@
    "desc": "저주로 둔화와 방깎을 겁니다."
   },
   {
+   "id": "swordsman",
+   "name": "칼잡이",
+   "tier": "Mercenary",
+   "category": "용병",
+   "nation": "조선",
+   "icon": "katana",
+   "color": "#b8b8c8",
+   "attack": 21,
+   "interval": 0.85,
+   "range": 2.1,
+   "attackType": "Single",
+   "targeting": "Front",
+   "splash": 0,
+   "chain": 0,
+   "armorBreak": 0,
+   "combo": "None",
+   "aura": 0,
+   "cc": {
+    "type": "Slow",
+    "chance": 0.2,
+    "duration": 1,
+    "power": 0.2
+   },
+   "skill": {
+    "name": "",
+    "chance": 0,
+    "damageMul": 1,
+    "radius": 0,
+    "armorBreak": 0,
+    "cc": {
+     "type": "None",
+     "chance": 0,
+     "duration": 0,
+     "power": 0
+    }
+   },
+   "desc": "조선의 칼잡이. 근접 베기, 가끔 둔화.",
+   "gacha": true
+  },
+  {
+   "id": "monk",
+   "name": "파계승",
+   "tier": "Mercenary",
+   "category": "용병",
+   "nation": "조선",
+   "icon": "staff",
+   "color": "#8a7a60",
+   "attack": 26,
+   "interval": 1.1,
+   "range": 2.0,
+   "attackType": "Splash",
+   "targeting": "Front",
+   "splash": 0.7,
+   "chain": 0,
+   "armorBreak": 0,
+   "combo": "None",
+   "aura": 0,
+   "cc": {
+    "type": "Knockback",
+    "chance": 0.25,
+    "duration": 0,
+    "power": 0.3
+   },
+   "skill": {
+    "name": "",
+    "chance": 0,
+    "damageMul": 1,
+    "radius": 0,
+    "armorBreak": 0,
+    "cc": {
+     "type": "None",
+     "chance": 0,
+     "duration": 0,
+     "power": 0
+    }
+   },
+   "desc": "육중한 봉으로 주변을 내려침. 넉백.",
+   "gacha": true
+  },
+  {
+   "id": "scholar",
+   "name": "유생",
+   "tier": "Mercenary",
+   "category": "용병",
+   "nation": "조선",
+   "icon": "talisman",
+   "color": "#e8e0c8",
+   "attack": 12,
+   "interval": 0.95,
+   "range": 3.2,
+   "attackType": "Chain",
+   "targeting": "Front",
+   "splash": 0,
+   "chain": 2,
+   "armorBreak": 0,
+   "combo": "None",
+   "aura": 0,
+   "cc": {
+    "type": "None",
+    "chance": 0,
+    "duration": 0,
+    "power": 0
+   },
+   "skill": {
+    "name": "",
+    "chance": 0,
+    "damageMul": 1,
+    "radius": 0,
+    "armorBreak": 0,
+    "cc": {
+     "type": "None",
+     "chance": 0,
+     "duration": 0,
+     "power": 0
+    }
+   },
+   "desc": "먹물 법술이 2명에게 튕김.",
+   "gacha": true
+  },
+  {
    "id": "yisunsin",
    "name": "이순신",
    "tier": "General",
@@ -391,45 +511,6 @@
    "desc": "빠른 공격. 스킬: 광역 둔화."
   },
   {
-   "id": "torano",
-   "name": "도라노스케",
-   "tier": "General",
-   "category": "1차 장수",
-   "nation": "일본",
-   "icon": "twinblade",
-   "color": "#d0453c",
-   "attack": 100,
-   "interval": 0.85,
-   "range": 2.3,
-   "attackType": "Splash",
-   "targeting": "Front",
-   "splash": 0.9,
-   "chain": 0,
-   "armorBreak": 0,
-   "combo": "Crit",
-   "aura": 0,
-   "cc": {
-    "type": "None",
-    "chance": 0,
-    "duration": 0,
-    "power": 0
-   },
-   "skill": {
-    "name": "맹호 베기",
-    "chance": 0.15,
-    "damageMul": 3,
-    "radius": 1.0,
-    "armorBreak": 0,
-    "cc": {
-     "type": "Root",
-     "chance": 1,
-     "duration": 1.2,
-     "power": 0
-    }
-   },
-   "desc": "쌍검 난무. 스킬: 포박."
-  },
-  {
    "id": "zhuge",
    "name": "제갈공명",
    "tier": "General",
@@ -469,14 +550,213 @@
    "desc": "연쇄 공격. 스킬: 빙결."
   },
   {
-   "id": "leigong",
-   "name": "뇌공",
+   "id": "sinrip",
+   "name": "신립",
+   "tier": "General",
+   "category": "1차 장수",
+   "nation": "조선",
+   "icon": "katana",
+   "color": "#c0392b",
+   "attack": 95,
+   "interval": 0.9,
+   "range": 2.3,
+   "attackType": "Single",
+   "targeting": "Front",
+   "splash": 0,
+   "chain": 0,
+   "armorBreak": 0,
+   "combo": "None",
+   "aura": 0,
+   "cc": {
+    "type": "Stun",
+    "chance": 0.15,
+    "duration": 0.5,
+    "power": 0
+   },
+   "skill": {
+    "name": "탄금대 돌격",
+    "chance": 0.15,
+    "damageMul": 3.5,
+    "radius": 1.2,
+    "armorBreak": 0,
+    "cc": {
+     "type": "Stun",
+     "chance": 1,
+     "duration": 0.8,
+     "power": 0
+    }
+   },
+   "desc": "조선 기마 명장. 근접 베기, 스킬: 범위 기절.",
+   "gacha": true
+  },
+  {
+   "id": "seimei",
+   "name": "세이메이",
+   "tier": "General",
+   "category": "1차 장수",
+   "nation": "일본",
+   "icon": "talisman",
+   "color": "#b48cff",
+   "attack": 58,
+   "interval": 1.0,
+   "range": 3.6,
+   "attackType": "Splash",
+   "targeting": "Front",
+   "splash": 0.9,
+   "chain": 0,
+   "armorBreak": 0,
+   "combo": "None",
+   "aura": 0,
+   "cc": {
+    "type": "None",
+    "chance": 0,
+    "duration": 0,
+    "power": 0
+   },
+   "skill": {
+    "name": "식신 소환",
+    "chance": 0.15,
+    "damageMul": 3,
+    "radius": 1.6,
+    "armorBreak": 0,
+    "cc": {
+     "type": "Seal",
+     "chance": 1,
+     "duration": 1.2,
+     "power": 0
+    }
+   },
+   "desc": "음양사. 범위 부적, 스킬: 봉인.",
+   "gacha": true
+  },
+  {
+   "id": "zhurong",
+   "name": "축융",
    "tier": "General",
    "category": "1차 장수",
    "nation": "중국",
+   "icon": "twinblade",
+   "color": "#ff7a3c",
+   "attack": 72,
+   "interval": 0.8,
+   "range": 3.2,
+   "attackType": "Single",
+   "targeting": "Front",
+   "splash": 0,
+   "chain": 0,
+   "armorBreak": 0,
+   "combo": "None",
+   "aura": 0,
+   "cc": {
+    "type": "None",
+    "chance": 0,
+    "duration": 0,
+    "power": 0
+   },
+   "skill": {
+    "name": "비도 난무",
+    "chance": 0.18,
+    "damageMul": 2.8,
+    "radius": 1.2,
+    "armorBreak": 0.15,
+    "cc": {
+     "type": "Slow",
+     "chance": 1,
+     "duration": 1.5,
+     "power": 0.35
+    }
+   },
+   "desc": "남만의 여전사. 비도 투척, 스킬: 방깎·둔화.",
+   "gacha": true
+  },
+  {
+   "id": "dongfang",
+   "name": "동방불패",
+   "tier": "General",
+   "category": "1차 장수",
+   "nation": "중국",
+   "icon": "fan",
+   "color": "#ff4f7b",
+   "attack": 64,
+   "interval": 0.6,
+   "range": 3.0,
+   "attackType": "Single",
+   "targeting": "Front",
+   "splash": 0,
+   "chain": 0,
+   "armorBreak": 0,
+   "combo": "Crit",
+   "aura": 0,
+   "cc": {
+    "type": "None",
+    "chance": 0,
+    "duration": 0,
+    "power": 0
+   },
+   "skill": {
+    "name": "규화침",
+    "chance": 0.2,
+    "damageMul": 3.2,
+    "radius": 0,
+    "armorBreak": 0,
+    "cc": {
+     "type": "Root",
+     "chance": 1,
+     "duration": 1,
+     "power": 0
+    }
+   },
+   "desc": "빠른 침 공격. 치명타 연계, 스킬: 포박.",
+   "gacha": true
+  },
+  {
+   "id": "torano",
+   "name": "도라노스케",
+   "tier": "Elite",
+   "category": "2차 장수",
+   "nation": "일본",
+   "icon": "twinblade",
+   "color": "#d0453c",
+   "attack": 260,
+   "interval": 0.85,
+   "range": 2.3,
+   "attackType": "Splash",
+   "targeting": "Front",
+   "splash": 0.9,
+   "chain": 0,
+   "armorBreak": 0,
+   "combo": "Crit",
+   "aura": 0,
+   "cc": {
+    "type": "None",
+    "chance": 0,
+    "duration": 0,
+    "power": 0
+   },
+   "skill": {
+    "name": "맹호 베기",
+    "chance": 0.15,
+    "damageMul": 3,
+    "radius": 1.0,
+    "armorBreak": 0,
+    "cc": {
+     "type": "Root",
+     "chance": 1,
+     "duration": 1.2,
+     "power": 0
+    }
+   },
+   "desc": "쌍검 난무. 스킬: 포박."
+  },
+  {
+   "id": "leigong",
+   "name": "뇌공",
+   "tier": "Elite",
+   "category": "2차 장수",
+   "nation": "중국",
    "icon": "thunder",
    "color": "#e0c030",
-   "attack": 50,
+   "attack": 130,
    "interval": 0.85,
    "range": 3.5,
    "attackType": "Chain",
@@ -510,12 +790,12 @@
   {
    "id": "phoenix",
    "name": "봉황비조",
-   "tier": "General",
-   "category": "1차 장수",
+   "tier": "Elite",
+   "category": "2차 장수",
    "nation": "대만",
    "icon": "wing",
    "color": "#e0702a",
-   "attack": 62,
+   "attack": 161,
    "interval": 0.9,
    "range": 3.3,
    "attackType": "Splash",
@@ -587,9 +867,9 @@
   },
   {
    "id": "turtle",
-   "name": "개조 거북차",
+   "name": "개량된 거북차",
    "tier": "Elite",
-   "category": "개조 장수",
+   "category": "개량 장수",
    "nation": "조선",
    "icon": "turtle",
    "color": "#2e8b7a",
@@ -626,9 +906,9 @@
   },
   {
    "id": "firecart",
-   "name": "개조 화룡차",
+   "name": "개량된 화룡차",
    "tier": "Elite",
-   "category": "개조 장수",
+   "category": "개량 장수",
    "nation": "중국",
    "icon": "firecart",
    "color": "#d0502a",
@@ -743,12 +1023,12 @@
   },
   {
    "id": "a_zhuge",
-   "name": "각성 제갈공명",
+   "name": "각성 서산대사",
    "tier": "Elite",
    "category": "각성 장수",
-   "nation": "중국",
-   "icon": "fan",
-   "color": "#7fd0f0",
+   "nation": "조선",
+   "icon": "talisman",
+   "color": "#7fd0ff",
    "attack": 360,
    "interval": 0.9,
    "range": 4.0,
@@ -766,7 +1046,7 @@
     "power": 0
    },
    "skill": {
-    "name": "대팔진 빙결",
+    "name": "서산 대법력",
     "chance": 0.15,
     "damageMul": 2.5,
     "radius": 2.2,
@@ -778,12 +1058,52 @@
      "power": 0
     }
    },
-   "desc": "빙결 + 쇄빙(얼은 적 2.5배)."
+   "desc": "승병을 이끈 큰스님. 범위 빙결 법력."
+  },
+  {
+   "id": "kimyusin",
+   "name": "김유신",
+   "tier": "Elite",
+   "category": "2차 장수",
+   "nation": "조선",
+   "icon": "halberd",
+   "color": "#e8b54a",
+   "attack": 320,
+   "interval": 0.85,
+   "range": 2.6,
+   "attackType": "Splash",
+   "targeting": "Front",
+   "splash": 0.8,
+   "chain": 0,
+   "armorBreak": 0,
+   "combo": "None",
+   "aura": 0,
+   "cc": {
+    "type": "Stun",
+    "chance": 0.15,
+    "duration": 0.6,
+    "power": 0
+   },
+   "skill": {
+    "name": "삼국 통일검",
+    "chance": 0.15,
+    "damageMul": 4,
+    "radius": 1.8,
+    "armorBreak": 0.2,
+    "cc": {
+     "type": "AreaStun",
+     "chance": 1,
+     "duration": 0.9,
+     "power": 0
+    }
+   },
+   "desc": "신라의 화랑 대장군. 범위 베기, 스킬: 광역 기절.",
+   "gacha": true
   },
   {
    "id": "qinglong",
-   "name": "청룡",
-   "tier": "Mythic",
+   "name": "신수청룡",
+   "tier": "Legendary",
    "category": "신수",
    "nation": "천계",
    "icon": "dragon",
@@ -821,8 +1141,8 @@
   },
   {
    "id": "zhuque",
-   "name": "주작",
-   "tier": "Mythic",
+   "name": "신수주작",
+   "tier": "Legendary",
    "category": "신수",
    "nation": "천계",
    "icon": "wing",
@@ -859,6 +1179,204 @@
    "desc": "불바다. 강한 방깎."
   },
   {
+   "id": "hundun",
+   "name": "고용혼돈",
+   "tier": "Legendary",
+   "category": "흉수",
+   "nation": "천계",
+   "icon": "beast",
+   "color": "#7a4ab8",
+   "attack": 1300,
+   "interval": 0.85,
+   "range": 3.5,
+   "attackType": "Splash",
+   "targeting": "Front",
+   "splash": 1.4,
+   "chain": 0,
+   "armorBreak": 0,
+   "combo": "None",
+   "aura": 0,
+   "cc": {
+    "type": "Slow",
+    "chance": 0.5,
+    "duration": 2.5,
+    "power": 0.5
+   },
+   "skill": {
+    "name": "혼돈 소용돌이",
+    "chance": 0.15,
+    "damageMul": 3,
+    "radius": 2.4,
+    "armorBreak": 0,
+    "cc": {
+     "type": "Seal",
+     "chance": 1,
+     "duration": 1.0,
+     "power": 0
+    }
+   },
+   "desc": "강한 둔화 + 봉인."
+  },
+  {
+   "id": "taotie",
+   "name": "고용도철",
+   "tier": "Legendary",
+   "category": "흉수",
+   "nation": "천계",
+   "icon": "beast",
+   "color": "#a83a3a",
+   "attack": 1800,
+   "interval": 1.0,
+   "range": 3.5,
+   "attackType": "Single",
+   "targeting": "Strongest",
+   "splash": 0,
+   "chain": 0,
+   "armorBreak": 0.3,
+   "combo": "Execute",
+   "aura": 0,
+   "cc": {
+    "type": "None",
+    "chance": 0,
+    "duration": 0,
+    "power": 0
+   },
+   "skill": {
+    "name": "탐식",
+    "chance": 0.15,
+    "damageMul": 6,
+    "radius": 0,
+    "armorBreak": 0,
+    "cc": {
+     "type": "None",
+     "chance": 0,
+     "duration": 0,
+     "power": 0
+    }
+   },
+   "desc": "체력 12% 이하 일반 몬스터 즉사."
+  },
+  {
+   "id": "baekho",
+   "name": "신수백호",
+   "tier": "Legendary",
+   "category": "신수",
+   "nation": "무국적",
+   "icon": "beast",
+   "color": "#e6f0ff",
+   "attack": 1350,
+   "interval": 0.8,
+   "range": 3.4,
+   "attackType": "Splash",
+   "targeting": "Front",
+   "splash": 1.0,
+   "chain": 0,
+   "armorBreak": 0,
+   "combo": "Crit",
+   "aura": 0,
+   "cc": {
+    "type": "None",
+    "chance": 0,
+    "duration": 0,
+    "power": 0
+   },
+   "skill": {
+    "name": "백호 포효",
+    "chance": 0.15,
+    "damageMul": 5,
+    "radius": 2.2,
+    "armorBreak": 0.2,
+    "cc": {
+     "type": "AreaStun",
+     "chance": 1,
+     "duration": 1.0,
+     "power": 0
+    }
+   },
+   "desc": "서쪽의 신수. 범위 할퀴기, 스킬: 광역 기절.",
+   "gacha": true
+  },
+  {
+   "id": "hyeonmu",
+   "name": "신수현무",
+   "tier": "Legendary",
+   "category": "신수",
+   "nation": "무국적",
+   "icon": "beast",
+   "color": "#3c7a6a",
+   "attack": 1200,
+   "interval": 1.1,
+   "range": 4.0,
+   "attackType": "Splash",
+   "targeting": "Front",
+   "splash": 1.4,
+   "chain": 0,
+   "armorBreak": 0,
+   "combo": "None",
+   "aura": 0,
+   "cc": {
+    "type": "Slow",
+    "chance": 0.4,
+    "duration": 1.5,
+    "power": 0.35
+   },
+   "skill": {
+    "name": "현무 수벽",
+    "chance": 0.15,
+    "damageMul": 4,
+    "radius": 2.4,
+    "armorBreak": 0,
+    "cc": {
+     "type": "Freeze",
+     "chance": 1,
+     "duration": 1.2,
+     "power": 0
+    }
+   },
+   "desc": "북쪽의 신수. 넓은 범위 둔화, 스킬: 빙결.",
+   "gacha": true
+  },
+  {
+   "id": "gungi",
+   "name": "고용궁기",
+   "tier": "Legendary",
+   "category": "흉수",
+   "nation": "일본",
+   "icon": "wing",
+   "color": "#7a3cff",
+   "attack": 1500,
+   "interval": 0.85,
+   "range": 3.6,
+   "attackType": "Single",
+   "targeting": "Front",
+   "splash": 0,
+   "chain": 0,
+   "armorBreak": 0.2,
+   "combo": "None",
+   "aura": 0,
+   "cc": {
+    "type": "None",
+    "chance": 0,
+    "duration": 0,
+    "power": 0
+   },
+   "skill": {
+    "name": "궁기 강습",
+    "chance": 0.16,
+    "damageMul": 6,
+    "radius": 1.4,
+    "armorBreak": 0.3,
+    "cc": {
+     "type": "Seal",
+     "chance": 1,
+     "duration": 1.2,
+     "power": 0
+    }
+   },
+   "desc": "날개 달린 흉수. 방깎, 스킬: 봉인.",
+   "gacha": true
+  },
+  {
    "id": "jiguk",
    "name": "지국천왕",
    "tier": "Mythic",
@@ -866,7 +1384,7 @@
    "nation": "천계",
    "icon": "guardian",
    "color": "#5a7ad8",
-   "attack": 1400,
+   "attack": 2400,
    "interval": 1.0,
    "range": 3.5,
    "attackType": "Splash",
@@ -935,84 +1453,6 @@
     }
    },
    "desc": "보스에게 2배 피해. 단일 저격."
-  },
-  {
-   "id": "hundun",
-   "name": "혼돈",
-   "tier": "Mythic",
-   "category": "흉수",
-   "nation": "천계",
-   "icon": "beast",
-   "color": "#7a4ab8",
-   "attack": 1300,
-   "interval": 0.85,
-   "range": 3.5,
-   "attackType": "Splash",
-   "targeting": "Front",
-   "splash": 1.4,
-   "chain": 0,
-   "armorBreak": 0,
-   "combo": "None",
-   "aura": 0,
-   "cc": {
-    "type": "Slow",
-    "chance": 0.5,
-    "duration": 2.5,
-    "power": 0.5
-   },
-   "skill": {
-    "name": "혼돈 소용돌이",
-    "chance": 0.15,
-    "damageMul": 3,
-    "radius": 2.4,
-    "armorBreak": 0,
-    "cc": {
-     "type": "Seal",
-     "chance": 1,
-     "duration": 1.0,
-     "power": 0
-    }
-   },
-   "desc": "강한 둔화 + 봉인."
-  },
-  {
-   "id": "taotie",
-   "name": "도철",
-   "tier": "Mythic",
-   "category": "흉수",
-   "nation": "천계",
-   "icon": "beast",
-   "color": "#a83a3a",
-   "attack": 1800,
-   "interval": 1.0,
-   "range": 3.5,
-   "attackType": "Single",
-   "targeting": "Strongest",
-   "splash": 0,
-   "chain": 0,
-   "armorBreak": 0.3,
-   "combo": "Execute",
-   "aura": 0,
-   "cc": {
-    "type": "None",
-    "chance": 0,
-    "duration": 0,
-    "power": 0
-   },
-   "skill": {
-    "name": "탐식",
-    "chance": 0.15,
-    "damageMul": 6,
-    "radius": 0,
-    "armorBreak": 0,
-    "cc": {
-     "type": "None",
-     "chance": 0,
-     "duration": 0,
-     "power": 0
-    }
-   },
-   "desc": "체력 12% 이하 일반 몬스터 즉사."
   },
   {
    "id": "hangsamse",
@@ -1091,6 +1531,246 @@
     }
    },
    "desc": "넓은 봉인 + 주변 공격력 +15%."
+  },
+  {
+   "id": "jeungjang",
+   "name": "증장천왕",
+   "tier": "Mythic",
+   "category": "사천왕",
+   "nation": "천계",
+   "icon": "thunder",
+   "color": "#4fa0ff",
+   "attack": 2500,
+   "interval": 1.0,
+   "range": 4.2,
+   "attackType": "Chain",
+   "targeting": "Front",
+   "splash": 0,
+   "chain": 4,
+   "armorBreak": 0,
+   "combo": "None",
+   "aura": 0,
+   "cc": {
+    "type": "None",
+    "chance": 0,
+    "duration": 0,
+    "power": 0
+   },
+   "skill": {
+    "name": "증장 뇌전",
+    "chance": 0.15,
+    "damageMul": 6,
+    "radius": 2.2,
+    "armorBreak": 0.2,
+    "cc": {
+     "type": "AreaStun",
+     "chance": 1,
+     "duration": 1.1,
+     "power": 0
+    }
+   },
+   "desc": "뇌의 천왕. 연쇄 번개 4명, 스킬: 광역 기절.",
+   "gacha": true
+  },
+  {
+   "id": "gwangmok",
+   "name": "광목천왕",
+   "tier": "Mythic",
+   "category": "사천왕",
+   "nation": "천계",
+   "icon": "guardian",
+   "color": "#5ad08a",
+   "attack": 2700,
+   "interval": 1.1,
+   "range": 4.6,
+   "attackType": "Splash",
+   "targeting": "Front",
+   "splash": 1.6,
+   "chain": 0,
+   "armorBreak": 0,
+   "combo": "None",
+   "aura": 0,
+   "cc": {
+    "type": "Knockback",
+    "chance": 0.3,
+    "duration": 0,
+    "power": 0.4
+   },
+   "skill": {
+    "name": "광목 풍신",
+    "chance": 0.15,
+    "damageMul": 6,
+    "radius": 2.6,
+    "armorBreak": 0,
+    "cc": {
+     "type": "Slow",
+     "chance": 1,
+     "duration": 2,
+     "power": 0.5
+    }
+   },
+   "desc": "풍의 천왕. 넓은 범위 넉백, 스킬: 강한 둔화.",
+   "gacha": true
+  },
+  {
+   "id": "a_jiguk",
+   "name": "각성 지국천왕",
+   "tier": "Transcendent",
+   "category": "각성 사천왕",
+   "nation": "천계",
+   "icon": "guardian",
+   "color": "#ff5a3c",
+   "attack": 7200,
+   "interval": 0.9,
+   "range": 4.2,
+   "attackType": "Splash",
+   "targeting": "Front",
+   "splash": 1.4,
+   "chain": 0,
+   "armorBreak": 0.3,
+   "combo": "None",
+   "aura": 0,
+   "cc": {
+    "type": "None",
+    "chance": 0,
+    "duration": 0,
+    "power": 0
+   },
+   "skill": {
+    "name": "지국 염화",
+    "chance": 0.16,
+    "damageMul": 8,
+    "radius": 2.6,
+    "armorBreak": 0.3,
+    "cc": {
+     "type": "AreaStun",
+     "chance": 1,
+     "duration": 1.2,
+     "power": 0
+    }
+   },
+   "desc": "화의 각성 천왕. 불꽃 범위 공격.",
+   "gacha": true
+  },
+  {
+   "id": "a_damun",
+   "name": "각성 다문천왕",
+   "tier": "Transcendent",
+   "category": "각성 사천왕",
+   "nation": "천계",
+   "icon": "guardian",
+   "color": "#4fd0ff",
+   "attack": 8000,
+   "interval": 1.1,
+   "range": 5.2,
+   "attackType": "Splash",
+   "targeting": "Front",
+   "splash": 1.8,
+   "chain": 0,
+   "armorBreak": 0,
+   "combo": "None",
+   "aura": 0,
+   "cc": {
+    "type": "Slow",
+    "chance": 0.4,
+    "duration": 1.5,
+    "power": 0.4
+   },
+   "skill": {
+    "name": "다문 해일",
+    "chance": 0.15,
+    "damageMul": 8,
+    "radius": 3.0,
+    "armorBreak": 0,
+    "cc": {
+     "type": "Freeze",
+     "chance": 1,
+     "duration": 1.4,
+     "power": 0
+    }
+   },
+   "desc": "수의 각성 천왕. 넓은 범위 빙결.",
+   "gacha": true
+  },
+  {
+   "id": "a_jeungjang",
+   "name": "각성 증장천왕",
+   "tier": "Transcendent",
+   "category": "각성 사천왕",
+   "nation": "천계",
+   "icon": "thunder",
+   "color": "#8fb8ff",
+   "attack": 7000,
+   "interval": 0.9,
+   "range": 4.4,
+   "attackType": "Chain",
+   "targeting": "Front",
+   "splash": 0,
+   "chain": 6,
+   "armorBreak": 0,
+   "combo": "None",
+   "aura": 0,
+   "cc": {
+    "type": "None",
+    "chance": 0,
+    "duration": 0,
+    "power": 0
+   },
+   "skill": {
+    "name": "천뢰 증장",
+    "chance": 0.16,
+    "damageMul": 8,
+    "radius": 2.6,
+    "armorBreak": 0.25,
+    "cc": {
+     "type": "AreaStun",
+     "chance": 1,
+     "duration": 1.2,
+     "power": 0
+    }
+   },
+   "desc": "뇌의 각성 천왕. 연쇄 번개 6명.",
+   "gacha": true
+  },
+  {
+   "id": "a_gwangmok",
+   "name": "각성 광목천왕",
+   "tier": "Transcendent",
+   "category": "각성 사천왕",
+   "nation": "천계",
+   "icon": "guardian",
+   "color": "#7affb0",
+   "attack": 7600,
+   "interval": 1.0,
+   "range": 4.8,
+   "attackType": "Splash",
+   "targeting": "Front",
+   "splash": 2.0,
+   "chain": 0,
+   "armorBreak": 0,
+   "combo": "None",
+   "aura": 0,
+   "cc": {
+    "type": "Knockback",
+    "chance": 0.35,
+    "duration": 0,
+    "power": 0.5
+   },
+   "skill": {
+    "name": "광목 대풍",
+    "chance": 0.15,
+    "damageMul": 8,
+    "radius": 3.2,
+    "armorBreak": 0.2,
+    "cc": {
+     "type": "Slow",
+     "chance": 1,
+     "duration": 2.5,
+     "power": 0.6
+    }
+   },
+   "desc": "풍의 각성 천왕. 거대한 바람.",
+   "gacha": true
   }
  ]
 }

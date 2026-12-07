@@ -52,7 +52,6 @@ public class Unit : MonoBehaviour
             { "jiguk", new Vector2(184f / 512f, 1f - 382f / 512f) },
             { "budong", new Vector2(185f / 512f, 1f - 380f / 512f) },
             { "zhuge", new Vector2(158f / 512f, 1f - 338f / 512f) },
-            { "a_zhuge", new Vector2(189f / 512f, 1f - 379f / 512f) },
             { "shaman", new Vector2(152f / 512f, 1f - 340f / 512f) },
             { "taoist", new Vector2(285f / 512f, 1f - 320f / 512f) },
         };
@@ -66,7 +65,6 @@ public class Unit : MonoBehaviour
         { "gwonyul", new Vector2(0f / 512f, 212f / 512f) },
         { "zhuge", new Vector2(-28f / 512f, 168f / 512f) },
         { "shaman", new Vector2(-17f / 512f, 55f / 512f) },
-        { "a_zhuge", new Vector2(-6f / 512f, 34f / 512f) },
         { "taoist", new Vector2(63f / 512f, 2f / 512f) },
     };
     // 칼을 휘두르는 각도(치켜들기, 내려베기). 왼손에 든 칼은 머리 위로 크게 돌려 앞으로 벤다
@@ -80,13 +78,13 @@ public class Unit : MonoBehaviour
     // 술법 유닛이 부채·지팡이·구슬을 앞으로 휘두르는 각도
     static readonly Dictionary<string, float> MagicRot = new Dictionary<string, float>
     {
-        { "zhuge", -60f }, { "a_zhuge", -45f }, { "shaman", -40f }, { "taoist", 0f },
+        { "zhuge", -60f }, { "shaman", -40f }, { "taoist", 0f },
     };
     // 무기 종류와 다른 모션을 쓰는 유닛
     static readonly Dictionary<string, Motion> MotionOverride = new Dictionary<string, Motion>
     {
         { "gwonyul", Motion.Thrust }, { "damun", Motion.Magic }, { "hangsamse", Motion.Magic },
-        { "phoenix", Motion.Flap }, { "zhuque", Motion.Flap },
+        { "phoenix", Motion.Flap }, { "zhuque", Motion.Flap }, { "gungi", Motion.Flap },
         { "qinglong", Motion.Pounce }, { "hundun", Motion.Pounce }, { "taotie", Motion.Pounce },
         { "turtle", Motion.Vehicle }, { "firecart", Motion.Vehicle },
     };
@@ -105,7 +103,7 @@ public class Unit : MonoBehaviour
     static readonly System.Collections.Generic.HashSet<string> WeaponBehind =
         new System.Collections.Generic.HashSet<string>
         { "spearman", "ronin", "gunner", "beastman", "gwonyul", "yisunsin", "torano", "a_torano", "sihochung", "a_siho",
-          "jiguk", "budong", "zhuge", "a_zhuge", "shaman" };
+          "jiguk", "budong", "zhuge", "shaman" };
     const float CharScale = 1.3f;
     static readonly Vector3 CharOffset = new Vector3(0, 0.16f, 0);
 
@@ -127,7 +125,8 @@ public class Unit : MonoBehaviour
             case "bow": return Motion.Bow;
             case "musket": case "cannon": return Motion.Gun;
             case "talisman": case "fan": case "wing": case "flag": case "mask": case "thunder": return Motion.Magic;
-            case "turtle": case "firecart": case "dragon": case "beast": return Motion.Lunge;
+            case "turtle": case "firecart": return Motion.Vehicle;
+            case "dragon": case "beast": return Motion.Pounce;
         }
         if (d.Attack == AttackType.Chain) return Motion.Magic;
         return Motion.Swing;
@@ -145,9 +144,12 @@ public class Unit : MonoBehaviour
             Visuals.MakeSprite("Shadow", transform, IconFactory.Shadow, Color.white, 0.95f, 3).transform.localPosition = new Vector3(0.04f, -0.3f, 0);
         if (tier >= 2)
         {
-            glow = Visuals.MakeSprite("Glow", visual, IconFactory.Glow, tier == 3 ? new Color(1f, 0.85f, 0.4f, 0.55f) : new Color(0.8f, 0.5f, 1f, 0.45f), 1.5f, 4);
+            // 에픽 보라, 전설 금색, 신화 붉은 금색, 초월 무지갯빛 흰색
+            Color gc = tier == 2 ? new Color(0.8f, 0.5f, 1f, 0.45f) : tier == 3 ? new Color(1f, 0.85f, 0.4f, 0.55f)
+                     : tier == 4 ? new Color(1f, 0.55f, 0.35f, 0.6f) : new Color(0.85f, 1f, 1f, 0.7f);
+            glow = Visuals.MakeSprite("Glow", visual, IconFactory.Glow, gc, tier >= 5 ? 1.8f : 1.5f, 4);
         }
-        if (tier == 3)
+        if (tier >= 3)
             rays = Visuals.MakeSprite("Rays", visual, IconFactory.Rays, new Color(1f, 0.9f, 0.5f, 0.5f), 1.6f, 4);
         motion = MotionOverride.TryGetValue(d.id, out var mo) ? mo : MotionFor(d);
         var token = Art.Get("unit_" + d.id);
@@ -530,8 +532,7 @@ public class Unit : MonoBehaviour
         if (IsMelee(data) && (data.Attack == AttackType.Single || data.Attack == AttackType.Splash))
         {
             StartCoroutine(MeleeImpact(target, dmg, col, animDur * ImpactAt));
-            var msk = data.skill;
-            if (msk != null && msk.chance > 0f && Random.value < msk.chance) CastSkill(target, dmg);
+            TrySkills(target, dmg);
             return;
         }
 
@@ -572,8 +573,7 @@ public class Unit : MonoBehaviour
         }
 
         // 스킬 발동
-        var sk = data.skill;
-        if (sk != null && sk.chance > 0f && Random.value < sk.chance) CastSkill(target, dmg);
+        TrySkills(target, dmg);
     }
 
     // 무기가 적에게 닿는 순간 피해·타격 이펙트
@@ -748,12 +748,28 @@ public class Unit : MonoBehaviour
         if (m.Alive) CombatSystem.ApplyCC(m, data.cc);
     }
 
-    void CastSkill(Monster target, float dmg)
+    // 기본 스킬 + 레벨로 얻은 스킬(영웅·전설·신화). 한 번 공격에 하나만 발동
+    List<(SkillData skill, string grade)> skills;
+    void TrySkills(Monster target, float dmg)
     {
-        var sk = data.skill;
+        if (skills == null) skills = Meta.ActiveSkills(data);
+        float cm = Meta.SkillChanceMul(data.id), dm = Meta.SkillDamageMul(data.id);
+        for (int i = skills.Count - 1; i >= 0; i--)   // 높은 등급부터
+        {
+            var s = skills[i];
+            if (Random.value < s.skill.chance * cm) { CastSkill(target, dmg * dm, s.skill, s.grade); return; }
+        }
+    }
+
+    static Color GradeColor(string g) => g == "신화" ? new Color(1f, 0.45f, 0.35f) : g == "전설" ? new Color(1f, 0.8f, 0.3f)
+                                       : g == "영웅" ? new Color(0.8f, 0.6f, 1f) : new Color(1f, 0.92f, 0.55f);
+
+    void CastSkill(Monster target, float dmg, SkillData sk, string grade)
+    {
         if (target == null) return;
         Vector3 at = target.transform.position;
-        GameManager.I.FloatText(transform.position + Vector3.up * 0.55f, sk.name, new Color(1f, 0.92f, 0.55f), 0.9f);
+        GameManager.I.FloatText(transform.position + Vector3.up * 0.55f, (grade != "" ? "[" + grade + "] " : "") + sk.name, GradeColor(grade), grade == "신화" ? 1.15f : 0.9f);
+        if (grade == "신화" || grade == "전설") Visuals.Burst(at, 0.3f, sk.radius * 1.3f, new Color(1f, 1f, 1f, 0.6f), 0.5f);
         Color col = SkillColor(sk.cc.Type);
         Vector3 from = transform.position + Vector3.up * 0.15f;
         if (sk.radius > 0f)
@@ -762,20 +778,19 @@ public class Unit : MonoBehaviour
             Visuals.Tracer(from, at, new Color(col.r, col.g, col.b, 0.85f), 0.16f);
             Visuals.Burst(at, 0.2f, sk.radius, col, 0.4f);
             Visuals.Burst(at, 0.1f, sk.radius * 0.6f, new Color(1, 1, 1, 0.5f), 0.25f);
-            foreach (var m in GameManager.I.MonstersInRange(at, sk.radius)) SkillHit(m, dmg * sk.damageMul);
+            foreach (var m in GameManager.I.MonstersInRange(at, sk.radius)) SkillHit(m, dmg * sk.damageMul, sk);
         }
         else
         {
             Visuals.Tracer(from, at, col, 0.14f);
             Visuals.Burst(at, 0.1f, 0.7f, col, 0.3f);
-            SkillHit(target, dmg * sk.damageMul);
+            SkillHit(target, dmg * sk.damageMul, sk);
         }
     }
 
-    void SkillHit(Monster m, float dmg)
+    void SkillHit(Monster m, float dmg, SkillData sk)
     {
         if (m == null || !m.Alive) return;
-        var sk = data.skill;
         if (sk.armorBreak > 0f) CombatSystem.ApplyArmorBreak(m, sk.armorBreak);
         CombatSystem.Hit(m, dmg, this, true);
         if (m.Alive) CombatSystem.ApplyCC(m, sk.cc);

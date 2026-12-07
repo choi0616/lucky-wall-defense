@@ -68,6 +68,82 @@
     "a_siho"
    ],
    "stones": 4
+  },
+  {
+   "result": "baekho",
+   "materials": [
+    "torano",
+    "beastman",
+    "ANY_GENERAL"
+   ],
+   "stones": 2
+  },
+  {
+   "result": "hyeonmu",
+   "materials": [
+    "turtle",
+    "shaman",
+    "ANY_GENERAL"
+   ],
+   "stones": 2
+  },
+  {
+   "result": "gungi",
+   "materials": [
+    "a_torano",
+    "ronin"
+   ],
+   "stones": 2
+  },
+  {
+   "result": "jeungjang",
+   "materials": [
+    "leigong",
+    "a_siho",
+    "ANY_GENERAL"
+   ],
+   "stones": 3
+  },
+  {
+   "result": "gwangmok",
+   "materials": [
+    "phoenix",
+    "a_zhuge",
+    "ANY_GENERAL"
+   ],
+   "stones": 3
+  },
+  {
+   "result": "a_jiguk",
+   "materials": [
+    "jiguk",
+    "zhuque"
+   ],
+   "stones": 5
+  },
+  {
+   "result": "a_damun",
+   "materials": [
+    "damun",
+    "qinglong"
+   ],
+   "stones": 5
+  },
+  {
+   "result": "a_jeungjang",
+   "materials": [
+    "jeungjang",
+    "taotie"
+   ],
+   "stones": 5
+  },
+  {
+   "result": "a_gwangmok",
+   "materials": [
+    "gwangmok",
+    "hundun"
+   ],
+   "stones": 5
   }
  ]
 }

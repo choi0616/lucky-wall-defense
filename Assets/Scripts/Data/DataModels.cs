@@ -9,8 +9,8 @@ using UnityEngine;
 // 문자열로 적힌 분류값(tier, cc 등)은 GameDB가 읽을 때 enum으로 바꾼다.
 // =====================================================================
 
-// 유닛 단계: 용병 → 1차 장수 → 2차·개조·각성 장수 → 신화(신수/사천왕/흉수/명왕)
-public enum UnitTier { Mercenary = 0, General = 1, Elite = 2, Mythic = 3 }
+// 유닛 등급(거상 기준): 일반(용병) → 희귀(1차 장수) → 에픽(2차·개량·각성 장수) → 전설(신수·흉수) → 신화(사천왕·명왕) → 초월(각성 사천왕)
+public enum UnitTier { Mercenary = 0, General = 1, Elite = 2, Legendary = 3, Mythic = 4, Transcendent = 5 }
 
 // 공격 방식
 public enum AttackType { Single, Splash, Chain, Line }
@@ -72,6 +72,7 @@ public class UnitData
     public CCEffect cc = new CCEffect();
     public SkillData skill = new SkillData();
     public string desc;
+    public bool gacha;                // true: 뽑기로 얻어야 쓸 수 있는 신규 유닛
 
     [NonSerialized] public UnitTier Tier;
     [NonSerialized] public AttackType Attack;

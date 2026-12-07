@@ -81,6 +81,7 @@ public class GameManager : MonoBehaviour
         state = State.Lost;
         EndReason = reason;
         SaveBest();
+        GiveReward(false);
         Time.timeScale = 1f;
     }
 
@@ -89,6 +90,7 @@ public class GameManager : MonoBehaviour
         state = State.Won;
         EndReason = "50웨이브 최종 보스를 쓰러뜨렸어요!";
         SaveBest();
+        GiveReward(true);
         Time.timeScale = 1f;
     }
 
@@ -97,6 +99,16 @@ public class GameManager : MonoBehaviour
         string key = "best_" + Difficulty.level;
         int reached = state == State.Won ? 51 : Waves.Wave;
         if (reached > PlayerPrefs.GetInt(key, 0)) { PlayerPrefs.SetInt(key, reached); PlayerPrefs.Save(); }
+    }
+
+    // 판이 끝나면 금전(조각 구매·레벨업)과 옥(뽑기)을 준다
+    public int RewardGold { get; private set; }
+    public int RewardJade { get; private set; }
+    void GiveReward(bool won)
+    {
+        var r = Meta.RunReward(won ? 50 : Waves.Wave, Difficulty.level, won);
+        RewardGold = r.gold; RewardJade = r.jade;
+        Meta.Grant(r.gold, r.jade);
     }
 
     public int Best(int level) => PlayerPrefs.GetInt("best_" + level, 0);
@@ -214,7 +226,7 @@ public class GameManager : MonoBehaviour
     // ---------- 전투 도우미 ----------
     public float DamageFor(Unit u)
     {
-        float dmg = u.data.attack * Guild.DamageMul(u.data.Tier);
+        float dmg = u.data.attack * Guild.DamageMul(u.data.Tier) * Meta.AttackMul(u.data.id);
         float aura = 0f;
         foreach (var n in Grid.Neighbors(u.cell)) aura += n.data.aura;
         return dmg * (1f + aura);

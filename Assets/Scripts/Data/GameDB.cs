@@ -79,12 +79,15 @@ public static class GameDB
     // ---------- 조회 도우미 ----------
     public static UnitData Unit(string id) => byId.TryGetValue(id, out var u) ? u : null;
 
-    public static List<UnitData> UnitsOfTier(UnitTier t)
+    public static List<UnitData> UnitsOfTier(UnitTier t, bool ownedOnly = false)
     {
         var list = new List<UnitData>();
-        foreach (var u in Units) if (u.Tier == t) list.Add(u);
+        foreach (var u in Units) if (u.Tier == t && (!ownedOnly || Meta.Owns(u.id))) list.Add(u);
         return list;
     }
+
+    public static readonly string[] TierNames = { "일반", "희귀", "에픽", "전설", "신화", "초월" };
+    public static string TierName(UnitTier t) => TierNames[(int)t];
 
     public static MonsterGradeCCRule Grade(int grade) => Grades[Mathf.Clamp(grade, 1, Grades.Length) - 1];
 
