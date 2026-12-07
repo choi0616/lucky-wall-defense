@@ -134,10 +134,10 @@ public partial class Hud
             Color gc = p.grade == "신화" ? TierColor[4] : p.grade == "전설" ? TierColor[3] : p.grade == "영웅" ? TierColor[2] : new Color(0.6f, 0.85f, 1f);
             var r = new Rect(area.x, y, area.width, 58);
             Box(r, got ? new Color(0.25f, 0.2f, 0.14f) : new Color(0.12f, 0.1f, 0.09f));
-            Label(new Rect(r.x + 10, r.y + 4, 70, 50), "Lv." + p.level, 16, got ? Color.white : new Color(0.55f, 0.55f, 0.55f), TextAnchor.MiddleLeft, true);
+            Label(new Rect(r.x + 16, r.y + 4, 70, 50), "Lv." + p.level, 16, got ? Color.white : new Color(0.55f, 0.55f, 0.55f), TextAnchor.MiddleLeft, true);
             string head = (p.grade == "강화" ? "" : "[" + p.grade + " 스킬] ") + p.name;
-            Label(new Rect(r.x + 76, r.y + 4, r.width - 86, 24), head, 15, got ? gc : gc * 0.6f, TextAnchor.MiddleLeft, true);
-            Label(new Rect(r.x + 76, r.y + 28, r.width - 86, 26), p.desc, 12, got ? new Color(0.9f, 0.9f, 0.9f) : new Color(0.55f, 0.55f, 0.55f), TextAnchor.MiddleLeft);
+            Label(new Rect(r.x + 80, r.y + 8, r.width - 96, 22), head, 15, got ? gc : gc * 0.6f, TextAnchor.MiddleLeft, true);
+            Label(new Rect(r.x + 80, r.y + 30, r.width - 96, 24), p.desc, 12, got ? new Color(0.9f, 0.9f, 0.9f) : new Color(0.55f, 0.55f, 0.55f), TextAnchor.MiddleLeft);
             y += 62;
         }
     }

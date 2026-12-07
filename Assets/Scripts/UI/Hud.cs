@@ -399,8 +399,8 @@ public partial class Hud : MonoBehaviour
         var d = u.data;
         Box(r, Ink);
         Color tc = TierColor[(int)d.Tier];
-        Label(new Rect(r.x + 14, r.y + 8, 300, 30), d.name, 24, tc, TextAnchor.MiddleLeft, true);
-        Label(new Rect(r.x + 14, r.y + 38, 300, 20), GameDB.TierName(d.Tier) + " · " + d.category + " · " + d.nation + " · Lv." + Meta.Level(d.id), 14, new Color(0.75f, 0.7f, 0.62f), TextAnchor.MiddleLeft);
+        Label(new Rect(r.x + 18, r.y + 12, 300, 30), d.name, 24, tc, TextAnchor.MiddleLeft, true);
+        Label(new Rect(r.x + 18, r.y + 42, 330, 20), GameDB.TierName(d.Tier) + " · " + d.category + " · " + d.nation + " · Lv." + Meta.Level(d.id), 14, new Color(0.75f, 0.7f, 0.62f), TextAnchor.MiddleLeft);
 
         float dmg = gm.DamageFor(u);
         string lines = "공격 " + Col(CombatSystem.Fmt(dmg), Gold) + "  ·  " + d.interval.ToString("0.0#") + "초  ·  사거리 " + d.range.ToString("0.0") + "\n" +
@@ -410,7 +410,7 @@ public partial class Hud : MonoBehaviour
         lines += Col(d.desc, new Color(0.78f, 0.78f, 0.78f));
         string uses = UsedIn(d.id);
         if (uses != null) lines += "\n" + Col("조합 재료: " + uses, new Color(0.85f, 0.65f, 1f));
-        Label(new Rect(r.x + 14, r.y + 62, r.width - 150, r.height - 66), lines, 14, Color.white);
+        Label(new Rect(r.x + 18, r.y + 64, r.width - 154, r.height - 72), lines, 14, Color.white);
 
         float bx = r.xMax - 128;
         if (UnitManager.Mergeable(d))
@@ -503,7 +503,7 @@ public partial class Hud : MonoBehaviour
     {
         var area = Window("조합 · 신수석 " + gm.Stones + "개", out bool close);
         if (close) { modal = Modal.None; return; }
-        const float rowH = 106f;
+        const float rowH = 114f;
         var avail = new List<RecipeData>();
         foreach (var rc in GameDB.Recipes) if (UnitManager.Available(rc)) avail.Add(rc);
         scroll = BeginScroll(area, scroll, new Rect(0, 0, area.width - 20, rowH * avail.Count + 40));
@@ -516,7 +516,7 @@ public partial class Hud : MonoBehaviour
             var row = new Rect(0, y, area.width - 20, rowH - 8);
             bool ok = gm.Units.CanCombine(rcp);
             Box(row, ok ? new Color(0.3f, 0.22f, 0.38f) : new Color(0.12f, 0.1f, 0.09f));
-            Label(new Rect(12, y + 6, 300, 28), res.name + "  " + Col(res.category, new Color(0.8f, 0.7f, 1f)), 20, TierColor[(int)res.Tier], TextAnchor.MiddleLeft, true);
+            Label(new Rect(18, y + 12, 320, 28), res.name + "  " + Col(res.category, new Color(0.8f, 0.7f, 1f)), 20, TierColor[(int)res.Tier], TextAnchor.MiddleLeft, true);
 
             var mats = new List<string>();
             var have = new List<Unit>();
@@ -535,8 +535,8 @@ public partial class Hud : MonoBehaviour
                 mats.Add(Col("아무 1차 장수", mu != null ? new Color(0.5f, 1f, 0.5f) : new Color(0.65f, 0.6f, 0.55f)));
             }
             string stones = Col("신수석 " + rcp.stones, gm.Stones >= rcp.stones ? Jade : new Color(0.65f, 0.6f, 0.55f));
-            Label(new Rect(12, y + 36, row.width - 130, 60), string.Join(" + ", mats) + " + " + stones, 15, Color.white);
-            if (Button(new Rect(row.width - 112, y + 20, 100, 58), "강림", Gold * 0.85f, ok, 20))
+            Label(new Rect(18, y + 42, row.width - 140, 60), string.Join(" + ", mats) + " + " + stones, 15, Color.white);
+            if (Button(new Rect(row.width - 120, y + 26, 100, 58), "강림", Gold * 0.85f, ok, 20))
             {
                 var made = gm.Units.Combine(rcp);
                 if (made != null) { gm.Selected = made; modal = Modal.None; }
@@ -563,8 +563,8 @@ public partial class Hud : MonoBehaviour
             var row = new Rect(area.x, y, area.width, 104);
             Box(row, new Color(0.12f, 0.1f, 0.09f));
             int lv = gm.Guild.Level(up.id);
-            Label(new Rect(row.x + 14, y + 8, 300, 28), up.name + "  " + Col("Lv " + lv + "/" + up.maxLevel, Gold), 20, Color.white, TextAnchor.MiddleLeft, true);
-            Label(new Rect(row.x + 14, y + 40, row.width - 160, 56), up.desc + "\n" + Col(GuildNow(up.id), new Color(0.7f, 0.9f, 1f)), 15, new Color(0.85f, 0.82f, 0.75f));
+            Label(new Rect(row.x + 18, y + 12, 300, 28), up.name + "  " + Col("Lv " + lv + "/" + up.maxLevel, Gold), 20, Color.white, TextAnchor.MiddleLeft, true);
+            Label(new Rect(row.x + 18, y + 42, row.width - 164, 56), up.desc + "\n" + Col(GuildNow(up.id), new Color(0.7f, 0.9f, 1f)), 15, new Color(0.85f, 0.82f, 0.75f));
             bool max = gm.Guild.IsMax(up);
             int cost = gm.Guild.Cost(up);
             if (Button(new Rect(row.xMax - 136, y + 22, 124, 60), max ? "최고" : "강화\n" + Col("코인 " + cost, Gold), Blue, !max && gm.Coins >= cost, 18))
@@ -678,13 +678,13 @@ public partial class Hud : MonoBehaviour
         TierTabs(area);
         var list = GameDB.UnitsOfTier((UnitTier)codexTier);
         var view = new Rect(area.x, area.y + 48, area.width, area.height - 48);
-        const float rowH = 96f;
+        const float rowH = 108f;
         scroll = BeginScroll(view, scroll, new Rect(0, 0, view.width - 20, rowH * list.Count));
         float y = 0;
         foreach (var d in list)
         {
             Box(new Rect(0, y, view.width - 20, rowH - 6), new Color(0.12f, 0.1f, 0.09f));
-            Label(new Rect(12, y + 4, view.width - 40, 26), d.name + "  " + Col(d.category + " · " + d.nation, new Color(0.75f, 0.7f, 0.62f)) + (Meta.Owns(d.id) ? "  Lv." + Meta.Level(d.id) : "  " + Col("미보유(뽑기)", Red)), 18, TierColor[(int)d.Tier], TextAnchor.MiddleLeft, true);
+            Label(new Rect(18, y + 12, view.width - 52, 26), d.name + "  " + Col(d.category + " · " + d.nation, new Color(0.75f, 0.7f, 0.62f)) + (Meta.Owns(d.id) ? "  Lv." + Meta.Level(d.id) : "  " + Col("미보유(뽑기)", Red)), 18, TierColor[(int)d.Tier], TextAnchor.MiddleLeft, true);
             string line = "공격 " + d.attack + " · " + AttackText(d) + CCText(d.cc);
             if (d.skill != null && d.skill.chance > 0f) line += "\n스킬 " + d.skill.name + SkillText(d.skill);
             var r = GameDB.RecipeFor(d.id);
@@ -695,7 +695,7 @@ public partial class Hud : MonoBehaviour
                 line += "\n" + Col("레시피: " + string.Join(" + ", names) + " + 신수석 " + r.stones, new Color(0.85f, 0.65f, 1f));
             }
             else line += "\n" + Col(d.desc, new Color(0.75f, 0.75f, 0.75f));
-            Label(new Rect(12, y + 30, view.width - 44, rowH - 34), line, 13, Color.white);
+            Label(new Rect(18, y + 38, view.width - 56, rowH - 46), line, 13, Color.white);
             y += rowH;
         }
         GUI.EndScrollView();
