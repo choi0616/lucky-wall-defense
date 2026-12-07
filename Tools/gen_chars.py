@@ -630,7 +630,7 @@ REAL = True
 
 
 # AI로 그린 유닛(Tools/ai/make_units.py가 만듦)은 여기서 덮어쓰지 않는다
-AI_UNITS = {"spearman"}
+AI_UNITS = {"spearman", "archer", "ronin", "gunner", "taoist", "cannoneer", "beastman", "shaman"}
 
 
 def human(uid, tier, robe, hat, weapon_spec=None, **kw):

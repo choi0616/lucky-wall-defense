@@ -80,6 +80,37 @@ def build(uid, cfg):
     print(uid, "hand(512) =", tuple(round(v, 1) for v in hand), "bbox", body.getbbox())
 
 
+# 무기까지 AI가 함께 그린 한 장짜리 유닛: 몸 전체를 움직이는 모션을 쓴다.
+# flip: 원본이 왼쪽을 보고 있으면 True (게임 기본 방향은 오른쪽)
+TOKENS = {
+    "archer": dict(), "ronin": dict(), "gunner": dict(flip=True), "taoist": dict(flip=True),
+    "cannoneer": dict(), "beastman": dict(flip=True), "shaman": dict(),
+}
+
+
+def build_token(uid, cfg):
+    src = os.path.join(os.path.dirname(__file__), "src", uid + ".png")
+    m = matte(src)
+    if cfg.get("flip"):
+        m = m.transpose(Image.FLIP_LEFT_RIGHT)
+    m = m.crop(m.getbbox())
+    w, h = m.size
+    s = min(cfg.get("height", 405) / h, 470 / w)
+    m = m.resize((round(w * s), round(h * s)), Image.LANCZOS)
+    out = Image.new("RGBA", (N, N))
+    out.alpha_composite(m, (round(256 - m.width / 2 + cfg.get("dx", 0)), 472 - m.height))
+    out.save(os.path.join(ART, f"unit_{uid}.png"))
+    for suf in ("_body", "_wpn", "_arm"):
+        p = os.path.join(ART, f"unit_{uid}{suf}.png")
+        if os.path.exists(p):
+            os.remove(p)
+            if os.path.exists(p + ".meta"):
+                os.remove(p + ".meta")
+    print(uid, "token", out.getbbox())
+
+
 if __name__ == "__main__":
     for k, v in UNITS.items():
         build(k, v)
+    for k, v in TOKENS.items():
+        build_token(k, v)

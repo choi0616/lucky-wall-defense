@@ -119,7 +119,7 @@ public class Unit : MonoBehaviour
             var b = Visuals.MakeSprite("Character", visual, token, Color.white, CharScale, 6);
             b.transform.localPosition = CharOffset;
             body = b.transform; bodyBase = body.localPosition;
-            if (motion != Motion.Magic) motion = Motion.Lunge;
+            // 한 장짜리 그림: 무기 종류별 모션을 몸 전체로 표현한다(창·칼은 기울며 달려드는 느낌)
         }
         else
         {
@@ -214,8 +214,9 @@ public class Unit : MonoBehaviour
             float rest = thrustExt - thrustSlide;
             thrustStretch = Mathf.Min(1f + rest / ((SpearReach * CharScale) + thrustSlide), MaxStretch);
         }
-        if (motion == Motion.Gun && weaponT != null)
-            Visuals.Burst(weaponT.position + animDir * 0.35f, 0.05f, 0.35f, new Color(1f, 0.85f, 0.4f, 0.9f), 0.12f);
+        if (motion == Motion.Gun)
+            Visuals.Burst((weaponT != null ? weaponT.position : transform.position + Vector3.up * 0.2f) + animDir * (weaponT != null ? 0.35f : 0.55f),
+                          0.05f, 0.35f, new Color(1f, 0.85f, 0.4f, 0.9f), 0.12f);
     }
 
     // 동작별 움직임: 0→1 진행도 k로 몸/무기 위치·회전을 정한다
@@ -227,6 +228,7 @@ public class Unit : MonoBehaviour
             // 쉬는 동안 아주 살짝 숨쉬기
             float br = Mathf.Sin(Time.time * 2.2f + cell.x * 1.3f + cell.y) * 0.008f;
             body.localPosition = bodyBase + new Vector3(0, br, 0);
+            body.localRotation = Quaternion.identity;
             if (weaponT != null) { weaponT.localPosition = weaponBase + new Vector3(0, br, 0); weaponT.localRotation = Quaternion.identity; weaponT.localScale = new Vector3(CharScale, CharScale, 1f); }
             if (armT != null) { armT.localPosition = armBase + new Vector3(0, br, 0); armT.localRotation = Quaternion.identity; armT.localScale = new Vector3(CharScale, CharScale, 1f); }
             return;
@@ -305,6 +307,15 @@ public class Unit : MonoBehaviour
         }
         body.localPosition = bodyBase + bOff;
         body.localScale = new Vector3(CharScale, CharScale * bScaleY, 1f);
+        if (weaponT == null)
+        {
+            // 무기가 따로 없으면 몸을 기울여 휘두름·반동을 보여준다
+            float tilt = motion == Motion.Swing ? -wRot * 0.14f
+                       : motion == Motion.Thrust ? -wRot * 0.1f
+                       : motion == Motion.Gun ? wRot * 0.5f : 0f;
+            body.localRotation = Quaternion.Euler(0, 0, tilt);
+            if (motion == Motion.Thrust || motion == Motion.Swing) body.localPosition += d * 0.1f * Mathf.Sin(k * Mathf.PI);
+        }
         if (weaponT != null)
         {
             weaponT.localPosition = weaponBase + bOff + wOff;
