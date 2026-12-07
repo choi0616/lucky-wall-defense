@@ -16,13 +16,15 @@ public class Unit : MonoBehaviour
     Motion motion;
     Transform body, weaponT;          // 몸과 무기를 따로 움직인다 (그림이 있을 때)
     Vector3 bodyBase, weaponBase;
+    Transform armT;                   // 앞팔(있으면): 손이 무기를 따라가도록 펴고 돌린다
+    Vector3 armBase, armRest;         // 팔꿈치 위치, 팔꿈치→손 기본 벡터(로컬)
     float animT = -1f, animDur = 0.35f;
     Vector3 animDir = Vector3.right;
     float aimRot;                     // 찌르기: 창끝이 적을 향하는 각도
     float thrustExt;                  // 찌르기: 창이 적까지 뻗어 나가는 길이(로컬)
     const float SpearReach = 0.62f;   // 손에서 창끝까지(그림 기준, CharScale 1일 때)
-    const float MaxSlide = 0.34f;     // 손이 자루 끝을 잡을 때까지 창을 밀어낼 수 있는 길이
-    const float MaxStretch = 1.35f;   // 찌르는 순간 창을 길게 늘여 속도감(애니메이션 스미어)
+    const float MaxSlide = 0.17f;     // 손이 자루 끝을 잡을 때까지 창을 밀어낼 수 있는 길이
+    const float MaxStretch = 1.6f;    // 찌르는 순간 창을 길게 늘여 속도감(애니메이션 스미어)
     float thrustSlide, thrustStretch = 1f;
     const float ImpactAt = 0.42f;     // 동작 중 무기가 적에게 닿는 시점(0~1)
     float facing = 1f;
@@ -34,6 +36,12 @@ public class Unit : MonoBehaviour
         new System.Collections.Generic.Dictionary<string, Vector2>
         {
             { "spearman", new Vector2(364.4f / 512f, 1f - 299.5f / 512f) },
+        };
+    // 앞팔을 따로 움직이는 유닛: 팔꿈치(소매 이음매) 위치
+    static readonly System.Collections.Generic.Dictionary<string, Vector2> ArmPivot =
+        new System.Collections.Generic.Dictionary<string, Vector2>
+        {
+            { "spearman", new Vector2(318f / 512f, 1f - 297f / 512f) },
         };
     // 무기를 몸 뒤에 그리는 유닛 (주먹이 자루를 덮어 쥔 것처럼 보임)
     static readonly System.Collections.Generic.HashSet<string> WeaponBehind =
@@ -96,6 +104,15 @@ public class Unit : MonoBehaviour
             w.transform.localPosition = CharOffset + new Vector3((hand.x - 0.5f) * CharScale, (hand.y - 0.5f) * CharScale, 0);
             body = b.transform; weaponT = w.transform;
             bodyBase = body.localPosition; weaponBase = weaponT.localPosition;
+            var armArt = ArmPivot.TryGetValue(d.id, out var ap) ? Art.GetPivot("unit_" + d.id + "_arm", ap) : null;
+            if (armArt != null)
+            {
+                var a = Visuals.MakeSprite("Arm", visual, armArt, Color.white, CharScale, 8);
+                armBase = CharOffset + new Vector3((ap.x - 0.5f) * CharScale, (ap.y - 0.5f) * CharScale, 0);
+                a.transform.localPosition = armBase;
+                armT = a.transform;
+                armRest = weaponBase - armBase;
+            }
         }
         else if (token != null)
         {
@@ -211,6 +228,7 @@ public class Unit : MonoBehaviour
             float br = Mathf.Sin(Time.time * 2.2f + cell.x * 1.3f + cell.y) * 0.008f;
             body.localPosition = bodyBase + new Vector3(0, br, 0);
             if (weaponT != null) { weaponT.localPosition = weaponBase + new Vector3(0, br, 0); weaponT.localRotation = Quaternion.identity; weaponT.localScale = new Vector3(CharScale, CharScale, 1f); }
+            if (armT != null) { armT.localPosition = armBase + new Vector3(0, br, 0); armT.localRotation = Quaternion.identity; armT.localScale = new Vector3(CharScale, CharScale, 1f); }
             return;
         }
         animT += Time.deltaTime;
@@ -244,7 +262,7 @@ public class Unit : MonoBehaviour
                 else { float t = EaseInOut((k - 0.55f) / 0.45f); aim = 1f - t; pull = 0f; reach = 1f - t; }
                 wRot = aimRot * aim;
                 Vector3 axis = Quaternion.Euler(0, 0, wRot) * Vector3.up;
-                wOff = axis * (thrustSlide * reach - 0.12f * pull) + new Vector3(0, -0.05f * aim, 0);
+                wOff = axis * (thrustSlide * reach - 0.05f * pull) + new Vector3(0, -0.05f * aim, 0);
                 wStretch = 1f + (thrustStretch - 1f) * reach;
                 bOff = d * (0.06f * reach - 0.04f * pull) + new Vector3(0, -0.035f * aim, 0);
                 bScaleY = 1f - 0.07f * aim + 0.03f * reach;
@@ -292,6 +310,16 @@ public class Unit : MonoBehaviour
             weaponT.localPosition = weaponBase + bOff + wOff;
             weaponT.localRotation = Quaternion.Euler(0, 0, wRot);
             weaponT.localScale = new Vector3(CharScale, CharScale * wStretch, 1f);
+        }
+        if (armT != null)
+        {
+            // 팔꿈치는 몸과 함께, 손은 무기 손잡이를 따라감 → 그 사이를 팔이 펴지며 잇는다
+            Vector3 v = armRest + wOff;
+            float ang = Mathf.Atan2(v.y, v.x) - Mathf.Atan2(armRest.y, armRest.x);
+            float len = Mathf.Clamp(v.magnitude / armRest.magnitude, 0.6f, 2.4f);
+            armT.localPosition = armBase + bOff;
+            armT.localRotation = Quaternion.Euler(0, 0, ang * Mathf.Rad2Deg);
+            armT.localScale = new Vector3(CharScale * len, CharScale, 1f);
         }
         if (k >= 1f) animT = -1f;
     }

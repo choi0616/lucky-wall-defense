@@ -13,7 +13,9 @@ N, SS = 512, 4
 UNITS = {
     # id: 원본 손 위치(x,y), 원본 발밑 y, 배율, 반전 후 몸 중심 x, 창 방향(원본 기준 손→창끝), 위/아래 길이, 날 길이/폭
     "spearman": dict(hand=(140, 580), foot=986, scale=0.42, center_x=370,
-                     up=(40, -887), up_len=165, down_len=140, blade=(122, 58)),
+                     up=(40, -887), up_len=165, down_len=140, blade=(122, 58),
+                     # 앞팔(소매 끝+주먹)을 떼어 따로 움직일 영역(512 기준)과 팔꿈치 기준점
+                     arm_box=(318, 264, 384, 330), arm_pivot=(318, 297)),
 }
 
 
@@ -64,6 +66,14 @@ def build(uid, cfg):
     wpn = spear(hand, (-ux, uy), cfg["up_len"], cfg["down_len"], *cfg["blade"])
     # 창은 몸 뒤(주먹이 자루를 덮어 쥔 것처럼 보이게)
     full = wpn.copy(); full.alpha_composite(body)
+    if "arm_box" in cfg:
+        x0, y0, x1, y1 = cfg["arm_box"]
+        a = np.asarray(body).copy()
+        arm = np.zeros_like(a)
+        arm[y0:y1, x0:x1] = a[y0:y1, x0:x1]
+        a[y0:y1, x0:x1] = 0
+        body = Image.fromarray(a); Image.fromarray(arm).save(os.path.join(ART, f"unit_{uid}_arm.png"))
+        print(uid, "arm pivot(512) =", cfg["arm_pivot"])
     body.save(os.path.join(ART, f"unit_{uid}_body.png"))
     wpn.save(os.path.join(ART, f"unit_{uid}_wpn.png"))
     full.save(os.path.join(ART, f"unit_{uid}.png"))
