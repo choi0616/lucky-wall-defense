@@ -13,7 +13,7 @@ N, SS = 512, 4
 UNITS = {
     # id: 원본 손 위치(x,y), 원본 발밑 y, 배율, 반전 후 몸 중심 x, 창 방향(원본 기준 손→창끝), 위/아래 길이, 날 길이/폭
     "spearman": dict(hand=(140, 580), foot=986, scale=0.42, center_x=370,
-                     up=(40, -887), up_len=190, down_len=140, blade=(96, 38)),
+                     up=(40, -887), up_len=165, down_len=140, blade=(122, 58)),
 }
 
 
@@ -23,9 +23,9 @@ def spear(hand, u, up_len, down_len, blade_len, blade_w):
     P = lambda v: tuple(v * SS)
     top, bot = h + u * up_len, h - u * down_len
     ink, wood, wood_hi = (34, 26, 22, 255), (112, 72, 40, 255), (160, 112, 68, 255)
-    d.line([P(bot), P(top)], fill=ink, width=9 * SS)
-    d.line([P(bot + u * 2), P(top - u * 2)], fill=wood, width=5 * SS)
-    d.line([P(bot + u * 4 + n * 1.2), P(top - u * 4 + n * 1.2)], fill=wood_hi, width=1 * SS)
+    d.line([P(bot), P(top)], fill=ink, width=17 * SS)
+    d.line([P(bot + u * 3), P(top - u * 3)], fill=wood, width=11 * SS)
+    d.line([P(bot + u * 5 + n * 2.5), P(top - u * 5 + n * 2.5)], fill=wood_hi, width=3 * SS)
     base = top
     tip = base + u * blade_len
     sh = base + u * blade_len * 0.28
@@ -34,15 +34,15 @@ def spear(hand, u, up_len, down_len, blade_len, blade_w):
            base + u * blade_len * 0.62 - n * W * 0.33, sh - n * W / 2]
     d.polygon([P(p) for p in out], fill=ink)
     c = sum(out) / len(out)
-    inner = [c + (p - c) * 0.8 for p in out]
+    inner = [c + (p - c) * 0.84 for p in out]
     d.polygon([P(p) for p in inner], fill=(200, 208, 218, 255))
     d.polygon([P(p) for p in inner[:4]], fill=(150, 160, 176, 255))
-    d.line([P(base + u * blade_len * 0.12), P(base + u * blade_len * 0.9)], fill=(250, 252, 255, 255), width=2 * SS)
+    d.line([P(base + u * blade_len * 0.12), P(base + u * blade_len * 0.9)], fill=(250, 252, 255, 255), width=4 * SS)
     # 쇠고리 + 붉은 술
-    d.line([P(base - u * 10), P(base + u * 3)], fill=ink, width=13 * SS)
-    d.line([P(base - u * 8), P(base + u * 1)], fill=(184, 146, 70, 255), width=8 * SS)
+    d.line([P(base - u * 14), P(base + u * 4)], fill=ink, width=22 * SS)
+    d.line([P(base - u * 11), P(base + u * 1)], fill=(184, 146, 70, 255), width=15 * SS)
     for k in (-1, 0, 1):
-        d.line([P(base - u * 10), P(base - u * 30 + n * 7 * k)], fill=(200, 40, 36, 255), width=4 * SS)
+        d.line([P(base - u * 14), P(base - u * 44 + n * 11 * k)], fill=(200, 40, 36, 255), width=6 * SS)
     return im.resize((N, N), Image.LANCZOS)
 
 

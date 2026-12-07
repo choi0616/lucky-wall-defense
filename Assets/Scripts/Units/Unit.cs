@@ -18,6 +18,10 @@ public class Unit : MonoBehaviour
     Vector3 bodyBase, weaponBase;
     float animT = -1f, animDur = 0.35f;
     Vector3 animDir = Vector3.right;
+    Vector3 dashOff;                  // 근접 유닛이 적에게 달려드는 거리(월드 좌표)
+    const float MeleeReach = 0.7f;    // 몸 중심에서 무기 끝까지 대략의 거리
+    const float MaxDash = 2.2f;
+    const float ImpactAt = 0.6f;      // 동작 중 무기가 적에게 닿는 시점(0~1)
     float facing = 1f;
 
     // 그림 좌표(512)에서 오른손 위치 → 스프라이트 기준점
@@ -33,6 +37,16 @@ public class Unit : MonoBehaviour
         new System.Collections.Generic.HashSet<string> { "spearman" };
     const float CharScale = 1.02f;
     static readonly Vector3 CharOffset = new Vector3(0, 0.08f, 0);
+
+    // 창·칼·발톱처럼 붙어서 때리는 유닛: 적에게 달려들어 치고 돌아온다
+    static bool IsMelee(UnitData d)
+    {
+        switch (d.icon)
+        {
+            case "spear": case "katana": case "claw": case "twinblade": case "halberd": return true;
+        }
+        return d.range < 2.4f;
+    }
 
     static Motion MotionFor(UnitData d)
     {
@@ -163,6 +177,14 @@ public class Unit : MonoBehaviour
         var sc = visual.localScale; sc.x = Mathf.Abs(sc.x) * facing; visual.localScale = sc;
         animDur = Mathf.Clamp(data.interval * 0.8f, 0.18f, 0.45f);
         animT = 0f;
+        dashOff = Vector3.zero;
+        if (IsMelee(data))
+        {
+            Vector3 to = target.transform.position - transform.position; to.z = 0;
+            float dist = to.magnitude;
+            if (dist > MeleeReach) dashOff = to / dist * Mathf.Min(dist - MeleeReach, MaxDash);
+            animDur = Mathf.Clamp(data.interval * 0.8f, 0.3f, 0.5f);
+        }
         if (motion == Motion.Gun && weaponT != null)
             Visuals.Burst(weaponT.position + animDir * 0.35f, 0.05f, 0.35f, new Color(1f, 0.85f, 0.4f, 0.9f), 0.12f);
     }
@@ -175,6 +197,7 @@ public class Unit : MonoBehaviour
         {
             // 쉬는 동안 아주 살짝 숨쉬기
             float br = Mathf.Sin(Time.time * 2.2f + cell.x * 1.3f + cell.y) * 0.008f;
+            visual.localPosition = Vector3.zero;
             body.localPosition = bodyBase + new Vector3(0, br, 0);
             if (weaponT != null) { weaponT.localPosition = weaponBase + new Vector3(0, br, 0); weaponT.localRotation = Quaternion.identity; }
             return;
@@ -249,6 +272,13 @@ public class Unit : MonoBehaviour
                 break;
             }
         }
+        // 달려들기: 빠르게 나갔다가(0~0.35) 찌르는 동안 머물고 천천히 복귀(0.8~1)
+        if (dashOff != Vector3.zero)
+        {
+            float go = k < 0.35f ? Mathf.SmoothStep(0f, 1f, k / 0.35f)
+                     : k < 0.8f ? 1f : 1f - Mathf.SmoothStep(0f, 1f, (k - 0.8f) / 0.2f);
+            visual.localPosition = dashOff * go;
+        }
         body.localPosition = bodyBase + bOff;
         body.localScale = new Vector3(CharScale, CharScale * bScaleY, 1f);
         if (weaponT != null)
@@ -266,6 +296,14 @@ public class Unit : MonoBehaviour
         float dmg = GameManager.I.DamageFor(this);
         Vector3 from = transform.position;
         Color col = Color.Lerp(data.Tint, Color.white, 0.35f);
+
+        if (IsMelee(data) && (data.Attack == AttackType.Single || data.Attack == AttackType.Splash))
+        {
+            StartCoroutine(MeleeImpact(target, dmg, col, animDur * ImpactAt));
+            var msk = data.skill;
+            if (msk != null && msk.chance > 0f && Random.value < msk.chance) CastSkill(target, dmg);
+            return;
+        }
 
         switch (data.Attack)
         {
@@ -325,6 +363,18 @@ public class Unit : MonoBehaviour
         if (sk != null && sk.chance > 0f && Random.value < sk.chance) CastSkill(target, dmg);
     }
 
+    // 무기가 적에게 닿는 순간 피해·타격 이펙트
+    System.Collections.IEnumerator MeleeImpact(Monster target, float dmg, Color col, float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        if (target == null || !target.Alive) yield break;
+        Vector3 at = target.transform.position;
+        Visuals.Burst(at, 0.05f, 0.42f, new Color(1f, 1f, 0.9f, 0.85f), 0.12f);
+        Visuals.Swing(at, data.Attack == AttackType.Splash ? data.splash : 0.45f, col);
+        if (data.Attack == AttackType.Splash) Splash(at, dmg, col);
+        else OnHit(target, dmg);
+    }
+
     void Splash(Vector3 at, float dmg, Color col)
     {
         Visuals.Burst(at, 0.1f, data.splash, new Color(col.r, col.g, col.b, 0.45f), 0.22f);
@@ -346,15 +396,18 @@ public class Unit : MonoBehaviour
         Vector3 at = target.transform.position;
         GameManager.I.FloatText(transform.position + Vector3.up * 0.55f, sk.name, new Color(1f, 0.92f, 0.55f), 0.9f);
         Color col = SkillColor(sk.cc.Type);
+        Vector3 from = transform.position + Vector3.up * 0.15f;
         if (sk.radius > 0f)
         {
+            // 유닛에서 적까지 이어지는 줄기 → 적 위치에서 터짐
+            Visuals.Tracer(from, at, new Color(col.r, col.g, col.b, 0.85f), 0.16f);
             Visuals.Burst(at, 0.2f, sk.radius, col, 0.4f);
             Visuals.Burst(at, 0.1f, sk.radius * 0.6f, new Color(1, 1, 1, 0.5f), 0.25f);
             foreach (var m in GameManager.I.MonstersInRange(at, sk.radius)) SkillHit(m, dmg * sk.damageMul);
         }
         else
         {
-            Visuals.Tracer(transform.position, at, col, 0.14f);
+            Visuals.Tracer(from, at, col, 0.14f);
             Visuals.Burst(at, 0.1f, 0.7f, col, 0.3f);
             SkillHit(target, dmg * sk.damageMul);
         }
