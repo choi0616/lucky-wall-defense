@@ -39,7 +39,7 @@ public static class Meta
     {
         string json = PlayerPrefs.GetString(Key, "");
         save = string.IsNullOrEmpty(json) ? null : JsonUtility.FromJson<Save>(json);
-        if (save == null) save = new Save { gold = 3000, jade = 500 };  // 처음 시작 선물(시험용 넉넉히)
+        if (save == null) save = new Save { gold = 3000, jade = 1000 };  // 처음 시작 선물(시험용 넉넉히)
         map.Clear();
         foreach (var u in save.units) map[u.id] = u;
         // 기존(뽑기 아님) 유닛은 처음부터 보유
@@ -237,6 +237,7 @@ public static class Meta
                 if (d == null || (int)c.Tier < (int)d.Tier) d = c;
                 if (UnityEngine.Random.value < 0.5f) break;
             }
+            owned.Remove(d);   // 같은 유닛이 두 칸에 나오지 않게
             save.shop.Add(new ShopSlot { id = d.id, shards = 10, price = ShopPrice[(int)d.Tier] });
         }
         Write();

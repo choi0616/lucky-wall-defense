@@ -152,7 +152,7 @@ public partial class Hud
 
         // 뽑기
         Box(new Rect(area.x, y, area.width, 150), new Color(0.24f, 0.16f, 0.26f));
-        Label(new Rect(area.x + 12, y + 6, area.width - 24, 26), "용병 뽑기", 20, Gold, TextAnchor.MiddleLeft, true);
+        Label(new Rect(area.x + 16, y + 10, area.width - 24, 26), "용병 뽑기", 20, Gold, TextAnchor.MiddleLeft, true);
         string rates = "";
         for (int i = 0; i < 6; i++) rates += Col(GameDB.TierNames[i] + " " + (Meta.PullRate[i] * 100).ToString("0.#") + "%", TierColor[i]) + (i < 5 ? "  " : "");
         Label(new Rect(area.x + 12, y + 32, area.width - 24, 22), rates, 12, Color.white, TextAnchor.MiddleLeft);
