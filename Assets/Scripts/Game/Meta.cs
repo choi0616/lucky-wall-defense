@@ -119,6 +119,8 @@ public static class Meta
 
     static SkillData MakeSkill(UnitData d, string name, float chance, float mul, float radius, float ab, CCType cc, float dur, float ccChance)
     {
+        // 근접 유닛은 사거리가 짧은 대신 스킬이 더 세고 범위가 넓다
+        if (Unit.IsMelee(d)) { mul *= 1.4f; chance += 0.02f; radius = Mathf.Max(radius, 1.0f) * 1.2f; }
         return new SkillData
         {
             name = name, chance = chance, damageMul = mul, radius = radius, armorBreak = ab,

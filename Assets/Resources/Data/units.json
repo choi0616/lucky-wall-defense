@@ -8,7 +8,7 @@
    "nation": "조선",
    "icon": "spear",
    "color": "#4f8fd6",
-   "attack": 16,
+   "attack": 22,
    "interval": 0.8,
    "range": 2.2,
    "attackType": "Single",
@@ -37,7 +37,8 @@
      "power": 0
     }
    },
-   "desc": "가까운 적을 찌르고 가끔 살짝 밀어냅니다."
+   "desc": "가까운 적을 찌르고 가끔 살짝 밀어냅니다.",
+   "meleeBoosted": true
   },
   {
    "id": "archer",
@@ -86,7 +87,7 @@
    "nation": "일본",
    "icon": "katana",
    "color": "#c9504a",
-   "attack": 24,
+   "attack": 25,
    "interval": 0.95,
    "range": 2.1,
    "attackType": "Splash",
@@ -115,7 +116,8 @@
      "power": 0
     }
    },
-   "desc": "주변을 베며, 묶인 적에게 치명타가 잘 터집니다."
+   "desc": "주변을 베며, 묶인 적에게 치명타가 잘 터집니다.",
+   "meleeBoosted": true
   },
   {
    "id": "gunner",
@@ -125,7 +127,7 @@
    "nation": "일본",
    "icon": "musket",
    "color": "#8a6a4a",
-   "attack": 42,
+   "attack": 35,
    "interval": 1.7,
    "range": 3.7,
    "attackType": "Single",
@@ -164,7 +166,7 @@
    "nation": "중국",
    "icon": "talisman",
    "color": "#d8b13a",
-   "attack": 13,
+   "attack": 15,
    "interval": 0.9,
    "range": 3.1,
    "attackType": "Chain",
@@ -203,7 +205,7 @@
    "nation": "중국",
    "icon": "cannon",
    "color": "#7d7f88",
-   "attack": 24,
+   "attack": 26,
    "interval": 1.4,
    "range": 3.3,
    "attackType": "Splash",
@@ -271,7 +273,8 @@
      "power": 0
     }
    },
-   "desc": "할퀴어 가끔 포박(묶기)합니다."
+   "desc": "할퀴어 가끔 포박(묶기)합니다.",
+   "meleeBoosted": true
   },
   {
    "id": "shaman",
@@ -281,7 +284,7 @@
    "nation": "대만",
    "icon": "mask",
    "color": "#8d5fc4",
-   "attack": 10,
+   "attack": 17,
    "interval": 0.9,
    "range": 3.1,
    "attackType": "Single",
@@ -320,7 +323,7 @@
    "nation": "조선",
    "icon": "katana",
    "color": "#b8b8c8",
-   "attack": 21,
+   "attack": 23,
    "interval": 0.85,
    "range": 2.1,
    "attackType": "Single",
@@ -350,7 +353,8 @@
     }
    },
    "desc": "조선의 칼잡이. 근접 베기, 가끔 둔화.",
-   "gacha": true
+   "gacha": true,
+   "meleeBoosted": true
   },
   {
    "id": "monk",
@@ -360,7 +364,7 @@
    "nation": "조선",
    "icon": "staff",
    "color": "#8a7a60",
-   "attack": 26,
+   "attack": 27,
    "interval": 1.1,
    "range": 2.0,
    "attackType": "Splash",
@@ -390,7 +394,8 @@
     }
    },
    "desc": "육중한 봉으로 주변을 내려침. 넉백.",
-   "gacha": true
+   "gacha": true,
+   "meleeBoosted": true
   },
   {
    "id": "scholar",
@@ -400,7 +405,7 @@
    "nation": "조선",
    "icon": "talisman",
    "color": "#e8e0c8",
-   "attack": 12,
+   "attack": 18,
    "interval": 0.95,
    "range": 3.2,
    "attackType": "Chain",
@@ -440,7 +445,7 @@
    "nation": "조선",
    "icon": "ship",
    "color": "#2f6fd0",
-   "attack": 85,
+   "attack": 68,
    "interval": 1.1,
    "range": 3.8,
    "attackType": "Splash",
@@ -479,7 +484,7 @@
    "nation": "조선",
    "icon": "flag",
    "color": "#3a9a6a",
-   "attack": 60,
+   "attack": 56,
    "interval": 0.7,
    "range": 3.5,
    "attackType": "Single",
@@ -518,7 +523,7 @@
    "nation": "중국",
    "icon": "fan",
    "color": "#5aa7c8",
-   "attack": 55,
+   "attack": 57,
    "interval": 1.0,
    "range": 3.7,
    "attackType": "Chain",
@@ -557,7 +562,7 @@
    "nation": "조선",
    "icon": "katana",
    "color": "#c0392b",
-   "attack": 95,
+   "attack": 88,
    "interval": 0.9,
    "range": 2.3,
    "attackType": "Single",
@@ -575,8 +580,8 @@
    },
    "skill": {
     "name": "탄금대 돌격",
-    "chance": 0.15,
-    "damageMul": 3.5,
+    "chance": 0.18,
+    "damageMul": 4.9,
     "radius": 1.2,
     "armorBreak": 0,
     "cc": {
@@ -587,7 +592,8 @@
     }
    },
    "desc": "조선 기마 명장. 근접 베기, 스킬: 범위 기절.",
-   "gacha": true
+   "gacha": true,
+   "meleeBoosted": true
   },
   {
    "id": "seimei",
@@ -597,7 +603,7 @@
    "nation": "일본",
    "icon": "talisman",
    "color": "#b48cff",
-   "attack": 58,
+   "attack": 65,
    "interval": 1.0,
    "range": 3.6,
    "attackType": "Splash",
@@ -637,9 +643,9 @@
    "nation": "중국",
    "icon": "twinblade",
    "color": "#ff7a3c",
-   "attack": 72,
+   "attack": 87,
    "interval": 0.8,
-   "range": 3.2,
+   "range": 2.3,
    "attackType": "Single",
    "targeting": "Front",
    "splash": 0,
@@ -655,8 +661,8 @@
    },
    "skill": {
     "name": "비도 난무",
-    "chance": 0.18,
-    "damageMul": 2.8,
+    "chance": 0.21,
+    "damageMul": 3.9,
     "radius": 1.2,
     "armorBreak": 0.15,
     "cc": {
@@ -667,7 +673,8 @@
     }
    },
    "desc": "남만의 여전사. 비도 투척, 스킬: 방깎·둔화.",
-   "gacha": true
+   "gacha": true,
+   "meleeBoosted": true
   },
   {
    "id": "dongfang",
@@ -677,7 +684,7 @@
    "nation": "중국",
    "icon": "fan",
    "color": "#ff4f7b",
-   "attack": 64,
+   "attack": 52,
    "interval": 0.6,
    "range": 3.0,
    "attackType": "Single",
@@ -717,7 +724,7 @@
    "nation": "일본",
    "icon": "twinblade",
    "color": "#d0453c",
-   "attack": 260,
+   "attack": 295,
    "interval": 0.85,
    "range": 2.3,
    "attackType": "Splash",
@@ -735,8 +742,8 @@
    },
    "skill": {
     "name": "맹호 베기",
-    "chance": 0.15,
-    "damageMul": 3,
+    "chance": 0.18,
+    "damageMul": 4.2,
     "radius": 1.0,
     "armorBreak": 0,
     "cc": {
@@ -746,7 +753,8 @@
      "power": 0
     }
    },
-   "desc": "쌍검 난무. 스킬: 포박."
+   "desc": "쌍검 난무. 스킬: 포박.",
+   "meleeBoosted": true
   },
   {
    "id": "leigong",
@@ -756,7 +764,7 @@
    "nation": "중국",
    "icon": "thunder",
    "color": "#e0c030",
-   "attack": 130,
+   "attack": 166,
    "interval": 0.85,
    "range": 3.5,
    "attackType": "Chain",
@@ -795,7 +803,7 @@
    "nation": "대만",
    "icon": "wing",
    "color": "#e0702a",
-   "attack": 161,
+   "attack": 212,
    "interval": 0.9,
    "range": 3.3,
    "attackType": "Splash",
@@ -834,7 +842,7 @@
    "nation": "조선",
    "icon": "halberd",
    "color": "#3f6fb8",
-   "attack": 250,
+   "attack": 261,
    "interval": 0.8,
    "range": 2.7,
    "attackType": "Splash",
@@ -852,8 +860,8 @@
    },
    "skill": {
     "name": "충장 돌격",
-    "chance": 0.15,
-    "damageMul": 3,
+    "chance": 0.18,
+    "damageMul": 4.2,
     "radius": 1.4,
     "armorBreak": 0,
     "cc": {
@@ -863,7 +871,8 @@
      "power": 0
     }
    },
-   "desc": "돌격 범위 공격. 스킬: 기절."
+   "desc": "돌격 범위 공격. 스킬: 기절.",
+   "meleeBoosted": true
   },
   {
    "id": "turtle",
@@ -873,7 +882,7 @@
    "nation": "조선",
    "icon": "turtle",
    "color": "#2e8b7a",
-   "attack": 280,
+   "attack": 255,
    "interval": 1.2,
    "range": 3.7,
    "attackType": "Splash",
@@ -912,7 +921,7 @@
    "nation": "중국",
    "icon": "firecart",
    "color": "#d0502a",
-   "attack": 240,
+   "attack": 213,
    "interval": 1.0,
    "range": 3.8,
    "attackType": "Line",
@@ -951,7 +960,7 @@
    "nation": "조선",
    "icon": "halberd",
    "color": "#6d8ff0",
-   "attack": 420,
+   "attack": 382,
    "interval": 0.7,
    "range": 2.9,
    "attackType": "Splash",
@@ -969,8 +978,8 @@
    },
    "skill": {
     "name": "각성 대돌격",
-    "chance": 0.18,
-    "damageMul": 3.5,
+    "chance": 0.21,
+    "damageMul": 4.9,
     "radius": 1.8,
     "armorBreak": 0,
     "cc": {
@@ -980,7 +989,8 @@
      "power": 0
     }
    },
-   "desc": "각성 돌격. 스킬: 광역 기절."
+   "desc": "각성 돌격. 스킬: 광역 기절.",
+   "meleeBoosted": true
   },
   {
    "id": "a_torano",
@@ -990,7 +1000,7 @@
    "nation": "일본",
    "icon": "twinblade",
    "color": "#ff5a4a",
-   "attack": 500,
+   "attack": 416,
    "interval": 0.75,
    "range": 2.5,
    "attackType": "Splash",
@@ -1008,8 +1018,8 @@
    },
    "skill": {
     "name": "백호 난무",
-    "chance": 0.18,
-    "damageMul": 4,
+    "chance": 0.21,
+    "damageMul": 5.6,
     "radius": 1.3,
     "armorBreak": 0,
     "cc": {
@@ -1019,7 +1029,8 @@
      "power": 0
     }
    },
-   "desc": "각성 쌍검. 치명타 특화."
+   "desc": "각성 쌍검. 치명타 특화.",
+   "meleeBoosted": true
   },
   {
    "id": "a_zhuge",
@@ -1029,7 +1040,7 @@
    "nation": "조선",
    "icon": "talisman",
    "color": "#7fd0ff",
-   "attack": 360,
+   "attack": 235,
    "interval": 0.9,
    "range": 4.0,
    "attackType": "Chain",
@@ -1068,7 +1079,7 @@
    "nation": "조선",
    "icon": "halberd",
    "color": "#e8b54a",
-   "attack": 320,
+   "attack": 264,
    "interval": 0.85,
    "range": 2.6,
    "attackType": "Splash",
@@ -1086,8 +1097,8 @@
    },
    "skill": {
     "name": "삼국 통일검",
-    "chance": 0.15,
-    "damageMul": 4,
+    "chance": 0.18,
+    "damageMul": 5.6,
     "radius": 1.8,
     "armorBreak": 0.2,
     "cc": {
@@ -1098,7 +1109,8 @@
     }
    },
    "desc": "신라의 화랑 대장군. 범위 베기, 스킬: 광역 기절.",
-   "gacha": true
+   "gacha": true,
+   "meleeBoosted": true
   },
   {
    "id": "qinglong",
@@ -1108,7 +1120,7 @@
    "nation": "천계",
    "icon": "dragon",
    "color": "#2fb0a0",
-   "attack": 1100,
+   "attack": 710,
    "interval": 0.8,
    "range": 4.7,
    "attackType": "Chain",
@@ -1147,7 +1159,7 @@
    "nation": "천계",
    "icon": "wing",
    "color": "#ff4a3a",
-   "attack": 1250,
+   "attack": 1160,
    "interval": 0.9,
    "range": 4.1,
    "attackType": "Splash",
@@ -1186,9 +1198,9 @@
    "nation": "천계",
    "icon": "beast",
    "color": "#7a4ab8",
-   "attack": 1300,
+   "attack": 1630,
    "interval": 0.85,
-   "range": 3.5,
+   "range": 2.3,
    "attackType": "Splash",
    "targeting": "Front",
    "splash": 1.4,
@@ -1204,8 +1216,8 @@
    },
    "skill": {
     "name": "혼돈 소용돌이",
-    "chance": 0.15,
-    "damageMul": 3,
+    "chance": 0.18,
+    "damageMul": 4.2,
     "radius": 2.4,
     "armorBreak": 0,
     "cc": {
@@ -1215,7 +1227,8 @@
      "power": 0
     }
    },
-   "desc": "강한 둔화 + 봉인."
+   "desc": "강한 둔화 + 봉인.",
+   "meleeBoosted": true
   },
   {
    "id": "taotie",
@@ -1225,9 +1238,9 @@
    "nation": "천계",
    "icon": "beast",
    "color": "#a83a3a",
-   "attack": 1800,
+   "attack": 2610,
    "interval": 1.0,
-   "range": 3.5,
+   "range": 2.3,
    "attackType": "Single",
    "targeting": "Strongest",
    "splash": 0,
@@ -1243,8 +1256,8 @@
    },
    "skill": {
     "name": "탐식",
-    "chance": 0.15,
-    "damageMul": 6,
+    "chance": 0.18,
+    "damageMul": 8.4,
     "radius": 0,
     "armorBreak": 0,
     "cc": {
@@ -1254,7 +1267,8 @@
      "power": 0
     }
    },
-   "desc": "체력 12% 이하 일반 몬스터 즉사."
+   "desc": "체력 12% 이하 일반 몬스터 즉사.",
+   "meleeBoosted": true
   },
   {
    "id": "baekho",
@@ -1264,9 +1278,9 @@
    "nation": "무국적",
    "icon": "beast",
    "color": "#e6f0ff",
-   "attack": 1350,
+   "attack": 1920,
    "interval": 0.8,
-   "range": 3.4,
+   "range": 2.3,
    "attackType": "Splash",
    "targeting": "Front",
    "splash": 1.0,
@@ -1282,8 +1296,8 @@
    },
    "skill": {
     "name": "백호 포효",
-    "chance": 0.15,
-    "damageMul": 5,
+    "chance": 0.18,
+    "damageMul": 7.0,
     "radius": 2.2,
     "armorBreak": 0.2,
     "cc": {
@@ -1294,7 +1308,8 @@
     }
    },
    "desc": "서쪽의 신수. 범위 할퀴기, 스킬: 광역 기절.",
-   "gacha": true
+   "gacha": true,
+   "meleeBoosted": true
   },
   {
    "id": "hyeonmu",
@@ -1304,7 +1319,7 @@
    "nation": "무국적",
    "icon": "beast",
    "color": "#3c7a6a",
-   "attack": 1200,
+   "attack": 1270,
    "interval": 1.1,
    "range": 4.0,
    "attackType": "Splash",
@@ -1344,7 +1359,7 @@
    "nation": "일본",
    "icon": "wing",
    "color": "#7a3cff",
-   "attack": 1500,
+   "attack": 1610,
    "interval": 0.85,
    "range": 3.6,
    "attackType": "Single",
@@ -1384,9 +1399,9 @@
    "nation": "천계",
    "icon": "guardian",
    "color": "#5a7ad8",
-   "attack": 2400,
+   "attack": 4720,
    "interval": 1.0,
-   "range": 3.5,
+   "range": 2.3,
    "attackType": "Splash",
    "targeting": "Front",
    "splash": 1.2,
@@ -1402,8 +1417,8 @@
    },
    "skill": {
     "name": "지국의 비파",
-    "chance": 0.12,
-    "damageMul": 3,
+    "chance": 0.15,
+    "damageMul": 4.2,
     "radius": 2.5,
     "armorBreak": 0,
     "cc": {
@@ -1413,7 +1428,8 @@
      "power": 0
     }
    },
-   "desc": "주변 8칸 아군 공격력 +20%."
+   "desc": "주변 8칸 아군 공격력 +20%.",
+   "meleeBoosted": true
   },
   {
    "id": "damun",
@@ -1423,7 +1439,7 @@
    "nation": "천계",
    "icon": "guardian",
    "color": "#d8a83a",
-   "attack": 2600,
+   "attack": 3670,
    "interval": 1.2,
    "range": 5.0,
    "attackType": "Single",
@@ -1462,7 +1478,7 @@
    "nation": "천계",
    "icon": "wrath",
    "color": "#e04060",
-   "attack": 3800,
+   "attack": 2520,
    "interval": 1.0,
    "range": 4.1,
    "attackType": "Splash",
@@ -1501,9 +1517,9 @@
    "nation": "천계",
    "icon": "wrath",
    "color": "#3a6ae0",
-   "attack": 3500,
+   "attack": 4130,
    "interval": 0.9,
-   "range": 4.1,
+   "range": 2.3,
    "attackType": "Splash",
    "targeting": "Front",
    "splash": 1.5,
@@ -1519,8 +1535,8 @@
    },
    "skill": {
     "name": "부동 결계",
-    "chance": 0.15,
-    "damageMul": 3,
+    "chance": 0.18,
+    "damageMul": 4.2,
     "radius": 3.0,
     "armorBreak": 0,
     "cc": {
@@ -1530,7 +1546,8 @@
      "power": 0
     }
    },
-   "desc": "넓은 봉인 + 주변 공격력 +15%."
+   "desc": "넓은 봉인 + 주변 공격력 +15%.",
+   "meleeBoosted": true
   },
   {
    "id": "jeungjang",
@@ -1540,7 +1557,7 @@
    "nation": "천계",
    "icon": "thunder",
    "color": "#4fa0ff",
-   "attack": 2500,
+   "attack": 2400,
    "interval": 1.0,
    "range": 4.2,
    "attackType": "Chain",
@@ -1580,7 +1597,7 @@
    "nation": "천계",
    "icon": "guardian",
    "color": "#5ad08a",
-   "attack": 2700,
+   "attack": 2360,
    "interval": 1.1,
    "range": 4.6,
    "attackType": "Splash",
@@ -1620,9 +1637,9 @@
    "nation": "천계",
    "icon": "guardian",
    "color": "#ff5a3c",
-   "attack": 7200,
+   "attack": 10430,
    "interval": 0.9,
-   "range": 4.2,
+   "range": 2.3,
    "attackType": "Splash",
    "targeting": "Front",
    "splash": 1.4,
@@ -1638,8 +1655,8 @@
    },
    "skill": {
     "name": "지국 염화",
-    "chance": 0.16,
-    "damageMul": 8,
+    "chance": 0.19,
+    "damageMul": 11.2,
     "radius": 2.6,
     "armorBreak": 0.3,
     "cc": {
@@ -1650,7 +1667,8 @@
     }
    },
    "desc": "화의 각성 천왕. 불꽃 범위 공격.",
-   "gacha": true
+   "gacha": true,
+   "meleeBoosted": true
   },
   {
    "id": "a_damun",
@@ -1660,7 +1678,7 @@
    "nation": "천계",
    "icon": "guardian",
    "color": "#4fd0ff",
-   "attack": 8000,
+   "attack": 5470,
    "interval": 1.1,
    "range": 5.2,
    "attackType": "Splash",
@@ -1700,7 +1718,7 @@
    "nation": "천계",
    "icon": "thunder",
    "color": "#8fb8ff",
-   "attack": 7000,
+   "attack": 4540,
    "interval": 0.9,
    "range": 4.4,
    "attackType": "Chain",
@@ -1740,7 +1758,7 @@
    "nation": "천계",
    "icon": "guardian",
    "color": "#7affb0",
-   "attack": 7600,
+   "attack": 5070,
    "interval": 1.0,
    "range": 4.8,
    "attackType": "Splash",

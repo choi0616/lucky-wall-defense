@@ -108,7 +108,7 @@ public class Unit : MonoBehaviour
     static readonly Vector3 CharOffset = new Vector3(0, 0.16f, 0);
 
     // 창·칼·발톱처럼 붙어서 때리는 유닛: 적에게 달려들어 치고 돌아온다
-    static bool IsMelee(UnitData d)
+    public static bool IsMelee(UnitData d)
     {
         switch (d.icon)
         {
