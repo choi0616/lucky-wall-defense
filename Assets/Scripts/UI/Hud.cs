@@ -10,7 +10,7 @@ public partial class Hud : MonoBehaviour
     static float S => Screen.width / W;
     public static float PanelTop => TopBar + (BoardView.TopWorld - BoardView.BottomWorld) * 60f;
 
-    enum Modal { None, Recipes, Guild, Help, Codex, Units, Shop }
+    enum Modal { None, Recipes, Guild, Help, Codex, Units, Shop, Quit, Luck }
     Modal modal = Modal.None;
     Vector2 scroll;
     int codexTier;
@@ -244,6 +244,8 @@ public partial class Hud : MonoBehaviour
         else if (modal == Modal.Guild) DrawGuild();
         else if (modal == Modal.Help) DrawHelp();
         else if (modal == Modal.Codex) DrawCodex();
+        else if (modal == Modal.Quit) DrawQuit();
+        else if (modal == Modal.Luck) DrawLuck();
 
         if (gm.state == GameManager.State.Won || gm.state == GameManager.State.Lost) DrawResult();
     }
@@ -297,8 +299,9 @@ public partial class Hud : MonoBehaviour
 
         string timer = w.BossWave ? Col("보스 제한 " + Mathf.CeilToInt(Mathf.Max(0, w.TimeLeft)) + "초", new Color(1f, 0.5f, 0.4f))
                                   : "다음 웨이브 " + Mathf.CeilToInt(Mathf.Max(0, w.TimeLeft)) + "초";
-        Label(new Rect(190, 8, 180, 34), timer, 18, Color.white, TextAnchor.MiddleCenter, true);
+        Label(new Rect(160, 8, 150, 34), timer, 17, Color.white, TextAnchor.MiddleCenter, true);
 
+        if (Button(new Rect(W - 228, 10, 52, 44), "나가기", new Color(0.55f, 0.22f, 0.18f), true, 14)) modal = Modal.Quit;
         if (Button(new Rect(W - 172, 10, 52, 44), gm.Paused ? "계속" : "멈춤", new Color(0.35f, 0.3f, 0.25f), true, 15)) gm.TogglePause();
         if (Button(new Rect(W - 114, 10, 50, 44), "x" + gm.Speed, new Color(0.35f, 0.3f, 0.25f), true, 18)) gm.SetSpeed(gm.Speed % 3 + 1);
         if (Button(new Rect(W - 58, 10, 46, 44), "?", new Color(0.35f, 0.3f, 0.25f), true, 20)) modal = Modal.Help;
@@ -312,6 +315,8 @@ public partial class Hud : MonoBehaviour
 
         // 자원
         Chip(new Rect(14, 98, 160, 42), "코인", gm.Coins.ToString(), Gold);
+        if (Time.unscaledTime - gm.InterestAt < 2.5f)
+            Label(new Rect(14, 138, 160, 20), "이자 +" + gm.LastInterest, 14, new Color(1f, 0.9f, 0.4f), TextAnchor.MiddleCenter, true, true);
         Chip(new Rect(182, 98, 130, 42), "신수석", gm.Stones.ToString(), Jade);
         Chip(new Rect(320, 98, 206, 42), "인구", gm.Grid.Population + " / " + gm.Grid.Capacity, new Color(0.8f, 0.85f, 1f));
 
@@ -369,20 +374,23 @@ public partial class Hud : MonoBehaviour
 
         // 조합
         int ready = gm.Units.ReadyRecipeCount();
-        if (Button(new Rect(12, by, 140, btnH), "조합" + (ready > 0 ? "\n" + Col(ready + "개 가능", Gold) : "\n" + Col("신화 강림", new Color(0.8f, 0.8f, 0.8f))), ready > 0 ? Purple : new Color(0.32f, 0.25f, 0.4f), true, 20))
+        if (Button(new Rect(12, by, 104, btnH), "조합" + (ready > 0 ? "\n" + Col(ready + "개 가능", Gold) : "\n" + Col("신화 강림", new Color(0.8f, 0.8f, 0.8f))), ready > 0 ? Purple : new Color(0.32f, 0.25f, 0.4f), true, 18))
         { modal = Modal.Recipes; scroll = Vector2.zero; }
 
         // 소환
         int cost = gm.Units.SummonCost;
         bool can = gm.Coins >= cost && !gm.Grid.IsFull;
-        if (Button(new Rect(162, by, 216, btnH), "소환\n" + Col("코인 " + cost, Gold), can ? new Color(0.8f, 0.45f, 0.15f) : new Color(0.45f, 0.32f, 0.2f), true, 26))
+        if (Button(new Rect(124, by, 176, btnH), "소환\n" + Col("코인 " + cost, Gold), can ? new Color(0.8f, 0.45f, 0.15f) : new Color(0.45f, 0.32f, 0.2f), true, 24))
         {
             var err = gm.Units.Summon();
             if (err != null) gm.Toast(err);
         }
 
         // 상단
-        if (Button(new Rect(388, by, 140, btnH), "상단\n" + Col("강화", new Color(0.8f, 0.8f, 0.8f)), Blue, true, 20)) { modal = Modal.Guild; scroll = Vector2.zero; }
+        // 운수(신수석 뽑기·도박)
+        if (Button(new Rect(308, by, 106, btnH), "운수\n" + Col("신수석", new Color(0.75f, 1f, 0.9f)), new Color(0.18f, 0.45f, 0.38f), true, 18)) { modal = Modal.Luck; luckMsg = null; }
+
+        if (Button(new Rect(422, by, 106, btnH), "상단\n" + Col("강화", new Color(0.8f, 0.8f, 0.8f)), Blue, true, 18)) { modal = Modal.Guild; scroll = Vector2.zero; }
     }
 
     void DrawHint(Rect r)

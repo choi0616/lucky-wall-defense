@@ -25,6 +25,32 @@ public partial class Hud
             { codexTier = i; scroll = Vector2.zero; }
     }
 
+    // 용병 창: 전체 + 등급별 탭 (unitTab -1 = 전체)
+    int unitTab = -1;
+    bool pickMode;
+    readonly HashSet<string> picked = new HashSet<string>();
+
+    void UnitTabs(Rect area)
+    {
+        float w = area.width / 7f;
+        for (int i = -1; i < 6; i++)
+        {
+            string name = i < 0 ? "전체" : GameDB.TierNames[i];
+            Color c = unitTab == i ? (i < 0 ? new Color(0.6f, 0.45f, 0.2f) : TierColor[i] * 0.7f) : new Color(0.3f, 0.25f, 0.2f);
+            if (Button(new Rect(area.x + (i + 1) * w, area.y, w - 4, 40), name, c, true, 15)) { unitTab = i; scroll = Vector2.zero; }
+        }
+    }
+
+    List<UnitData> UnitTabList()
+    {
+        if (unitTab >= 0) return GameDB.UnitsOfTier((UnitTier)unitTab);
+        var all = new List<UnitData>();
+        for (int t = 5; t >= 0; t--) all.AddRange(GameDB.UnitsOfTier((UnitTier)t));
+        // 보유한 유닛을 앞으로
+        all.Sort((a, b) => (Meta.Owns(b.id) ? 1 : 0).CompareTo(Meta.Owns(a.id) ? 1 : 0));
+        return all;
+    }
+
     void Portrait(Rect r, UnitData d, bool dim)
     {
         var t = Art.Tex("unit_" + d.id);
@@ -48,11 +74,36 @@ public partial class Hud
     {
         var area = Window("용병", out bool close);
         Wallet(new Rect(area.xMax - 300, area.y - 58, 230, 40));
-        if (close) { modal = Modal.None; return; }
+        if (close) { modal = Modal.None; pickMode = false; picked.Clear(); return; }
         if (selUnit != null) { DrawUnitDetail(area); MetaMessage(area); return; }
-        TierTabs(area);
-        var list = GameDB.UnitsOfTier((UnitTier)codexTier);
-        var view = new Rect(area.x, area.y + 48, area.width, area.height - 48);
+        UnitTabs(area);
+        var list = UnitTabList();
+
+        // 선택 일괄 레벨업
+        float ay = area.y + 46;
+        if (!pickMode)
+        {
+            int ready = 0;
+            foreach (var d in GameDB.Units) if (Meta.CanLevelUp(d.id)) ready++;
+            Label(new Rect(area.x + 4, ay, area.width - 180, 40), "레벨업 가능 " + Col(ready + "종", ready > 0 ? new Color(0.5f, 1f, 0.5f) : Color.white), 15, Color.white, TextAnchor.MiddleLeft, true);
+            if (Button(new Rect(area.xMax - 170, ay, 170, 40), "선택 레벨업", Green, true, 16)) { pickMode = true; picked.Clear(); }
+        }
+        else
+        {
+            float bw = (area.width - 16) / 4f;
+            if (Button(new Rect(area.x, ay, bw, 40), "가능한 것\n모두 선택", new Color(0.35f, 0.3f, 0.25f), true, 12))
+            { foreach (var d in list) if (Meta.CanLevelUp(d.id)) picked.Add(d.id); }
+            if (Button(new Rect(area.x + bw + 4, ay, bw, 40), "선택 해제", new Color(0.35f, 0.3f, 0.25f), picked.Count > 0, 14)) picked.Clear();
+            if (Button(new Rect(area.x + 2 * (bw + 4), ay, bw + bw * 0.4f, 40), "일괄 레벨업 (" + picked.Count + ")", Green, picked.Count > 0, 14))
+            {
+                int n = Meta.LevelUpMany(picked);
+                MetaToast(n > 0 ? picked.Count + "종 유닛, 총 " + n + "레벨 올렸어요!" : "조각이나 금전이 부족해요");
+                if (n > 0) { picked.Clear(); pickMode = false; }
+            }
+            if (Button(new Rect(area.xMax - bw * 0.6f + 4, ay, bw * 0.6f - 4, 40), "취소", new Color(0.4f, 0.22f, 0.18f), true, 14)) { pickMode = false; picked.Clear(); }
+        }
+
+        var view = new Rect(area.x, area.y + 94, area.width, area.height - 94);
         const int cols = 3;
         float cw = (view.width - 20) / cols, ch = 176f;
         int rows = (list.Count + cols - 1) / cols;
@@ -62,9 +113,20 @@ public partial class Hud
             var d = list[i];
             var c = new Rect((i % cols) * cw, (i / cols) * ch, cw - 6, ch - 6);
             bool own = Meta.Owns(d.id);
-            if (Button(c, "", own ? new Color(0.22f, 0.18f, 0.14f) : new Color(0.12f, 0.11f, 0.1f), true, 14)) { selUnit = d; }
+            bool sel = picked.Contains(d.id);
+            if (Button(c, "", sel ? new Color(0.2f, 0.42f, 0.2f) : own ? new Color(0.22f, 0.18f, 0.14f) : new Color(0.12f, 0.11f, 0.1f), true, 14))
+            {
+                if (!pickMode) selUnit = d;
+                else if (own && Meta.Level(d.id) < Meta.MaxLevel) { if (sel) picked.Remove(d.id); else picked.Add(d.id); }
+            }
             Box(new Rect(c.x, c.y, c.width, 4), TierColor[(int)d.Tier]);
             Portrait(new Rect(c.x + 6, c.y + 6, c.width - 12, 104), d, !own);
+            if (pickMode && own)
+            {
+                var cb = new Rect(c.x + 8, c.y + 10, 26, 26);
+                Box(cb, sel ? new Color(0.3f, 0.8f, 0.3f) : new Color(0, 0, 0, 0.6f));
+                if (sel) Label(cb, "V", 16, Color.white, TextAnchor.MiddleCenter, true);
+            }
             Label(new Rect(c.x + 4, c.y + 110, c.width - 8, 24), d.name, Fit(d.name, c.width - 14, 16), TierColor[(int)d.Tier], TextAnchor.MiddleCenter, true, true);
             if (own)
             {
@@ -81,6 +143,7 @@ public partial class Hud
             else Label(new Rect(c.x, c.y + 136, c.width, 30), "미보유\n상점 뽑기로 획득", 12, new Color(0.75f, 0.6f, 0.55f), TextAnchor.MiddleCenter, true);
         }
         GUI.EndScrollView();
+        MetaMessage(area);
     }
 
     void DrawUnitDetail(Rect area)

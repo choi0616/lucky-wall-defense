@@ -45,6 +45,30 @@ public class UnitManager
         return null;
     }
 
+    // ---------- 신수석 뽑기 ----------
+    // premium=false: 신수석 1개 → 희귀/에픽, premium=true: 신수석 3개 → 에픽/전설
+    public string StonePull(bool premium, out Unit made)
+    {
+        made = null;
+        int cost = premium ? B.stonePremiumCost : B.stonePullCost;
+        if (GM.Stones < cost) return "신수석이 부족해요";
+        if (grid.IsFull) return "인구수가 가득 찼어요";
+        var rates = premium ? B.stonePremiumRates : B.stonePullRates;
+        var lo = premium ? UnitTier.Elite : UnitTier.General;
+        var tier = Random.value < rates[0] ? lo : lo + 1;
+        var pool = GameDB.UnitsOfTier(tier, true);
+        if (pool.Count == 0) { tier = lo; pool = GameDB.UnitsOfTier(tier, true); }
+        if (pool.Count == 0) return "뽑을 수 있는 유닛이 없어요";
+        var data = pool[Random.Range(0, pool.Count)];
+        if (!grid.TryGetEmptyCell(out var cell, data.range)) return "빈 칸이 없어요";
+        GM.Stones -= cost;
+        made = Spawn(data, cell);
+        bool big = tier == lo + 1;
+        GM.FloatText(made.transform.position + Vector3.up * 0.6f, big ? "대박!" : data.name, big ? new Color(1f, 0.85f, 0.3f) : Color.white, big ? 1.3f : 1f);
+        Visuals.Burst(made.transform.position, 0.2f, big ? 1.8f : 1.2f, new Color(0.5f, 1f, 0.85f, 0.85f), 0.4f);
+        return null;
+    }
+
     public Unit Spawn(UnitData data, Vector2Int cell)
     {
         var go = new GameObject(data.name);

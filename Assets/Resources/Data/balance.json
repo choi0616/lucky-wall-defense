@@ -48,5 +48,31 @@
  "bonusTime": 30,
  "bonusHpMul": 18,
  "bonusStones": 1,
- "bonusCoins": 20
+ "bonusCoins": 20,
+ "interestRate": 0.05,
+ "interestCapBase": 10,
+ "interestCapPerWave": 1.0,
+ "stonePullCost": 1,
+ "stonePullRates": [
+  0.7,
+  0.3
+ ],
+ "stonePremiumCost": 3,
+ "stonePremiumRates": [
+  0.75,
+  0.25
+ ],
+ "gambleWinChance": 0.48,
+ "pouchChances": [
+  0.55,
+  0.3,
+  0.12,
+  0.03
+ ],
+ "pouchCoins": [
+  25,
+  60,
+  150,
+  0
+ ]
 }

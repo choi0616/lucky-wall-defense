@@ -69,11 +69,29 @@ public class GameManager : MonoBehaviour
         Coins = GameDB.Balance.startCoins;
         Stones = GameDB.Balance.startStones;
         Selected = null; Dragged = null; Paused = false;
+        LastInterest = 0; InterestAt = -10f;
         Floats.Clear();
         SetSpeed(1);
         state = State.Playing;
         Waves.StartNext();
     }
+
+    // ---------- 코인 이자 ----------
+    public int LastInterest;
+    public float InterestAt = -10f;
+    public int InterestCap(int wave) => GameDB.Balance.interestCapBase + Mathf.RoundToInt(wave * GameDB.Balance.interestCapPerWave);
+    public int InterestPreview(int wave) => Mathf.Min(Mathf.FloorToInt(Coins * GameDB.Balance.interestRate), InterestCap(wave));
+    public void PayInterest(int wave)
+    {
+        int n = InterestPreview(wave);
+        if (n <= 0) return;
+        Coins += n;
+        LastInterest = n;
+        InterestAt = Time.unscaledTime;
+    }
+
+    // 나가기(포기): 도달한 웨이브까지의 보상을 받고 끝낸다
+    public void GiveUp() => Lose("게임을 포기했어요");
 
     public void Lose(string reason)
     {

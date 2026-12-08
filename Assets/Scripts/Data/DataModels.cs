@@ -231,6 +231,18 @@ public class BalanceData
     public float bonusHpMul = 18f;
     public int bonusStones = 1;
     public int bonusCoins = 20;
+    // 코인 이자: 웨이브가 시작될 때 보유 코인 x interestRate (최대 interestCapBase + 웨이브 x interestCapPerWave)
+    public float interestRate = 0.05f;
+    public int interestCapBase = 10;
+    public float interestCapPerWave = 1f;
+    // 신수석 뽑기·도박
+    public int stonePullCost = 1;
+    public float[] stonePullRates = { 0.7f, 0.3f };          // 희귀, 에픽
+    public int stonePremiumCost = 3;
+    public float[] stonePremiumRates = { 0.75f, 0.25f };     // 에픽, 전설
+    public float gambleWinChance = 0.48f;                   // 홀짝: 신수석 1개 → 2개
+    public float[] pouchChances = { 0.55f, 0.3f, 0.12f, 0.03f };
+    public int[] pouchCoins = { 25, 60, 150, 0 };            // 마지막 = 신수석 3개
 }
 
 // ---------- JsonUtility는 최상위 배열을 못 읽어서 감싸는 클래스 ----------

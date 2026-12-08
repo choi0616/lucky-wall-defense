@@ -85,6 +85,22 @@ public static class Meta
         return true;
     }
 
+    // 여러 유닛을 한 번에: 낮은 레벨부터 한 단계씩 돌아가며 올려 금전을 고르게 쓴다. 올린 횟수를 돌려준다
+    public static int LevelUpMany(ICollection<string> ids)
+    {
+        int n = 0;
+        while (true)
+        {
+            string best = null;
+            foreach (var id in ids)
+                if (CanLevelUp(id) && (best == null || Level(id) < Level(best))) best = id;
+            if (best == null) break;
+            LevelUp(best);
+            n++;
+        }
+        return n;
+    }
+
     // ---------- 특수 능력 ----------
     public class Perk
     {

@@ -37,6 +37,7 @@ public class WaveManager
         Data = GameDB.Wave(Wave);
         var diff = GM.Difficulty;
         GM.Coins += Mathf.RoundToInt(Data.clearReward * diff.coinMul);
+        GM.PayInterest(Wave);
         if (B.stoneEveryWaves > 0 && Wave % B.stoneEveryWaves == 0 && !Data.boss)
         {
             GM.Stones++;
