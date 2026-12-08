@@ -116,6 +116,35 @@ public static class Visuals
         Object.Destroy(go, 0.12f);
     }
 
+    // 연기·먼지: 부드러운 구름이 커지며 위로 떠오르다 사라짐
+    public static void Puff(Vector3 at, Color color, float from, float to, float life)
+    {
+        var sr = MakeSprite("Puff", null, IconFactory.Glow, color, from, 14);
+        sr.transform.position = at;
+        sr.gameObject.AddComponent<Fx>().Setup(life, from, to, color.a, 0f, 0f, new Vector3(0f, 0.6f, 0f));
+    }
+
+    // 방향이 있는 순간 효과(베기 궤적·할퀴기): at에서 angle(도) 방향으로 커지며 사라짐
+    public static void Flash(Vector3 at, Sprite sprite, Color color, float angle, float from, float to, float life, float spin = 0f)
+    {
+        var sr = MakeSprite("Flash", null, sprite, color, from, 16);
+        sr.transform.position = at;
+        sr.transform.rotation = Quaternion.Euler(0, 0, angle);
+        sr.gameObject.AddComponent<Fx>().Setup(life, from, to, color.a, 0f, spin);
+    }
+
+    // 날아가서 맞으면 onHit를 부르는 탄(방향 회전 + 선택적 포물선 + 꼬리 잔상)
+    public static Projectile Fly(Vector3 from, Monster target, Sprite sprite, Color color, float size, float speed,
+                                 System.Action<Monster, Vector3> onHit, bool rotate, float arc = 0f, Color? trail = null)
+    {
+        var sr = MakeSprite("Shot", null, sprite, color, size, 15);
+        sr.transform.position = from;
+        var p = sr.gameObject.AddComponent<Projectile>();
+        p.target = target; p.speed = speed; p.onHit = onHit; p.lastPos = target.transform.position; p.rotate = rotate;
+        p.arc = arc; p.start = from; p.trail = trail; p.size = size;
+        return p;
+    }
+
     // 날아가서 맞으면 onHit를 부르는 탄
     public static void Shoot(Vector3 from, Monster target, Sprite sprite, Color color, float size, float speed, System.Action<Monster, Vector3> onHit, bool stretch = false)
     {
@@ -133,10 +162,12 @@ public class Fx : MonoBehaviour
     float life, t, fromScale, toScale, fromAlpha, toAlpha, spin;
     SpriteRenderer sr;
 
-    public void Setup(float life, float fromScale, float toScale, float fromAlpha, float toAlpha, float spin)
+    Vector3 drift;
+
+    public void Setup(float life, float fromScale, float toScale, float fromAlpha, float toAlpha, float spin, Vector3 drift = default)
     {
         this.life = life; this.fromScale = fromScale; this.toScale = toScale;
-        this.fromAlpha = fromAlpha; this.toAlpha = toAlpha; this.spin = spin;
+        this.fromAlpha = fromAlpha; this.toAlpha = toAlpha; this.spin = spin; this.drift = drift;
         sr = GetComponent<SpriteRenderer>();
     }
 
@@ -147,6 +178,7 @@ public class Fx : MonoBehaviour
         float sc = Mathf.Lerp(fromScale, toScale, k);
         transform.localScale = new Vector3(sc, sc, 1f);
         transform.Rotate(0f, 0f, spin * Time.deltaTime);
+        transform.position += drift * Time.deltaTime;
         var c = sr.color; c.a = Mathf.Lerp(fromAlpha, toAlpha, k); sr.color = c;
         if (k >= 1f) Destroy(gameObject);
     }
@@ -159,20 +191,43 @@ public class Projectile : MonoBehaviour
     public System.Action<Monster, Vector3> onHit;
     public Vector3 lastPos;
     public bool rotate;
+    public float arc;                 // 포물선 높이(0이면 직선)
+    public Vector3 start;
+    public Color? trail;              // 지나간 자리에 남는 잔상 색
+    public float size = 0.3f;
+    float traveled, trailT;
+    Vector3 flat;                     // 포물선 높이를 뺀 실제 진행 위치
+
+    void Start() { flat = transform.position; }
 
     void Update()
     {
         if (target != null && target.Alive) lastPos = target.transform.position;
-        Vector3 d = lastPos - transform.position;
+        Vector3 d = lastPos - flat;
         float step = speed * Time.deltaTime;
-        if (rotate && d.sqrMagnitude > 0.0001f)
-            transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
+        float total = traveled + d.magnitude;
         if (d.magnitude <= step)
         {
             onHit?.Invoke(target != null && target.Alive ? target : null, lastPos);
             Destroy(gameObject);
             return;
         }
-        transform.position += d.normalized * step;
+        flat += d.normalized * step;
+        traveled += step;
+        float k = total > 0.001f ? traveled / total : 1f;
+        Vector3 pos = flat + Vector3.up * (arc * 4f * k * (1f - k));
+        Vector3 vel = pos - transform.position;
+        transform.position = pos;
+        if (rotate && vel.sqrMagnitude > 0.000001f)
+            transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(vel.y, vel.x) * Mathf.Rad2Deg);
+        if (trail.HasValue)
+        {
+            trailT -= Time.deltaTime;
+            if (trailT <= 0f)
+            {
+                trailT = 0.025f;
+                Visuals.Puff(pos, trail.Value, size * 0.9f, size * 0.3f, 0.22f);
+            }
+        }
     }
 }

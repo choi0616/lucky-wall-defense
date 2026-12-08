@@ -9,8 +9,8 @@ using UnityEngine;
 // 문자열로 적힌 분류값(tier, cc 등)은 GameDB가 읽을 때 enum으로 바꾼다.
 // =====================================================================
 
-// 유닛 단계: 용병 → 1차 장수 → 2차·개조·각성 장수 → 신화(신수/사천왕/흉수/명왕)
-public enum UnitTier { Mercenary = 0, General = 1, Elite = 2, Mythic = 3 }
+// 유닛 등급(거상 기준): 일반(용병) → 희귀(1차 장수) → 에픽(2차·개량·각성 장수) → 전설(신수·흉수) → 신화(사천왕·명왕) → 초월(각성 사천왕)
+public enum UnitTier { Mercenary = 0, General = 1, Elite = 2, Legendary = 3, Mythic = 4, Transcendent = 5 }
 
 // 공격 방식
 public enum AttackType { Single, Splash, Chain, Line }
@@ -72,6 +72,7 @@ public class UnitData
     public CCEffect cc = new CCEffect();
     public SkillData skill = new SkillData();
     public string desc;
+    public bool gacha;                // true: 뽑기로 얻어야 쓸 수 있는 신규 유닛
 
     [NonSerialized] public UnitTier Tier;
     [NonSerialized] public AttackType Attack;
@@ -88,6 +89,7 @@ public class RecipeData
     public string result;             // 결과 유닛 id
     public string[] materials;        // 재료 유닛 id. "ANY_GENERAL" = 아무 1차 장수
     public int stones;                // 필요한 신수석
+    public int credit;                // 필요한 신용등급(상단 강화). 거상의 '요구 신용도'를 본뜸
 }
 
 // 몬스터 등급(1~10)별 CC 효율·저항 규칙
@@ -204,6 +206,8 @@ public class BalanceData
     public float sellRefund;          // 판매 시 돌려받는 비율(소환비 기준)
     public int basePopulation;
     public float highSummonBase;      // 소환 시 1차 장수가 바로 나올 기본 확률
+    public float eliteSummonBase = 0.005f;   // 소환 시 2차 장수(에픽)가 바로 나올 기본 확률
+    public float eliteCreditRatio = 0.2f;    // 신용등급으로 오르는 희귀 확률 중 에픽에도 붙는 비율
     public int[] killCoinByGrade;     // 등급 1~10 처치 코인
     public int stoneEveryWaves;       // 이 웨이브마다 신수석 +1
     public float tradeSeconds;        // 보부상 체류 시간
@@ -219,6 +223,14 @@ public class BalanceData
     public float critChance;
     public float critMul;
     public float shatterMul;
+    // 보물 도깨비(보너스 사냥): bonusFirstWave부터 소환 버튼. 잡으면 bonusCooldown초 뒤 다음 단계(체력 +bonusLevelHp배씩, 보상 단계배)
+    public int bonusFirstWave = 5;
+    public float bonusCooldown = 300f;
+    public float bonusLevelHp = 0.8f;
+    public float bonusTime = 25f;
+    public float bonusHpMul = 18f;
+    public int bonusStones = 1;
+    public int bonusCoins = 20;
 }
 
 // ---------- JsonUtility는 최상위 배열을 못 읽어서 감싸는 클래스 ----------

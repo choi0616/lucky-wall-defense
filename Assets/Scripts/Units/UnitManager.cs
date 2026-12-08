@@ -17,7 +17,9 @@ public class UnitManager
     public int SummonCost => Mathf.Min(B.summonBaseCost + SummonCount * B.summonCostStep, B.summonCostMax);
 
     // 소환 시 1차 장수가 바로 나올 확률 (신용등급 반영)
+    // 소환 등급 확률: 일반(용병) > 희귀(1차 장수) > 에픽(2차 장수). 신용등급이 오를수록 높은 등급 확률이 오른다
     public float HighSummonChance => B.highSummonBase + GM.Guild.CreditBonus;
+    public float EliteSummonChance => B.eliteSummonBase + GM.Guild.CreditBonus * B.eliteCreditRatio;
 
     // ---------- 소환 ----------
     public string Summon()
@@ -25,8 +27,10 @@ public class UnitManager
         if (grid.IsFull) return "인구수가 가득 찼어요 (객잔 증축으로 늘릴 수 있어요)";
         int cost = SummonCost;
         if (GM.Coins < cost) return "코인이 부족해요";
-        bool high = Random.value < HighSummonChance;
-        var pool = GameDB.UnitsOfTier(high ? UnitTier.General : UnitTier.Mercenary);
+        float r = Random.value;
+        var tier = r < EliteSummonChance ? UnitTier.Elite : r < EliteSummonChance + HighSummonChance ? UnitTier.General : UnitTier.Mercenary;
+        bool high = tier != UnitTier.Mercenary;
+        var pool = GameDB.UnitsOfTier(tier, true);
         var data = pool[Random.Range(0, pool.Count)];
         if (!grid.TryGetEmptyCell(out var cell, data.range)) return "빈 칸이 없어요";
         GM.Coins -= cost;
@@ -34,8 +38,9 @@ public class UnitManager
         var u = Spawn(data, cell);
         if (high)
         {
-            GM.FloatText(u.transform.position + Vector3.up * 0.6f, "대박 소환!", new Color(1f, 0.85f, 0.3f));
-            Visuals.Burst(u.transform.position, 0.2f, 1.2f, new Color(1f, 0.85f, 0.3f, 0.8f), 0.4f);
+            bool epic = tier == UnitTier.Elite;
+            GM.FloatText(u.transform.position + Vector3.up * 0.6f, epic ? "초대박 소환!" : "대박 소환!", epic ? new Color(0.85f, 0.6f, 1f) : new Color(1f, 0.85f, 0.3f), epic ? 1.3f : 1f);
+            Visuals.Burst(u.transform.position, 0.2f, epic ? 1.8f : 1.2f, epic ? new Color(0.8f, 0.55f, 1f, 0.85f) : new Color(1f, 0.85f, 0.3f, 0.8f), 0.4f);
         }
         return null;
     }
@@ -76,7 +81,7 @@ public class UnitManager
         foreach (var m in mats) Consume(m);
 
         var nextTier = u.data.Tier == UnitTier.Mercenary ? UnitTier.General : UnitTier.Elite;
-        var pool = GameDB.UnitsOfTier(nextTier);
+        var pool = GameDB.UnitsOfTier(nextTier, true);
         var result = Spawn(pool[Random.Range(0, pool.Count)], cell);
         Visuals.Burst(result.transform.position, 0.3f, 1.5f, new Color(0.6f, 0.85f, 1f, 0.8f), 0.45f);
         GM.FloatText(result.transform.position + Vector3.up * 0.6f, result.data.name + "!", Color.white);
@@ -91,7 +96,9 @@ public class UnitManager
             case UnitTier.Mercenary: return Mathf.RoundToInt(B.summonBaseCost * B.sellRefund);
             case UnitTier.General: return 30;
             case UnitTier.Elite: return 80;
-            default: return 200;
+            case UnitTier.Legendary: return 200;
+            case UnitTier.Mythic: return 300;
+            default: return 500;
         }
     }
 
@@ -139,12 +146,16 @@ public class UnitManager
         return null;
     }
 
-    public bool CanCombine(RecipeData r) => GM.Stones >= r.stones && FindMaterials(r) != null;
+    // 결과 유닛을 보유하면(뽑기로 얻으면) 조합창에 보인다. 재료가 미보유면 그 재료는 빨간색으로 표시
+    public static bool Available(RecipeData r) => Meta.Owns(r.result);
+
+    public static bool CreditOk(RecipeData r) => GM.Guild.Level("credit") >= r.credit;
+    public bool CanCombine(RecipeData r) => Available(r) && CreditOk(r) && GM.Stones >= r.stones && FindMaterials(r) != null;
 
     public Unit Combine(RecipeData r)
     {
         var mats = FindMaterials(r);
-        if (mats == null || GM.Stones < r.stones) return null;
+        if (mats == null || GM.Stones < r.stones || !CreditOk(r)) return null;
         GM.Stones -= r.stones;
         var cell = mats[0].cell;
         foreach (var m in mats) Consume(m);

@@ -6,7 +6,9 @@
  "summonCostMax": 45,
  "sellRefund": 0.5,
  "basePopulation": 16,
- "highSummonBase": 0.03,
+ "highSummonBase": 0.04,
+ "eliteSummonBase": 0.005,
+ "eliteCreditRatio": 0.2,
  "killCoinByGrade": [
   2,
   2,
@@ -39,5 +41,12 @@
  "bonusVsBroken": 0.1,
  "critChance": 0.15,
  "critMul": 2.0,
- "shatterMul": 2.5
+ "shatterMul": 2.5,
+ "bonusFirstWave": 5,
+ "bonusCooldown": 300,
+ "bonusLevelHp": 0.8,
+ "bonusTime": 30,
+ "bonusHpMul": 18,
+ "bonusStones": 1,
+ "bonusCoins": 20
 }
