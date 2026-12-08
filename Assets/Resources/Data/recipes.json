@@ -91,7 +91,7 @@
   {
    "result": "jeungjang",
    "materials": [
-    "baekho",
+    "qinglong",
     "leigong"
    ],
    "stones": 3,
@@ -100,7 +100,7 @@
   {
    "result": "gwangmok",
    "materials": [
-    "hyeonmu",
+    "zhuque",
     "phoenix"
    ],
    "stones": 3,
@@ -146,7 +146,7 @@
    "result": "a_jeungjang",
    "materials": [
     "jeungjang",
-    "baekho"
+    "qinglong"
    ],
    "stones": 5,
    "credit": 6
@@ -155,7 +155,7 @@
    "result": "a_gwangmok",
    "materials": [
     "gwangmok",
-    "hyeonmu"
+    "zhuque"
    ],
    "stones": 5,
    "credit": 6

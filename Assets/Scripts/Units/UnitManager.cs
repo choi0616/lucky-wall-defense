@@ -146,13 +146,8 @@ public class UnitManager
         return null;
     }
 
-    // 결과 유닛과 재료를 모두 보유해야(뽑기로 얻어야) 쓸 수 있는 레시피
-    public static bool Available(RecipeData r)
-    {
-        if (!Meta.Owns(r.result)) return false;
-        foreach (var m in r.materials) if (m != GameDB.AnyGeneral && !Meta.Owns(m)) return false;
-        return true;
-    }
+    // 결과 유닛을 보유하면(뽑기로 얻으면) 조합창에 보인다. 재료가 미보유면 그 재료는 빨간색으로 표시
+    public static bool Available(RecipeData r) => Meta.Owns(r.result);
 
     public static bool CreditOk(RecipeData r) => GM.Guild.Level("credit") >= r.credit;
     public bool CanCombine(RecipeData r) => Available(r) && CreditOk(r) && GM.Stones >= r.stones && FindMaterials(r) != null;

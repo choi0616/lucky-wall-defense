@@ -527,7 +527,8 @@ public partial class Hud : MonoBehaviour
                 if (id == GameDB.AnyGeneral) continue;
                 var mu = Find(u => u.data.id == id, have);
                 if (mu != null) have.Add(mu);
-                mats.Add(Col(GameDB.Unit(id).name, mu != null ? new Color(0.5f, 1f, 0.5f) : new Color(0.65f, 0.6f, 0.55f)));
+                bool own = Meta.Owns(id);
+                mats.Add(Col(GameDB.Unit(id).name + (own ? "" : "(미보유)"), mu != null ? new Color(0.5f, 1f, 0.5f) : own ? new Color(0.65f, 0.6f, 0.55f) : new Color(1f, 0.45f, 0.4f)));
             }
             foreach (var id in rcp.materials)
             {
