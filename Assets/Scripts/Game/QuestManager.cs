@@ -43,9 +43,13 @@ public class QuestManager
         Add("도깨비 사냥", "보물 도깨비 3번 잡기", 120, 1, () => BonusKills, 3);
         Add("운수 대통", "신수석 뽑기·도박 5번", 100, 0, () => StonePulls + Gambles, 5);
         Add("인구 확장", "유닛 20기 배치하기", 120, 1, () => GM.Grid.Population, 20);
-        Add("버티기 I", "20웨이브 도달", 120, 1, () => GM.Waves.Wave, 20);
-        Add("버티기 II", "40웨이브 도달", 250, 2, () => GM.Waves.Wave, 40);
-        Add("버티기 III", "60웨이브 도달", 400, 3, () => GM.Waves.Wave, 60);
+        if (GM.InDungeon) Add("던전 돌파", Meta.DungeonWaves + "웨이브 도달", 150, 2, () => GM.Waves.Wave, Meta.DungeonWaves);
+        else
+        {
+            Add("버티기 I", "20웨이브 도달", 120, 1, () => GM.Waves.Wave, 20);
+            Add("버티기 II", "40웨이브 도달", 250, 2, () => GM.Waves.Wave, 40);
+            Add("버티기 III", "60웨이브 도달", 400, 3, () => GM.Waves.Wave, 60);
+        }
     }
 
     void Add(string name, string desc, int coins, int stones, System.Func<int> prog, int goal)
