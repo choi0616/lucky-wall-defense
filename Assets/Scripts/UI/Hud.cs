@@ -10,7 +10,7 @@ public partial class Hud : MonoBehaviour
     static float S => Screen.width / W;
     public static float PanelTop => TopBar + (BoardView.TopWorld - BoardView.BottomWorld) * 60f;
 
-    enum Modal { None, Recipes, Guild, Help, Codex, Units, Shop, Quit, Luck }
+    enum Modal { None, Recipes, Guild, Help, Codex, Units, Shop, Quit, Luck, Quest, Dungeon }
     Modal modal = Modal.None;
     Vector2 scroll;
     int codexTier;
@@ -129,6 +129,7 @@ public partial class Hud : MonoBehaviour
     public bool BlocksPointer(Vector2 gp)
     {
         if (modal != Modal.None || gm.state != GameManager.State.Playing) return true;
+        if (QuestBtnRect.Contains(gp)) return true;
         return gp.y < TopBar || gp.y > PanelTop;
     }
 
@@ -228,6 +229,7 @@ public partial class Hud : MonoBehaviour
             else if (modal == Modal.Codex) DrawCodex();
             else if (modal == Modal.Units) DrawUnits();
             else if (modal == Modal.Shop) DrawShop();
+            else if (modal == Modal.Dungeon) DrawDungeon();
             return;
         }
 
@@ -246,6 +248,7 @@ public partial class Hud : MonoBehaviour
         else if (modal == Modal.Codex) DrawCodex();
         else if (modal == Modal.Quit) DrawQuit();
         else if (modal == Modal.Luck) DrawLuck();
+        else if (modal == Modal.Quest) DrawQuests();
 
         if (gm.state == GameManager.State.Won || gm.state == GameManager.State.Lost) DrawResult();
     }
@@ -294,8 +297,8 @@ public partial class Hud : MonoBehaviour
         var w = gm.Waves;
         var diffC = GameDB.Hex(gm.Difficulty.color);
 
-        Label(new Rect(14, 8, 200, 34), "웨이브 " + w.Wave + Col("/50", new Color(0.7f, 0.7f, 0.7f)), 26, Color.white, TextAnchor.MiddleLeft, true);
-        Label(new Rect(14, 40, 200, 20), gm.Difficulty.level + "단계 " + gm.Difficulty.name, 14, diffC, TextAnchor.MiddleLeft, true);
+        Label(new Rect(14, 8, 200, 34), "웨이브 " + w.Wave + Col("/" + WaveManager.LastWave, new Color(0.7f, 0.7f, 0.7f)), 26, Color.white, TextAnchor.MiddleLeft, true);
+        Label(new Rect(14, 40, 200, 20), gm.InDungeon ? "일일 던전 · " + Meta.DungeonNames[gm.DungeonType] : gm.Difficulty.level + "단계 " + gm.Difficulty.name, 14, gm.InDungeon ? Jade : diffC, TextAnchor.MiddleLeft, true);
 
         string timer = w.BossWave ? Col("보스 제한 " + Mathf.CeilToInt(Mathf.Max(0, w.TimeLeft)) + "초", new Color(1f, 0.5f, 0.4f))
                                   : "다음 웨이브 " + Mathf.CeilToInt(Mathf.Max(0, w.TimeLeft)) + "초";
@@ -329,6 +332,8 @@ public partial class Hud : MonoBehaviour
             Bar(new Rect(44, TopBar + 10, W - 88, 22), b.hp / b.maxHp, new Color(0.85f, 0.2f, 0.2f));
             Label(new Rect(44, TopBar + 10, W - 88, 22), b.bossName + " (" + b.grade + "등급)  " + CombatSystem.Fmt(b.hp), 14, Color.white, TextAnchor.MiddleCenter, true, true);
         }
+
+        DrawQuestButton(bossBar);
 
         // 보물 도깨비 소환 버튼 (5웨이브부터)
         if (w.BonusUnlocked)
@@ -667,14 +672,14 @@ public partial class Hud : MonoBehaviour
         var area = Window("게임 방법", out bool close);
         if (close) { modal = Modal.None; return; }
         string s =
-            Col("목표", Gold) + "  50웨이브 버티기. 10웨이브마다 보스.\n" +
+            Col("목표", Gold) + "  80웨이브 버티기. 10웨이브마다 보스.\n" +
             Col("패배", Red * 1.4f) + "  필드 몬스터가 " + gm.Difficulty.monsterLimit + "마리를 넘거나 보스 제한 시간 초과.\n\n" +
             Col("소환", Gold) + "  코인으로 용병 8종 중 하나. 신용등급이 높으면 1차 장수가 바로 나오기도 해요.\n" +
             Col("합성", Gold) + "  같은 유닛 3기 → 상위 장수 (용병→1차 장수→2차·개조·각성 장수). 이름표가 초록이면 합성 가능.\n" +
             Col("조합", Gold) + "  레시피 재료 + 신수석으로 신수·사천왕·흉수·명왕 강림. 신수석은 보스 처치(+3), 5의 배수 웨이브(+1), 보물 도깨비 사냥(5웨이브부터 위쪽 버튼으로 소환, 30초 안에 잡으면 단계만큼. 잡은 뒤 5분이 지나면 더 강한 다음 단계).\n\n" +
             Col("몬스터 등급 1~10", Gold) + "  등급이 높을수록 CC가 덜 통해요. 6등급부터 포박·기절 면역, 9등급부터 빙결 면역. 면역·저항이 뜨면 대신 '취약'(받는 피해 증가)과 방깎이 쌓여요.\n" +
             Col("연계", Gold) + "  둔화·기절·빙결·방깎 상태의 적은 더 아프게 맞아요. 치명타 유닛은 묶인 적에게, 쇄빙 유닛은 얼은 적에게 강해요.\n\n" +
-            Col("보부상", Gold) + "  10·20·30·40웨이브 보스 뒤 15초. 인삼(안전)·비단(균형)·진주(도박)를 사 두면 다음 방문 때 시세대로 정산.\n" +
+            Col("보부상", Gold) + "  10~70웨이브 보스 뒤 15초. 인삼(안전)·비단(균형)·진주(도박)를 사 두면 다음 방문 때 시세대로 정산.\n" +
             Col("상단", Gold) + "  용병·장수·신화 훈련(공격력), 신용등급(고급 소환), 객잔 증축(인구수).\n\n" +
             Col("등급", Gold) + "  일반(용병) · 희귀(1차 장수) · 에픽(2차·개량·각성 장수) · 전설(신수·흉수) · 신화(사천왕·명왕) · 초월(각성 사천왕).\n" +
             Col("용병 창·상점", Gold) + "  게임이 끝나면 금전·옥을 받아요. 상점에서 조각을 사거나 옥으로 뽑기(새 유닛 획득). 용병 창에서 조각으로 레벨업하면 공격력이 오르고 5레벨마다 특수 능력(스킬 강화, 영웅·전설·신화 스킬)을 얻어요.\n\n" +
@@ -737,11 +742,15 @@ public partial class Hud : MonoBehaviour
         }
         y += 6;
         float bw = (W - 90) / 2f;
-        if (Button(new Rect(40, y, bw, 64), "용병\n" + Col("레벨업 · 특수 능력", new Color(0.85f, 0.85f, 0.85f)), Blue, true, 20)) { modal = Modal.Units; scroll = Vector2.zero; selUnit = null; }
-        if (Button(new Rect(50 + bw, y, bw, 64), "상점\n" + Col("조각 · 뽑기", new Color(0.85f, 0.85f, 0.85f)), new Color(0.8f, 0.45f, 0.15f), true, 20)) { modal = Modal.Shop; scroll = Vector2.zero; pullShow = null; }
+        if (Button(new Rect(40, y, bw, 64), "용병\n" + Col("레벨업 · 특수 능력", new Color(0.85f, 0.85f, 0.85f)), Blue, true, 20)) { modal = Modal.Units; scroll = Vector2.zero; selUnit = null; equipPick = false; }
+        if (Button(new Rect(50 + bw, y, bw, 64), "상점\n" + Col("조각 · 뽑기", new Color(0.85f, 0.85f, 0.85f)), new Color(0.8f, 0.45f, 0.15f), true, 20)) { modal = Modal.Shop; scroll = Vector2.zero; pullShow = null; itemPullShow = null; }
         y += 72;
         if (Button(new Rect(40, y, bw, 50), "게임 방법", new Color(0.35f, 0.3f, 0.25f), true, 17)) modal = Modal.Help;
         if (Button(new Rect(50 + bw, y, bw, 50), "유닛 도감", new Color(0.35f, 0.3f, 0.25f), true, 17)) { modal = Modal.Codex; scroll = Vector2.zero; }
+        y += 58;
+        int left = 0;
+        for (int i = 0; i < 3; i++) left += Meta.DungeonLeft(i);
+        if (Button(new Rect(40, y, W - 80, 56), "일일 던전  " + Col("소환권 · 옥  (남은 입장 " + left + ")", new Color(0.75f, 1f, 0.9f)), new Color(0.18f, 0.45f, 0.38f), true, 19)) modal = Modal.Dungeon;
         GUI.enabled = oldEn;
         Wallet(new Rect(W - 250, 10, 240, 34));
     }
@@ -757,9 +766,14 @@ public partial class Hud : MonoBehaviour
         string s = gm.EndReason + "\n\n" + gm.Difficulty.level + "단계 " + gm.Difficulty.name + "\n" +
                    "도달 웨이브 " + Col(gm.Waves.Wave.ToString(), Gold) + "  ·  처치 " + gm.Waves.Kills + "\n" +
                    "무역 손익 " + (gm.Trade.TotalProfit >= 0 ? "+" : "") + gm.Trade.TotalProfit + "\n\n" +
-                   "보상  " + Col("금전 +" + gm.RewardGold, Gold) + "  ·  " + Col("옥 +" + gm.RewardJade, Jade);
+                   (gm.InDungeon ? "보상  " + Col(Meta.DungeonRewardText(gm.DungeonType, gm.RewardTickets, gm.RewardJade), Jade)
+                                 : "보상  " + Col("금전 +" + gm.RewardGold, Gold) + "  ·  " + Col("옥 +" + gm.RewardJade, Jade));
         Label(new Rect(r.x + 20, r.y + 90, r.width - 40, 190), s, 18, Color.white, TextAnchor.UpperCenter);
-        if (Button(new Rect(r.x + 20, r.yMax - 84, (r.width - 50) / 2f, 64), "다시 하기", Green, true, 20)) gm.NewGame(gm.Difficulty.level - 1);
+        if (Button(new Rect(r.x + 20, r.yMax - 84, (r.width - 50) / 2f, 64), gm.InDungeon ? "던전 목록" : "다시 하기", Green, true, 20))
+        {
+            if (gm.InDungeon) { gm.ToTitle(); modal = Modal.Dungeon; }
+            else gm.NewGame(gm.Difficulty.level - 1);
+        }
         if (Button(new Rect(r.x + 30 + (r.width - 50) / 2f, r.yMax - 84, (r.width - 50) / 2f, 64), "처음으로", new Color(0.4f, 0.32f, 0.24f), true, 20)) gm.ToTitle();
     }
 }

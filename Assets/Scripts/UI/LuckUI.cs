@@ -61,13 +61,13 @@ public partial class Hud
         y += 30;
         if (Button(new Rect(area.x, y, bw, 96), "홀짝\n" + Col("신수석 1개 걸기", mint) + "\n" + Col("맞히면 2개 (" + Pct(B.gambleWinChance) + ")", Color.white), new Color(0.55f, 0.3f, 0.15f), gm.Stones >= 1, 15))
         {
-            gm.Stones--;
+            gm.Stones--; gm.Quests.Gambles++;
             if (Random.value < B.gambleWinChance) { gm.Stones += 2; LuckResult("맞혔어요! 신수석 +2", Gold); }
             else LuckResult("틀렸어요... 신수석 1개를 잃었어요", new Color(1f, 0.55f, 0.45f));
         }
         if (Button(new Rect(area.x + bw + 12, y, bw, 96), "복주머니\n" + Col("신수석 1개", mint) + "\n" + Col("코인 또는 신수석 3개", Color.white), new Color(0.6f, 0.2f, 0.25f), gm.Stones >= 1, 15))
         {
-            gm.Stones--;
+            gm.Stones--; gm.Quests.Gambles++;
             float v = Random.value, acc = 0f;
             int k = B.pouchChances.Length - 1;
             for (int i = 0; i < B.pouchChances.Length; i++) { acc += B.pouchChances[i]; if (v < acc) { k = i; break; } }

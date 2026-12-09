@@ -4,7 +4,7 @@ using UnityEngine;
 
 // 게임 밖 성장(저장됨): 금전·옥, 보유 유닛, 유닛 레벨·조각, 상점 진열, 뽑기.
 // 레벨: 공격력이 레벨마다 늘고, 5레벨마다 특수 능력(스킬 강화 / 영웅·전설·신화 스킬)을 얻는다.
-public static class Meta
+public static partial class Meta
 {
     [Serializable] public class UnitProg { public string id; public int level = 1; public int shards; }
     [Serializable] public class ShopSlot { public string id; public int shards; public int price; public bool sold; }
@@ -16,7 +16,20 @@ public static class Meta
         public string shopDay = "";
         public List<ShopSlot> shop = new List<ShopSlot>();
         public int pulls;
+        // 뽑기 천장: 신화 이상이 안 나온 채 뽑은 횟수(100번째는 신화 이상 확정)
+        public int unitPity, itemPity;
+        // 소환권(일일 던전 보상)
+        public int unitTickets, itemTickets;
+        // 아이템: 보유 개수, 장착(유닛 id → 아이템 id)
+        public List<ItemStack> items = new List<ItemStack>();
+        public List<Equip> equips = new List<Equip>();
+        // 일일 던전 입장 기록
+        public string dungeonDay = "";
+        public int[] dungeonUsed = new int[3];
+        public bool gift3000;
     }
+    [Serializable] public class ItemStack { public string id; public int count; }
+    [Serializable] public class Equip { public string unit, item; }
 
     public const int MaxLevel = 30;
     public const int PullCost = 100, Pull10Cost = 900, RefreshCost = 50;
@@ -40,6 +53,9 @@ public static class Meta
         string json = PlayerPrefs.GetString(Key, "");
         save = string.IsNullOrEmpty(json) ? null : JsonUtility.FromJson<Save>(json);
         if (save == null) save = new Save { gold = 3000, jade = 1000 };  // 처음 시작 선물(시험용 넉넉히)
+        // 초반을 위해 옥 3000 추가 지급(기존 저장에도 한 번)
+        if (!save.gift3000) { save.gift3000 = true; save.jade += 3000; }
+        if (save.dungeonUsed == null || save.dungeonUsed.Length < 3) save.dungeonUsed = new int[3];
         map.Clear();
         foreach (var u in save.units) map[u.id] = u;
         // 기존(뽑기 아님) 유닛은 처음부터 보유
@@ -66,7 +82,7 @@ public static class Meta
     public static int Shards(string id) { _ = S; return map.TryGetValue(id, out var p) ? p.shards : 0; }
 
     // ---------- 레벨 ----------
-    public static float AttackMul(string id) => 1f + 0.06f * (Level(id) - 1);
+    public static float AttackMul(string id) => (1f + 0.06f * (Level(id) - 1)) * ItemAtkMul(id);
     public static int ShardsToLevel(int lv) => 3 + lv;              // lv → lv+1에 필요한 조각
     public static int GoldToLevel(int lv) => 60 * lv;
     public static bool CanLevelUp(string id)
@@ -178,7 +194,7 @@ public static class Meta
         int lv = Level(id);
         return (lv >= 5 ? 1 : 0) + (lv >= 15 ? 1 : 0) + (lv >= 25 ? 1 : 0);
     }
-    public static float SkillChanceMul(string id) => Mathf.Pow(1.2f, EnhanceCount(id));
+    public static float SkillChanceMul(string id) => Mathf.Pow(1.2f, EnhanceCount(id)) * ItemSkillMul(id);
     public static float SkillDamageMul(string id) => Mathf.Pow(1.3f, EnhanceCount(id));
 
     // 게임에 들고 들어가는 스킬 목록: 기본 스킬 + 레벨로 얻은 신규 스킬
@@ -188,6 +204,8 @@ public static class Meta
         if (d.skill != null && d.skill.chance > 0f) res.Add((d.skill, ""));
         int lv = Level(d.id);
         foreach (var p in Perks(d)) if (p.skill != null && lv >= p.level) res.Add((p.skill, p.grade));
+        var it = Equipped(d.id);
+        if (it != null && it.skillData != null) res.Add((it.skillData, "전용"));
         return res;
     }
 
@@ -204,17 +222,15 @@ public static class Meta
     // ---------- 뽑기 ----------
     public class PullResult { public UnitData unit; public bool isNew; public int shards; }
 
-    public static List<PullResult> Pull(int count)
+    public static List<PullResult> Pull(int count, bool useTicket = false)
     {
         int cost = count >= 10 ? Pull10Cost : PullCost * count;
-        if (Jade < cost) return null;
-        S.jade -= cost;
+        if (useTicket) { if (S.unitTickets < count) return null; S.unitTickets -= count; }
+        else { if (Jade < cost) return null; S.jade -= cost; }
         var res = new List<PullResult>();
         for (int i = 0; i < count; i++)
         {
-            float r = UnityEngine.Random.value, acc = 0f;
-            int tier = 0;
-            for (int t = 0; t < PullRate.Length; t++) { acc += PullRate[t]; if (r <= acc) { tier = t; break; } tier = t; }
+            int tier = RollTier(PullRate, ref save.unitPity);
             var pool = GameDB.UnitsOfTier((UnitTier)tier);
             // 아직 없는 신규 유닛이 조금 더 잘 나오게
             var fresh = pool.FindAll(u => !Owns(u.id));

@@ -116,7 +116,7 @@ public partial class Hud
             bool sel = picked.Contains(d.id);
             if (Button(c, "", sel ? new Color(0.2f, 0.42f, 0.2f) : own ? new Color(0.22f, 0.18f, 0.14f) : new Color(0.12f, 0.11f, 0.1f), true, 14))
             {
-                if (!pickMode) selUnit = d;
+                if (!pickMode) { selUnit = d; equipPick = false; }
                 else if (own && Meta.Level(d.id) < Meta.MaxLevel) { if (sel) picked.Remove(d.id); else picked.Add(d.id); }
             }
             Box(new Rect(c.x, c.y, c.width, 4), TierColor[(int)d.Tier]);
@@ -151,6 +151,7 @@ public partial class Hud
         var d = selUnit;
         bool own = Meta.Owns(d.id);
         int lv = Meta.Level(d.id);
+        if (equipPick) { DrawEquipPicker(area, d); return; }
         if (Button(new Rect(area.x, area.y, 90, 40), "목록", new Color(0.35f, 0.3f, 0.25f), true, 15)) { selUnit = null; return; }
         Label(new Rect(area.x + 100, area.y, area.width - 100, 40), d.name + "  " + Col(GameDB.TierName(d.Tier) + " · " + d.category + " · " + d.nation, new Color(0.8f, 0.75f, 0.65f)),
               20, TierColor[(int)d.Tier], TextAnchor.MiddleLeft, true);
@@ -187,8 +188,26 @@ public partial class Hud
             }
         }
 
+        // 장비
+        y += 222;
+        {
+            var er = new Rect(area.x, y, area.width, 74);
+            var eq = Meta.Equipped(d.id);
+            Box(er, new Color(0.14f, 0.12f, 0.1f));
+            if (eq != null)
+            {
+                ItemIcon(new Rect(er.x + 6, er.y + 6, 62, 62), eq);
+                Label(new Rect(er.x + 76, er.y + 6, er.width - 210, 22), eq.name, Fit(eq.name, er.width - 216, 16), TierColor[eq.tier], TextAnchor.MiddleLeft, true);
+                Label(new Rect(er.x + 76, er.y + 28, er.width - 210, 44), eq.Desc + (eq.skillData != null ? "\n" + Col("[전용 스킬] " + eq.skillData.name, new Color(0.5f, 1f, 0.95f)) : ""), 12, Color.white, TextAnchor.UpperLeft);
+            }
+            else Label(new Rect(er.x + 16, er.y, er.width - 160, er.height), "장비 없음  " + Col("(아이템은 상점 뽑기로)", new Color(0.7f, 0.65f, 0.6f)), 15, new Color(0.8f, 0.8f, 0.8f), TextAnchor.MiddleLeft);
+            int avail = Meta.EquippableFor(d).Count;
+            if (Button(new Rect(er.xMax - 126, er.y + 12, 116, 50), (eq != null ? "변경" : "장착") + "\n" + Col("가능 " + avail, new Color(0.85f, 0.85f, 0.85f)), new Color(0.6f, 0.42f, 0.12f), own && (avail > 0 || eq != null), 15))
+            { equipPick = true; scroll = Vector2.zero; }
+        }
+
         // 특수 능력(5레벨마다)
-        y += 224;
+        y += 82;
         Label(new Rect(area.x, y, area.width, 26), "특수 능력 (5레벨마다)", 17, Gold, TextAnchor.MiddleLeft, true);
         y += 30;
         foreach (var p in Meta.Perks(d))
@@ -205,61 +224,156 @@ public partial class Hud
         }
     }
 
+    // ---------- 장비 고르기 ----------
+    bool equipPick;
+
+    void DrawEquipPicker(Rect area, UnitData d)
+    {
+        if (Button(new Rect(area.x, area.y, 90, 40), "뒤로", new Color(0.35f, 0.3f, 0.25f), true, 15)) { equipPick = false; return; }
+        Label(new Rect(area.x + 100, area.y, area.width - 230, 40), d.name + " 장비", 19, TierColor[(int)d.Tier], TextAnchor.MiddleLeft, true);
+        var cur = Meta.Equipped(d.id);
+        if (cur != null && Button(new Rect(area.xMax - 120, area.y, 120, 40), "해제", new Color(0.5f, 0.22f, 0.18f), true, 15))
+        { Meta.EquipItem(d.id, null); equipPick = false; return; }
+        var list = Meta.EquippableFor(d);
+        var view = new Rect(area.x, area.y + 50, area.width, area.height - 50);
+        const float rowH = 96f;
+        if (list.Count == 0) { Label(view, "낄 수 있는 아이템이 없어요.\n상점에서 아이템 뽑기로 얻어요.", 16, new Color(0.8f, 0.8f, 0.8f), TextAnchor.UpperCenter); return; }
+        scroll = BeginScroll(view, scroll, new Rect(0, 0, view.width - 20, list.Count * rowH));
+        float y = 0;
+        foreach (var it in list)
+        {
+            var r = new Rect(0, y, view.width - 24, rowH - 6);
+            if (Button(r, "", new Color(0.2f, 0.16f, 0.12f), true, 14)) { Meta.EquipItem(d.id, it.id); equipPick = false; MetaToast(it.name + " 장착!"); }
+            ItemIcon(new Rect(r.x + 6, r.y + 6, r.height - 12, r.height - 12), it);
+            float x = r.x + r.height + 2;
+            Label(new Rect(x, r.y + 6, r.width - x - 90, 22), it.name + "  " + Col(GameDB.TierNames[it.tier] + " " + it.slot, new Color(0.75f, 0.7f, 0.65f)), 16, TierColor[it.tier], TextAnchor.MiddleLeft, true);
+            Label(new Rect(x, r.y + 30, r.width - x - 10, 54), it.Desc + (it.skillData != null ? "\n" + Col(it.SkillDesc, new Color(0.5f, 1f, 0.95f)) : ""), 12, Color.white, TextAnchor.UpperLeft);
+            Label(new Rect(r.xMax - 90, r.y + 6, 80, 22), "x" + Meta.FreeCount(it.id), 15, Color.white, TextAnchor.MiddleRight, true);
+            y += rowH;
+        }
+        GUI.EndScrollView();
+    }
+
     // ---------- 상점 ----------
+    List<Meta.ItemPullResult> itemPullShow;
+
     void DrawShop()
     {
         var area = Window("상점", out bool close);
         Wallet(new Rect(area.xMax - 300, area.y - 58, 230, 40));
         if (close) { modal = Modal.None; return; }
-        float y = area.y;
 
-        // 뽑기
-        Box(new Rect(area.x, y, area.width, 150), new Color(0.24f, 0.16f, 0.26f));
-        Label(new Rect(area.x + 16, y + 10, area.width - 24, 26), "용병 뽑기", 20, Gold, TextAnchor.MiddleLeft, true);
-        string rates = "";
-        for (int i = 0; i < 6; i++) rates += Col(GameDB.TierNames[i] + " " + (Meta.PullRate[i] * 100).ToString("0.#") + "%", TierColor[i]) + (i < 5 ? "  " : "");
-        Label(new Rect(area.x + 12, y + 32, area.width - 24, 22), rates, 12, Color.white, TextAnchor.MiddleLeft);
-        Label(new Rect(area.x + 12, y + 52, area.width - 24, 22), "새 유닛은 얻는 즉시 게임에 등장해요. 이미 있으면 조각으로 바뀌어요.", 12, new Color(0.85f, 0.8f, 0.75f), TextAnchor.MiddleLeft);
-        float bw = (area.width - 36) / 2f;
-        if (Button(new Rect(area.x + 12, y + 80, bw, 60), "1회 뽑기\n" + Col("옥 " + Meta.PullCost, Jade), Purple, Meta.Jade >= Meta.PullCost, 17))
-        { pullShow = Meta.Pull(1); scroll = Vector2.zero; }
-        if (Button(new Rect(area.x + 24 + bw, y + 80, bw, 60), "10회 뽑기\n" + Col("옥 " + Meta.Pull10Cost + " (10% 할인)", Jade), Purple, Meta.Jade >= Meta.Pull10Cost, 17))
-        { pullShow = Meta.Pull(10); scroll = Vector2.zero; }
-        y += 160;
-
-        if (pullShow != null)
+        if (pullShow != null || itemPullShow != null)
         {
-            DrawPullResult(new Rect(area.x, y, area.width, area.yMax - y));
+            if (pullShow != null) DrawPullResult(area);
+            else DrawItemPullResult(area);
             return;
         }
 
+        const float boxH = 176f;
+        float cw = (area.width - 32) / 3f, ch = 186f;
+        float contentH = 2 * (boxH + 10) + 40 + 2 * (ch + 6) + 70;
+        scroll = BeginScroll(area, scroll, new Rect(0, 0, area.width - 20, contentH));
+        float W0 = area.width - 20;
+        float y = 0;
+
+        // 용병 뽑기
+        DrawGachaBox(new Rect(0, y, W0, boxH), "용병 뽑기", Meta.PullRate, Meta.UnitPity, Meta.UnitTickets, Meta.PullCost, Meta.Pull10Cost,
+                     "새 유닛은 얻는 즉시 게임에 등장해요. 이미 있으면 조각으로 바뀌어요.", new Color(0.24f, 0.16f, 0.26f), Purple,
+                     (n, t) => { pullShow = Meta.Pull(n, t); });
+        y += boxH + 10;
+        // 아이템 뽑기
+        DrawGachaBox(new Rect(0, y, W0, boxH), "아이템 뽑기", Meta.ItemPullRate, Meta.ItemPity, Meta.ItemTickets, Meta.ItemPullCost, Meta.ItemPull10Cost,
+                     "전설 이상은 공용 또는 전용 아이템. 전용은 주인 유닛만 끼고 전용 스킬이 붙어요.", new Color(0.28f, 0.2f, 0.1f), new Color(0.6f, 0.42f, 0.12f),
+                     (n, t) => { itemPullShow = Meta.PullItems(n, t); });
+        y += boxH + 10;
+
         // 조각 판매(하루마다 바뀜)
-        Label(new Rect(area.x, y, 260, 30), "오늘의 조각", 18, Gold, TextAnchor.MiddleLeft, true);
-        if (Button(new Rect(area.xMax - 170, y, 170, 34), "새로고침 " + Col("옥 " + Meta.RefreshCost, Jade), new Color(0.35f, 0.3f, 0.25f), Meta.Jade >= Meta.RefreshCost, 14))
+        Label(new Rect(0, y, 260, 30), "오늘의 조각", 18, Gold, TextAnchor.MiddleLeft, true);
+        if (Button(new Rect(W0 - 170, y, 170, 34), "새로고침 " + Col("옥 " + Meta.RefreshCost, Jade), new Color(0.35f, 0.3f, 0.25f), Meta.Jade >= Meta.RefreshCost, 14))
             Meta.Refresh();
         y += 40;
         var shop = Meta.Shop;
-        float cw = (area.width - 12) / 3f, ch = 196f;
         for (int i = 0; i < shop.Count; i++)
         {
             var sl = shop[i];
             var d = GameDB.Unit(sl.id);
             if (d == null) continue;
-            var c = new Rect(area.x + (i % 3) * (cw + 6), y + (i / 3) * (ch + 6), cw, ch);
+            var c = new Rect((i % 3) * (cw + 6), y + (i / 3) * (ch + 6), cw, ch);
             Box(c, new Color(0.2f, 0.16f, 0.12f));
             Box(new Rect(c.x, c.y, c.width, 4), TierColor[(int)d.Tier]);
-            Portrait(new Rect(c.x + 6, c.y + 6, c.width - 12, 96), d, sl.sold);
-            Label(new Rect(c.x + 4, c.y + 102, c.width - 8, 22), d.name, Fit(d.name, c.width - 14, 15), TierColor[(int)d.Tier], TextAnchor.MiddleCenter, true, true);
-            Label(new Rect(c.x, c.y + 124, c.width, 20), "조각 x" + sl.shards + "  (보유 " + Meta.Shards(d.id) + ")", 12, Color.white, TextAnchor.MiddleCenter);
-            if (sl.sold) Label(new Rect(c.x, c.y + 148, c.width, 40), "구매 완료", 15, new Color(0.6f, 0.6f, 0.6f), TextAnchor.MiddleCenter, true);
-            else if (Button(new Rect(c.x + 8, c.y + 148, c.width - 16, 40), Col("금전 " + sl.price, Gold), new Color(0.45f, 0.35f, 0.2f), Meta.Gold >= sl.price, 15))
+            Portrait(new Rect(c.x + 6, c.y + 6, c.width - 12, 90), d, sl.sold);
+            Label(new Rect(c.x + 4, c.y + 96, c.width - 8, 22), d.name, Fit(d.name, c.width - 14, 15), TierColor[(int)d.Tier], TextAnchor.MiddleCenter, true, true);
+            Label(new Rect(c.x, c.y + 118, c.width, 20), "조각 x" + sl.shards + "  (보유 " + Meta.Shards(d.id) + ")", 12, Color.white, TextAnchor.MiddleCenter);
+            if (sl.sold) Label(new Rect(c.x, c.y + 140, c.width, 40), "구매 완료", 15, new Color(0.6f, 0.6f, 0.6f), TextAnchor.MiddleCenter, true);
+            else if (Button(new Rect(c.x + 8, c.y + 140, c.width - 16, 38), Col("금전 " + sl.price, Gold), new Color(0.45f, 0.35f, 0.2f), Meta.Gold >= sl.price, 15))
             {
                 if (Meta.Buy(sl)) MetaToast(d.name + " 조각 +" + sl.shards);
             }
         }
         y += 2 * (ch + 6);
-        Label(new Rect(area.x, y, area.width, 60), "금전과 옥은 게임이 끝날 때 도달한 웨이브만큼 받아요(난이도가 높을수록 더 많이).\n조각은 용병 창에서 레벨업에 써요.", 13, new Color(0.8f, 0.75f, 0.65f), TextAnchor.UpperLeft);
+        Label(new Rect(0, y, W0, 60), "금전과 옥은 게임이 끝날 때 도달한 웨이브만큼 받아요(난이도가 높을수록 더 많이).\n소환권은 일일 던전에서 얻어요.", 13, new Color(0.8f, 0.75f, 0.65f), TextAnchor.UpperLeft);
+        GUI.EndScrollView();
         MetaMessage(area);
+    }
+
+    void DrawGachaBox(Rect r, string title, float[] rates, int pity, int tickets, int cost1, int cost10, string note, Color bg, Color btn, System.Action<int, bool> pull)
+    {
+        Box(r, bg);
+        Label(new Rect(r.x + 16, r.y + 10, 200, 26), title, 20, Gold, TextAnchor.MiddleLeft, true);
+        Label(new Rect(r.x + 200, r.y + 10, r.width - 214, 26), "신화 이상 확정까지 " + Col((Meta.PityLimit - pity) + "회", new Color(1f, 0.6f, 0.5f)), 13, Color.white, TextAnchor.MiddleRight, true);
+        string rs = "";
+        for (int i = 0; i < 6; i++) rs += Col(GameDB.TierNames[i] + " " + (rates[i] * 100).ToString("0.#") + "%", TierColor[i]) + (i < 5 ? "  " : "");
+        Label(new Rect(r.x + 12, r.y + 38, r.width - 24, 22), rs, 12, Color.white, TextAnchor.MiddleLeft);
+        Label(new Rect(r.x + 12, r.y + 58, r.width - 24, 22), note, 12, new Color(0.85f, 0.8f, 0.75f), TextAnchor.MiddleLeft);
+        float bw = (r.width - 36) / 2f;
+        bool t1 = tickets >= 1, t10 = tickets >= 10;
+        string l1 = "1회 뽑기\n" + (t1 ? Col("소환권 1장 (보유 " + tickets + ")", Jade) : Col("옥 " + cost1, Jade));
+        string l10 = "10회 뽑기\n" + (t10 ? Col("소환권 10장", Jade) : Col("옥 " + cost10 + " (10% 할인)", Jade));
+        if (Button(new Rect(r.x + 12, r.y + 86, bw, 76), l1, btn, t1 || Meta.Jade >= cost1, 17)) { scroll = Vector2.zero; pull(1, t1); }
+        if (Button(new Rect(r.x + 24 + bw, r.y + 86, bw, 76), l10, btn, t10 || Meta.Jade >= cost10, 17)) { scroll = Vector2.zero; pull(10, t10); }
+    }
+
+    // 아이템 아이콘: 전용이면 주인 초상화, 아니면 등급색 바탕에 부위 글자
+    void ItemIcon(Rect r, Meta.ItemData it)
+    {
+        Box(r, TierColor[it.tier] * 0.35f);
+        if (it.owner != null)
+        {
+            var d = GameDB.Unit(it.owner);
+            if (d != null) Portrait(new Rect(r.x + 4, r.y + 4, r.width - 8, r.height - 8), d, false);
+            Label(new Rect(r.x, r.yMax - 22, r.width, 20), "전용", 12, new Color(0.5f, 1f, 0.95f), TextAnchor.MiddleCenter, true, true);
+        }
+        else
+        {
+            string g = it.slot == "무기" ? "검" : it.slot == "신발" ? "신" : "옥";
+            Label(r, g, Mathf.RoundToInt(r.height * 0.45f), TierColor[it.tier], TextAnchor.MiddleCenter, true, true);
+        }
+    }
+
+    void DrawItemPullResult(Rect r)
+    {
+        Label(new Rect(r.x, r.y, 200, 30), "아이템 뽑기 결과", 18, Gold, TextAnchor.MiddleLeft, true);
+        if (Button(new Rect(r.xMax - 120, r.y, 120, 34), "확인", Green, true, 15)) { itemPullShow = null; return; }
+        if (itemPullShow == null) return;
+        float y = r.y + 40;
+        bool many = itemPullShow.Count > 1;
+        int cols = many ? 5 : 1;
+        float cw = many ? (r.width - 4 * 6) / 5f : 220f, ch = many ? 170f : 300f;
+        float x0 = many ? r.x : r.x + (r.width - cw) / 2f;
+        for (int i = 0; i < itemPullShow.Count; i++)
+        {
+            var p = itemPullShow[i];
+            var it = p.item;
+            var c = new Rect(x0 + (i % cols) * (cw + 6), y + (i / cols) * (ch + 6), cw, ch);
+            Box(c, it.tier >= 3 ? TierColor[it.tier] * 0.45f : new Color(0.2f, 0.16f, 0.12f));
+            Box(new Rect(c.x, c.y, c.width, 4), TierColor[it.tier]);
+            float ih = many ? 84f : 170f;
+            ItemIcon(new Rect(c.x + (c.width - ih) / 2f, c.y + 8, ih, ih), it);
+            Label(new Rect(c.x + 2, c.y + ih + 12, c.width - 4, 22), it.name, Fit(it.name, c.width - 8, many ? 13 : 19), TierColor[it.tier], TextAnchor.MiddleCenter, true, true);
+            Label(new Rect(c.x + 2, c.y + ih + 34, c.width - 4, ch - ih - 38), (p.isNew ? Col("NEW! ", new Color(1f, 0.4f, 0.4f)) : "") + GameDB.TierNames[it.tier] + " " + it.slot + "\n" + it.Desc,
+                  many ? 10 : 14, Color.white, TextAnchor.UpperCenter, false, true);
+        }
     }
 
     void DrawPullResult(Rect r)

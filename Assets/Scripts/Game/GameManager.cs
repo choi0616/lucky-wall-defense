@@ -23,6 +23,11 @@ public class GameManager : MonoBehaviour
     public WaveManager Waves;
     public TradeManager Trade;
     public GuildManager Guild;
+    public QuestManager Quests = new QuestManager();
+    // 일일 던전: -1이면 일반 판
+    public int DungeonType = -1;
+    public bool InDungeon => DungeonType >= 0;
+    public int RewardTickets { get; private set; }
 
     public Unit Selected;
     public Unit Dragged;
@@ -58,8 +63,19 @@ public class GameManager : MonoBehaviour
     }
 
     // ---------- 판 시작/끝 ----------
-    public void NewGame(int difficultyIndex)
+    public void NewGame(int difficultyIndex) => StartRun(difficultyIndex, -1);
+
+    // 일일 던전 입장(하루 입장 횟수 차감)
+    public bool EnterDungeon(int type)
     {
+        if (!Meta.UseDungeonEntry(type)) return false;
+        StartRun(Meta.DungeonDifficulty, type);
+        return true;
+    }
+
+    void StartRun(int difficultyIndex, int dungeon)
+    {
+        DungeonType = dungeon;
         Difficulty = GameDB.Difficulties[Mathf.Clamp(difficultyIndex, 0, GameDB.Difficulties.Length - 1)];
         foreach (var m in Monsters) if (m != null) Destroy(m.gameObject);
         Monsters.Clear();
@@ -70,6 +86,7 @@ public class GameManager : MonoBehaviour
         Stones = GameDB.Balance.startStones;
         Selected = null; Dragged = null; Paused = false;
         LastInterest = 0; InterestAt = -10f;
+        Quests.Reset();
         Floats.Clear();
         SetSpeed(1);
         state = State.Playing;
@@ -106,7 +123,7 @@ public class GameManager : MonoBehaviour
     public void Win()
     {
         state = State.Won;
-        EndReason = "50웨이브 최종 보스를 쓰러뜨렸어요!";
+        EndReason = InDungeon ? Meta.DungeonNames[DungeonType] + " 돌파!" : WaveManager.FinalWave + "웨이브 최종 보스를 쓰러뜨렸어요!";
         SaveBest();
         GiveReward(true);
         Time.timeScale = 1f;
@@ -114,8 +131,9 @@ public class GameManager : MonoBehaviour
 
     void SaveBest()
     {
+        if (InDungeon) return;
         string key = "best_" + Difficulty.level;
-        int reached = state == State.Won ? 51 : Waves.Wave;
+        int reached = state == State.Won ? WaveManager.FinalWave + 1 : Waves.Wave;
         if (reached > PlayerPrefs.GetInt(key, 0)) { PlayerPrefs.SetInt(key, reached); PlayerPrefs.Save(); }
     }
 
@@ -124,7 +142,17 @@ public class GameManager : MonoBehaviour
     public int RewardJade { get; private set; }
     void GiveReward(bool won)
     {
-        var r = Meta.RunReward(won ? 50 : Waves.Wave, Difficulty.level, won);
+        RewardTickets = 0;
+        if (InDungeon)
+        {
+            // 던전은 버틴 웨이브만큼 소환권·옥
+            int cleared = won ? Meta.DungeonWaves : Mathf.Max(0, Waves.Wave - 1);
+            var d = Meta.DungeonReward(DungeonType, cleared, won);
+            RewardGold = 0; RewardJade = d.jade; RewardTickets = d.tickets;
+            Meta.GrantDungeon(DungeonType, d.tickets, d.jade);
+            return;
+        }
+        var r = Meta.RunReward(won ? WaveManager.FinalWave : Waves.Wave, Difficulty.level, won);
         RewardGold = r.gold; RewardJade = r.jade;
         Meta.Grant(r.gold, r.jade);
     }
@@ -192,6 +220,32 @@ public class GameManager : MonoBehaviour
             rangeRing.transform.localScale = Vector3.one * Selected.data.range * 2f;
         }
         else rangeRing.enabled = false;
+        UpdateAuraFields();
+    }
+
+    // 주변 유닛에게 공격력 버프를 주는 유닛: 버프 범위(주변 8칸)를 판 위에 표시
+    readonly List<SpriteRenderer> auraFields = new List<SpriteRenderer>();
+    void UpdateAuraFields()
+    {
+        int n = 0;
+        if (state == State.Playing || state == State.Trading)
+            foreach (var u in Grid.All())
+            {
+                if (u.data.aura <= 0f) continue;
+                if (n >= auraFields.Count)
+                {
+                    var s = Visuals.MakeSprite("AuraField", null, Visuals.Square, Color.white, 1f, -1);
+                    auraFields.Add(s);
+                }
+                var f = auraFields[n++];
+                f.enabled = true;
+                bool sel = Selected == u;
+                float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 3f);
+                f.color = new Color(1f, 0.82f, 0.3f, sel ? 0.22f + 0.08f * pulse : 0.09f + 0.04f * pulse);
+                f.transform.position = BoardLayout.CellPos(u.cell) + new Vector3(0, 0, 0.1f);
+                f.transform.localScale = Vector3.one * BoardLayout.Cell * 3f;
+            }
+        for (int i = n; i < auraFields.Count; i++) auraFields[i].enabled = false;
     }
 
     // 화면 비율이 달라도 판 전체가 보이도록 카메라를 맞춘다 (Hud와 같은 기준: 가로 540, 1월드=60)

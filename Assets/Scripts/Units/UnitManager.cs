@@ -62,6 +62,7 @@ public class UnitManager
         var data = pool[Random.Range(0, pool.Count)];
         if (!grid.TryGetEmptyCell(out var cell, data.range)) return "빈 칸이 없어요";
         GM.Stones -= cost;
+        GM.Quests.StonePulls++;
         made = Spawn(data, cell);
         bool big = tier == lo + 1;
         GM.FloatText(made.transform.position + Vector3.up * 0.6f, big ? "대박!" : data.name, big ? new Color(1f, 0.85f, 0.3f) : Color.white, big ? 1.3f : 1f);
@@ -74,6 +75,7 @@ public class UnitManager
         var go = new GameObject(data.name);
         var u = go.AddComponent<Unit>();
         u.Init(data);
+        GM.Quests.OnHire(data);
         grid.Place(u, cell);
         u.PopIn();
         return u;
@@ -107,6 +109,7 @@ public class UnitManager
         var nextTier = u.data.Tier == UnitTier.Mercenary ? UnitTier.General : UnitTier.Elite;
         var pool = GameDB.UnitsOfTier(nextTier, true);
         var result = Spawn(pool[Random.Range(0, pool.Count)], cell);
+        GM.Quests.Merges++;
         Visuals.Burst(result.transform.position, 0.3f, 1.5f, new Color(0.6f, 0.85f, 1f, 0.8f), 0.45f);
         GM.FloatText(result.transform.position + Vector3.up * 0.6f, result.data.name + "!", Color.white);
         return result;

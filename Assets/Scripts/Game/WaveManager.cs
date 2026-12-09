@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 50웨이브 진행: 일반 웨이브 스폰, 10웨이브마다 보스전(제한 시간), 패배 조건, 보부상 호출.
+// 80웨이브 진행(일일 던전은 15웨이브): 일반 웨이브 스폰, 10웨이브마다 보스전(제한 시간), 패배 조건, 보부상 호출.
 public class WaveManager
 {
     public int Wave { get; private set; }
@@ -23,7 +23,8 @@ public class WaveManager
 
     static GameManager GM => GameManager.I;
     static BalanceData B => GameDB.Balance;
-    const int LastWave = 50;
+    public const int FinalWave = 80;
+    public static int LastWave => GameManager.I.InDungeon ? Meta.DungeonWaves : FinalWave;
 
     public void Reset()
     {
@@ -142,6 +143,7 @@ public class WaveManager
         }
         else if (TimeLeft <= 0f)
         {
+            if (GM.InDungeon && Wave >= LastWave) { GM.Win(); return; }
             if (IsSettleWave(Wave) && GM.Trade.holdings.Count > 0) GM.OpenTrade(true);
             else StartNext();
         }
@@ -173,6 +175,7 @@ public class WaveManager
             GM.Toast(BonusName + " Lv." + BonusLevel + " 사냥 성공! 신수석 +" + m.stoneReward + " · 코인 +" + coins
                      + "  (Lv." + (BonusLevel + 1) + "은 " + Mathf.RoundToInt(B.bonusCooldown / 60f) + "분 뒤)");
             BonusLevel++;
+            GM.Quests.BonusKills++;
             BonusCooldown = B.bonusCooldown;
             Visuals.Burst(m.transform.position, 0.2f, 1.6f, new Color(1f, 0.85f, 0.3f, 0.8f), 0.4f);
             return;
@@ -184,11 +187,12 @@ public class WaveManager
             GM.Stones += m.stoneReward;
             GM.FloatText(m.transform.position + Vector3.up * 0.8f, "신수석 +" + m.stoneReward, new Color(0.6f, 1f, 0.9f));
             if (Wave >= LastWave) { GM.Win(); return; }
+            GM.Quests.BossKills++;
             if (IsTradeWave(Wave)) GM.OpenTrade(false);
             else StartNext();
         }
     }
 
-    static bool IsTradeWave(int w) => System.Array.IndexOf(B.tradeWaves, w) >= 0;
-    static bool IsSettleWave(int w) => System.Array.IndexOf(B.settleOnlyWaves, w) >= 0;
+    static bool IsTradeWave(int w) => !GM.InDungeon && System.Array.IndexOf(B.tradeWaves, w) >= 0;
+    static bool IsSettleWave(int w) => !GM.InDungeon && System.Array.IndexOf(B.settleOnlyWaves, w) >= 0;
 }

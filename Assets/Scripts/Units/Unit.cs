@@ -225,7 +225,7 @@ public class Unit : MonoBehaviour
 
         var target = FindTarget();
         if (target == null) { cooldown = 0.1f; return; }
-        cooldown = data.interval;
+        cooldown = data.interval / Meta.ItemSpdMul(data.id);
         Attack(target);
     }
 
@@ -761,7 +761,7 @@ public class Unit : MonoBehaviour
         }
     }
 
-    static Color GradeColor(string g) => g == "신화" ? new Color(1f, 0.45f, 0.35f) : g == "전설" ? new Color(1f, 0.8f, 0.3f)
+    static Color GradeColor(string g) => g == "전용" ? new Color(0.5f, 1f, 0.95f) : g == "신화" ? new Color(1f, 0.45f, 0.35f) : g == "전설" ? new Color(1f, 0.8f, 0.3f)
                                        : g == "영웅" ? new Color(0.8f, 0.6f, 1f) : new Color(1f, 0.92f, 0.55f);
 
     void CastSkill(Monster target, float dmg, SkillData sk, string grade)
@@ -769,7 +769,7 @@ public class Unit : MonoBehaviour
         if (target == null) return;
         Vector3 at = target.transform.position;
         GameManager.I.FloatText(transform.position + Vector3.up * 0.55f, (grade != "" ? "[" + grade + "] " : "") + sk.name, GradeColor(grade), grade == "신화" ? 1.15f : 0.9f);
-        if (grade == "신화" || grade == "전설") Visuals.Burst(at, 0.3f, sk.radius * 1.3f, new Color(1f, 1f, 1f, 0.6f), 0.5f);
+        if (grade == "신화" || grade == "전설" || grade == "전용") Visuals.Burst(at, 0.3f, sk.radius * 1.3f, new Color(1f, 1f, 1f, 0.6f), 0.5f);
         Color col = SkillColor(sk.cc.Type);
         Vector3 from = transform.position + Vector3.up * 0.15f;
         if (sk.radius > 0f)

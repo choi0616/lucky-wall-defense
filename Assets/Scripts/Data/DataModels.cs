@@ -228,7 +228,7 @@ public class BalanceData
     public float bonusCooldown = 300f;
     public float bonusLevelHp = 0.8f;
     public float bonusTime = 25f;
-    public float bonusHpMul = 18f;
+    public float bonusHpMul = 14.4f;
     public int bonusStones = 1;
     public int bonusCoins = 20;
     // 코인 이자: 웨이브가 시작될 때 보유 코인 x interestRate (최대 interestCapBase + 웨이브 x interestCapPerWave)

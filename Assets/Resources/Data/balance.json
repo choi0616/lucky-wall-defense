@@ -27,10 +27,13 @@
   10,
   20,
   30,
-  40
+  40,
+  50,
+  60,
+  70
  ],
  "settleOnlyWaves": [
-  45
+  75
  ],
  "ccResistBase": 0.5,
  "vulnerablePerStack": 0.08,
@@ -46,7 +49,7 @@
  "bonusCooldown": 300,
  "bonusLevelHp": 0.8,
  "bonusTime": 30,
- "bonusHpMul": 18,
+ "bonusHpMul": 14.4,
  "bonusStones": 1,
  "bonusCoins": 20,
  "interestRate": 0.05,
