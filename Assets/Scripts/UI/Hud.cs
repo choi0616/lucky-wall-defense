@@ -10,7 +10,7 @@ public partial class Hud : MonoBehaviour
     static float S => Screen.width / W;
     public static float PanelTop => TopBar + (BoardView.TopWorld - BoardView.BottomWorld) * 60f;
 
-    enum Modal { None, Recipes, Guild, Help, Codex, Units, Shop, Quit, Luck, Quest, Dungeon, Items }
+    enum Modal { None, Recipes, Guild, Help, Codex, Units, Shop, Quit, Luck, Quest, Dungeon, Items, ItemCodex }
     Modal modal = Modal.None;
     Vector2 scroll;
     int codexTier;
@@ -231,6 +231,7 @@ public partial class Hud : MonoBehaviour
             else if (modal == Modal.Shop) DrawShop();
             else if (modal == Modal.Dungeon) DrawDungeon();
             else if (modal == Modal.Items) DrawItems();
+            else if (modal == Modal.ItemCodex) DrawItemCodex();
             return;
         }
 
@@ -299,7 +300,7 @@ public partial class Hud : MonoBehaviour
         var diffC = GameDB.Hex(gm.Difficulty.color);
 
         Label(new Rect(14, 8, 200, 34), "웨이브 " + w.Wave + Col("/" + WaveManager.LastWave, new Color(0.7f, 0.7f, 0.7f)), 26, Color.white, TextAnchor.MiddleLeft, true);
-        Label(new Rect(14, 40, 200, 20), gm.InDungeon ? "일일 던전 · " + Meta.DungeonNames[gm.DungeonType] : gm.Difficulty.level + "단계 " + gm.Difficulty.name, 14, gm.InDungeon ? Jade : diffC, TextAnchor.MiddleLeft, true);
+        Label(new Rect(14, 40, 200, 20), gm.InDungeon ? "던전 · " + Meta.DungeonNames[gm.DungeonType] + " " + gm.DungeonLevel + "단계" : gm.Difficulty.level + "단계 " + gm.Difficulty.name, 14, gm.InDungeon ? Jade : diffC, TextAnchor.MiddleLeft, true);
 
         string timer = w.BossWave ? Col("보스 제한 " + Mathf.CeilToInt(Mathf.Max(0, w.TimeLeft)) + "초", new Color(1f, 0.5f, 0.4f))
                                   : "다음 웨이브 " + Mathf.CeilToInt(Mathf.Max(0, w.TimeLeft)) + "초";
@@ -748,12 +749,13 @@ public partial class Hud : MonoBehaviour
         if (Button(new Rect(50 + tw3, y, tw3, 64), "아이템\n" + Col("보유 · 장착", new Color(0.85f, 0.85f, 0.85f)), new Color(0.6f, 0.42f, 0.12f), true, 19)) { modal = Modal.Items; scroll = Vector2.zero; selItem = null; }
         if (Button(new Rect(60 + 2 * tw3, y, tw3, 64), "상점\n" + Col("조각 · 뽑기", new Color(0.85f, 0.85f, 0.85f)), new Color(0.8f, 0.45f, 0.15f), true, 19)) { modal = Modal.Shop; scroll = Vector2.zero; pullShow = null; itemPullShow = null; }
         y += 72;
-        if (Button(new Rect(40, y, bw, 50), "게임 방법", new Color(0.35f, 0.3f, 0.25f), true, 17)) modal = Modal.Help;
-        if (Button(new Rect(50 + bw, y, bw, 50), "유닛 도감", new Color(0.35f, 0.3f, 0.25f), true, 17)) { modal = Modal.Codex; scroll = Vector2.zero; }
+        if (Button(new Rect(40, y, tw3, 50), "게임 방법", new Color(0.35f, 0.3f, 0.25f), true, 17)) modal = Modal.Help;
+        if (Button(new Rect(50 + tw3, y, tw3, 50), "유닛 도감", new Color(0.35f, 0.3f, 0.25f), true, 17)) { modal = Modal.Codex; scroll = Vector2.zero; }
+        if (Button(new Rect(60 + 2 * tw3, y, tw3, 50), "아이템 도감", new Color(0.35f, 0.3f, 0.25f), true, 17)) { modal = Modal.ItemCodex; scroll = Vector2.zero; }
         y += 58;
         int left = 0;
-        for (int i = 0; i < 3; i++) left += Meta.DungeonLeft(i);
-        if (Button(new Rect(40, y, W - 80, 56), "일일 던전  " + Col("소환권 · 옥  (남은 입장 " + left + ")", new Color(0.75f, 1f, 0.9f)), new Color(0.18f, 0.45f, 0.38f), true, 19)) modal = Modal.Dungeon;
+        for (int i = 0; i < Meta.DungeonCount; i++) left += Meta.DungeonLeft(i);
+        if (Button(new Rect(40, y, W - 80, 56), "일일 던전  " + Col("소환권 · 옥 · 금전  (남은 입장 " + left + ")", new Color(0.75f, 1f, 0.9f)), new Color(0.18f, 0.45f, 0.38f), true, 19)) modal = Modal.Dungeon;
         GUI.enabled = oldEn;
         Wallet(new Rect(W - 250, 10, 240, 34));
     }
@@ -769,7 +771,7 @@ public partial class Hud : MonoBehaviour
         string s = gm.EndReason + "\n\n" + gm.Difficulty.level + "단계 " + gm.Difficulty.name + "\n" +
                    "도달 웨이브 " + Col(gm.Waves.Wave.ToString(), Gold) + "  ·  처치 " + gm.Waves.Kills + "\n" +
                    "무역 손익 " + (gm.Trade.TotalProfit >= 0 ? "+" : "") + gm.Trade.TotalProfit + "\n\n" +
-                   (gm.InDungeon ? "보상  " + Col(Meta.DungeonRewardText(gm.DungeonType, gm.RewardTickets, gm.RewardJade), Jade)
+                   (gm.InDungeon ? "보상  " + Col(Meta.DungeonRewardText(gm.DungeonType, gm.DungeonPrize), Jade) + (gm.DungeonPrize != null && gm.DungeonPrize.first ? "\n" + Col("최초 돌파 보상 포함!", Gold) : "")
                                  : "보상  " + Col("금전 +" + gm.RewardGold, Gold) + "  ·  " + Col("옥 +" + gm.RewardJade, Jade));
         Label(new Rect(r.x + 20, r.y + 90, r.width - 40, 190), s, 18, Color.white, TextAnchor.UpperCenter);
         if (Button(new Rect(r.x + 20, r.yMax - 84, (r.width - 50) / 2f, 64), gm.InDungeon ? "던전 목록" : "다시 하기", Green, true, 20))

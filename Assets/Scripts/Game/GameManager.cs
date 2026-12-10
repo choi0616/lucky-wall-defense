@@ -25,7 +25,8 @@ public class GameManager : MonoBehaviour
     public GuildManager Guild;
     public QuestManager Quests = new QuestManager();
     // 일일 던전: -1이면 일반 판
-    public int DungeonType = -1;
+    public int DungeonType = -1, DungeonLevel = 1;
+    public Meta.DungeonPrize DungeonPrize;
     public bool InDungeon => DungeonType >= 0;
     public int RewardTickets { get; private set; }
 
@@ -66,10 +67,11 @@ public class GameManager : MonoBehaviour
     public void NewGame(int difficultyIndex) => StartRun(difficultyIndex, -1);
 
     // 일일 던전 입장(하루 입장 횟수 차감)
-    public bool EnterDungeon(int type)
+    public bool EnterDungeon(int type, int level)
     {
-        if (!Meta.UseDungeonEntry(type)) return false;
-        StartRun(Meta.DungeonDifficulty, type);
+        if (!Meta.DungeonUnlocked(type, level) || !Meta.UseDungeonEntry(type)) return false;
+        DungeonLevel = level;
+        StartRun(level - 1, type);
         return true;
     }
 
@@ -123,7 +125,7 @@ public class GameManager : MonoBehaviour
     public void Win()
     {
         state = State.Won;
-        EndReason = InDungeon ? Meta.DungeonNames[DungeonType] + " 돌파!" : WaveManager.FinalWave + "웨이브 최종 보스를 쓰러뜨렸어요!";
+        EndReason = InDungeon ? Meta.DungeonNames[DungeonType] + " " + DungeonLevel + "단계 돌파!" : WaveManager.FinalWave + "웨이브 최종 보스를 쓰러뜨렸어요!";
         SaveBest();
         GiveReward(true);
         Time.timeScale = 1f;
@@ -147,9 +149,8 @@ public class GameManager : MonoBehaviour
         {
             // 던전은 버틴 웨이브만큼 소환권·옥
             int cleared = won ? Meta.DungeonWaves : Mathf.Max(0, Waves.Wave - 1);
-            var d = Meta.DungeonReward(DungeonType, cleared, won);
-            RewardGold = 0; RewardJade = d.jade; RewardTickets = d.tickets;
-            Meta.GrantDungeon(DungeonType, d.tickets, d.jade);
+            DungeonPrize = Meta.GrantDungeon(DungeonType, DungeonLevel, cleared, won);
+            RewardGold = DungeonPrize.gold; RewardJade = DungeonPrize.jade; RewardTickets = DungeonPrize.tickets;
             return;
         }
         var r = Meta.RunReward(won ? WaveManager.FinalWave : Waves.Wave, Difficulty.level, won);

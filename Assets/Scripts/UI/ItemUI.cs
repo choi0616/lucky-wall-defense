@@ -115,3 +115,40 @@ public partial class Hud
 
     static string Fit2(string s) => s.Length > 6 ? s.Substring(0, 6) + ".." : s;
 }
+
+// 아이템 도감: 모든 아이템(보유 여부와 상관없이)의 그림·이름·능력치·전용 스킬·얻는 곳
+public partial class Hud
+{
+    void DrawItemCodex()
+    {
+        var area = Window("아이템 도감", out bool close);
+        if (close) { modal = Modal.None; return; }
+        TierTabs(area);
+        var list = Meta.Items.FindAll(it => it.tier == codexTier);
+        list.Sort((a, b) => (a.owner != null).CompareTo(b.owner != null));
+        int own = 0;
+        foreach (var it in Meta.Items) if (Meta.ItemCount(it.id) > 0) own++;
+        Label(new Rect(area.x + 4, area.y + 44, area.width - 8, 26), "수집 " + Col(own + " / " + Meta.Items.Count, Gold) + "   " +
+              Col("얻는 곳: 상점 아이템 뽑기 · 고분 보물창고 던전(아이템 소환권)", new Color(0.8f, 0.75f, 0.68f)), 13, Color.white, TextAnchor.MiddleLeft, true);
+        var view = new Rect(area.x, area.y + 74, area.width, area.height - 74);
+        const float rowH = 120f;
+        scroll = BeginScroll(view, scroll, new Rect(0, 0, view.width - 20, rowH * list.Count));
+        float y = 0;
+        foreach (var it in list)
+        {
+            int cnt = Meta.ItemCount(it.id);
+            var r = new Rect(0, y, view.width - 24, rowH - 6);
+            Box(r, new Color(0.12f, 0.1f, 0.09f));
+            ItemIcon(new Rect(r.x + 8, r.y + 8, r.height - 16, r.height - 16), it);
+            float x = r.x + r.height + 2, w = r.width - x - 10;
+            string owner = "";
+            if (it.owner != null) { var od = GameDB.Unit(it.owner); owner = "  " + Col("전용: " + (od != null ? od.name : it.owner), new Color(0.5f, 1f, 0.95f)); }
+            Label(new Rect(x, r.y + 8, w, 24), it.name + "  " + Col(GameDB.TierNames[it.tier] + " " + (it.owner != null ? "전용" : it.slot), new Color(0.75f, 0.7f, 0.62f)), 17, TierColor[it.tier], TextAnchor.MiddleLeft, true);
+            Label(new Rect(x, r.y + 34, w, 80),
+                  Col(it.Desc, Gold) + owner + "\n" + (it.skillData != null ? Col(it.SkillDesc, new Color(0.5f, 1f, 0.95f)) + "\n" : "") +
+                  (cnt > 0 ? Col("보유 " + cnt, new Color(0.5f, 1f, 0.5f)) : Col("미보유", new Color(0.75f, 0.55f, 0.5f))), 12, Color.white);
+            y += rowH;
+        }
+        GUI.EndScrollView();
+    }
+}

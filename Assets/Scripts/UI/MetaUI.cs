@@ -85,8 +85,13 @@ public partial class Hud
         {
             int ready = 0;
             foreach (var d in GameDB.Units) if (Meta.CanLevelUp(d.id)) ready++;
-            Label(new Rect(area.x + 4, ay, area.width - 180, 40), "레벨업 가능 " + Col(ready + "종", ready > 0 ? new Color(0.5f, 1f, 0.5f) : Color.white), 15, Color.white, TextAnchor.MiddleLeft, true);
-            if (Button(new Rect(area.xMax - 170, ay, 170, 40), "선택 레벨업", Green, true, 16)) { pickMode = true; picked.Clear(); }
+            Label(new Rect(area.x + 4, ay, area.width - 300, 40), "레벨업 가능 " + Col(ready + "종", ready > 0 ? new Color(0.5f, 1f, 0.5f) : Color.white), 14, Color.white, TextAnchor.MiddleLeft, true);
+            if (Button(new Rect(area.xMax - 290, ay, 136, 40), "자동 장착", new Color(0.6f, 0.42f, 0.12f), true, 16))
+            {
+                int n = Meta.AutoEquip();
+                MetaToast(n > 0 ? n + "기 유닛에 아이템 자동 장착!" : "장착할 아이템이 없어요");
+            }
+            if (Button(new Rect(area.xMax - 148, ay, 148, 40), "선택 레벨업", Green, true, 16)) { pickMode = true; picked.Clear(); }
         }
         else
         {

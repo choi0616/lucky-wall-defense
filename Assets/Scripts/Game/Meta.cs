@@ -25,7 +25,8 @@ public static partial class Meta
         public List<Equip> equips = new List<Equip>();
         // 일일 던전 입장 기록
         public string dungeonDay = "";
-        public int[] dungeonUsed = new int[3];
+        public int[] dungeonUsed = new int[4];
+        public int[] dungeonBest = new int[4];
         public bool gift3000;
     }
     [Serializable] public class ItemStack { public string id; public int count; }
@@ -55,7 +56,6 @@ public static partial class Meta
         if (save == null) save = new Save { gold = 3000, jade = 1000 };  // 처음 시작 선물(시험용 넉넉히)
         // 초반을 위해 옥 3000 추가 지급(기존 저장에도 한 번)
         if (!save.gift3000) { save.gift3000 = true; save.jade += 3000; }
-        if (save.dungeonUsed == null || save.dungeonUsed.Length < 3) save.dungeonUsed = new int[3];
         map.Clear();
         foreach (var u in save.units) map[u.id] = u;
         // 기존(뽑기 아님) 유닛은 처음부터 보유

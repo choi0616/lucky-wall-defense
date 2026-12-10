@@ -185,21 +185,31 @@ public static partial class Meta
     }
 
     // ---------- 일일 던전 ----------
-    public const int DungeonWaves = 15, DungeonEntries = 2, DungeonDifficulty = 1;
-    public static readonly string[] DungeonNames = { "도깨비 시장", "고분 보물창고", "옥광산" };
-    public static readonly string[] DungeonDescs =
-    {
-        "용병 소환권을 얻어요",
-        "아이템 소환권을 얻어요",
-        "옥을 많이 얻어요",
-    };
+    // 던전 4종 x 난이도 5단계. 30웨이브(10·20·30웨이브 보스). 난이도가 높을수록 보상이 커지고, 난이도마다 처음 돌파하면 추가 보상
+    public const int DungeonCount = 4, DungeonWaves = 30, DungeonEntries = 2, DungeonLevels = 5;
+    public static readonly string[] DungeonNames = { "도깨비 시장", "고분 보물창고", "옥광산", "금광" };
+    public static readonly string[] DungeonDescs = { "용병 소환권을 얻어요", "아이템 소환권을 얻어요", "옥을 많이 얻어요", "금전을 많이 얻어요" };
+    public static readonly float[] DungeonRewardMul = { 1f, 1.5f, 2.2f, 3f, 4f };
+
+    public class DungeonPrize { public int tickets, jade, gold; public bool first; }
 
     static void DungeonDayCheck()
     {
         string day = DateTime.Now.ToString("yyyyMMdd");
-        if (S.dungeonDay != day) { S.dungeonDay = day; S.dungeonUsed = new int[3]; Write(); }
+        if (S.dungeonUsed == null || S.dungeonUsed.Length < DungeonCount) S.dungeonUsed = new int[DungeonCount];
+        if (S.dungeonBest == null || S.dungeonBest.Length < DungeonCount)
+        {
+            var nb = new int[DungeonCount];
+            if (S.dungeonBest != null) Array.Copy(S.dungeonBest, nb, S.dungeonBest.Length);
+            S.dungeonBest = nb;
+        }
+        if (S.dungeonDay != day) { S.dungeonDay = day; S.dungeonUsed = new int[DungeonCount]; Write(); }
     }
     public static int DungeonLeft(int type) { DungeonDayCheck(); return DungeonEntries - S.dungeonUsed[type]; }
+    // 돌파한 가장 높은 난이도(0 = 아직 없음). 다음 난이도는 바로 아래 난이도를 돌파해야 열림
+    public static int DungeonBest(int type) { DungeonDayCheck(); return S.dungeonBest[type]; }
+    public static bool DungeonUnlocked(int type, int level) => level <= DungeonBest(type) + 1;
+
     public static bool UseDungeonEntry(int type)
     {
         if (DungeonLeft(type) <= 0) return false;
@@ -208,25 +218,80 @@ public static partial class Meta
         return true;
     }
 
-    // 버틴 웨이브 수 → 보상. 15웨이브를 모두 버티면 추가 보상
-    public static (int tickets, int jade) DungeonReward(int type, int cleared, bool won)
+    // 버틴 웨이브 수 x 난이도 배율. 끝까지 버티면 추가 보상
+    public static DungeonPrize DungeonReward(int type, int level, int cleared, bool won)
     {
         cleared = Mathf.Clamp(cleared, 0, DungeonWaves);
-        if (type == 2) return (0, cleared * 30 + (won ? 300 : 0));
-        return (cleared / 3 + (won ? 3 : 0), cleared * 5);
+        float k = DungeonRewardMul[Mathf.Clamp(level - 1, 0, DungeonLevels - 1)];
+        var p = new DungeonPrize();
+        switch (type)
+        {
+            case 0: case 1: p.tickets = Mathf.RoundToInt((cleared / 5 + (won ? 4 : 0)) * k); p.jade = Mathf.RoundToInt(cleared * 3 * k); break;
+            case 2: p.jade = Mathf.RoundToInt((cleared * 20 + (won ? 300 : 0)) * k); break;
+            default: p.gold = Mathf.RoundToInt((cleared * 100 + (won ? 1500 : 0)) * k); break;
+        }
+        return p;
     }
-    public static string DungeonRewardText(int type, int tickets, int jade)
+
+    // 난이도별 최초 돌파 추가 보상
+    public static DungeonPrize DungeonFirstBonus(int type, int level)
+    {
+        var p = new DungeonPrize { first = true, jade = 200 * level, gold = 1000 * level };
+        if (type <= 1) p.tickets = 2 * level;
+        return p;
+    }
+
+    public static string DungeonRewardText(int type, DungeonPrize p)
     {
         var parts = new List<string>();
-        if (tickets > 0) parts.Add((type == 0 ? "용병 소환권 " : "아이템 소환권 ") + tickets + "장");
-        if (jade > 0) parts.Add("옥 " + jade);
+        if (p.tickets > 0) parts.Add((type == 0 ? "용병 소환권 " : "아이템 소환권 ") + p.tickets + "장");
+        if (p.jade > 0) parts.Add("옥 " + p.jade);
+        if (p.gold > 0) parts.Add("금전 " + p.gold);
         return parts.Count == 0 ? "없음" : string.Join(" · ", parts);
     }
-    public static void GrantDungeon(int type, int tickets, int jade)
+
+    // 보상 지급. 이기면 최초 돌파 여부를 확인해 추가 보상까지 더해서 돌려준다
+    public static DungeonPrize GrantDungeon(int type, int level, int cleared, bool won)
     {
-        if (type == 0) S.unitTickets += tickets;
-        else if (type == 1) S.itemTickets += tickets;
-        S.jade += jade;
+        DungeonDayCheck();
+        var p = DungeonReward(type, level, cleared, won);
+        if (won && level > S.dungeonBest[type])
+        {
+            var f = DungeonFirstBonus(type, level);
+            p.tickets += f.tickets; p.jade += f.jade; p.gold += f.gold; p.first = true;
+            S.dungeonBest[type] = level;
+        }
+        if (type == 0) S.unitTickets += p.tickets;
+        else if (type == 1) S.itemTickets += p.tickets;
+        S.jade += p.jade;
+        S.gold += p.gold;
         Write();
+        return p;
+    }
+
+    // ---------- 자동 장착 ----------
+    // 높은 등급 유닛부터: 전용 아이템이 있으면 그것, 없으면 남은 공용 아이템 중 등급이 가장 높은 것
+    public static int AutoEquip()
+    {
+        S.equips.Clear();
+        var units = new List<UnitData>();
+        foreach (var d in GameDB.Units) if (Owns(d.id)) units.Add(d);
+        units.Sort((a, b) => a.Tier != b.Tier ? b.Tier.CompareTo(a.Tier) : Level(b.id).CompareTo(Level(a.id)));
+        int n = 0;
+        foreach (var d in units)
+        {
+            ItemData best = null;
+            var ex = Item("ex_" + d.id);
+            if (ex != null && FreeCount(ex.id) > 0) best = ex;
+            else
+                foreach (var it in Items)
+                {
+                    if (it.owner != null || FreeCount(it.id) <= 0) continue;
+                    if (best == null || it.tier > best.tier || (it.tier == best.tier && it.atk > best.atk)) best = it;
+                }
+            if (best != null) { S.equips.Add(new Equip { unit = d.id, item = best.id }); n++; }
+        }
+        Write();
+        return n;
     }
 }
