@@ -335,20 +335,28 @@ public partial class Hud
     }
 
     // 아이템 아이콘: 전용이면 주인 초상화, 아니면 등급색 바탕에 부위 글자
-    void ItemIcon(Rect r, Meta.ItemData it)
+    // 아이템 그림(없으면 글자로 대신). 전용 아이템은 구석에 주인 초상화
+    void ItemIcon(Rect r, Meta.ItemData it, bool dim = false)
     {
-        Box(r, TierColor[it.tier] * 0.35f);
-        if (it.owner != null)
-        {
-            var d = GameDB.Unit(it.owner);
-            if (d != null) Portrait(new Rect(r.x + 4, r.y + 4, r.width - 8, r.height - 8), d, false);
-            Label(new Rect(r.x, r.yMax - 22, r.width, 20), "전용", 12, new Color(0.5f, 1f, 0.95f), TextAnchor.MiddleCenter, true, true);
-        }
+        Box(r, TierColor[it.tier] * (dim ? 0.15f : 0.35f));
+        var tex = Art.Tex("item_" + it.id);
+        var old = GUI.color;
+        if (dim) GUI.color = new Color(0.15f, 0.15f, 0.18f, 1f);
+        if (tex != null) GUI.DrawTexture(new Rect(r.x + 3, r.y + 3, r.width - 6, r.height - 6), tex, ScaleMode.ScaleToFit);
         else
         {
-            string g = it.slot == "무기" ? "검" : it.slot == "신발" ? "신" : "옥";
+            string g = it.slot == "무기" ? "검" : it.slot == "신발" ? "신" : it.slot == "장신구" ? "옥" : "보";
             Label(r, g, Mathf.RoundToInt(r.height * 0.45f), TierColor[it.tier], TextAnchor.MiddleCenter, true, true);
         }
+        if (it.owner != null && r.width >= 56)
+        {
+            var d = GameDB.Unit(it.owner);
+            float s = r.width * 0.36f;
+            var pr = new Rect(r.xMax - s - 2, r.yMax - s - 2, s, s);
+            Box(pr, new Color(0, 0, 0, 0.55f));
+            if (d != null) Portrait(pr, d, dim);
+        }
+        GUI.color = old;
     }
 
     void DrawItemPullResult(Rect r)

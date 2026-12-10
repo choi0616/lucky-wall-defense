@@ -10,7 +10,7 @@ public partial class Hud : MonoBehaviour
     static float S => Screen.width / W;
     public static float PanelTop => TopBar + (BoardView.TopWorld - BoardView.BottomWorld) * 60f;
 
-    enum Modal { None, Recipes, Guild, Help, Codex, Units, Shop, Quit, Luck, Quest, Dungeon }
+    enum Modal { None, Recipes, Guild, Help, Codex, Units, Shop, Quit, Luck, Quest, Dungeon, Items }
     Modal modal = Modal.None;
     Vector2 scroll;
     int codexTier;
@@ -230,6 +230,7 @@ public partial class Hud : MonoBehaviour
             else if (modal == Modal.Units) DrawUnits();
             else if (modal == Modal.Shop) DrawShop();
             else if (modal == Modal.Dungeon) DrawDungeon();
+            else if (modal == Modal.Items) DrawItems();
             return;
         }
 
@@ -742,8 +743,10 @@ public partial class Hud : MonoBehaviour
         }
         y += 6;
         float bw = (W - 90) / 2f;
-        if (Button(new Rect(40, y, bw, 64), "용병\n" + Col("레벨업 · 특수 능력", new Color(0.85f, 0.85f, 0.85f)), Blue, true, 20)) { modal = Modal.Units; scroll = Vector2.zero; selUnit = null; equipPick = false; }
-        if (Button(new Rect(50 + bw, y, bw, 64), "상점\n" + Col("조각 · 뽑기", new Color(0.85f, 0.85f, 0.85f)), new Color(0.8f, 0.45f, 0.15f), true, 20)) { modal = Modal.Shop; scroll = Vector2.zero; pullShow = null; itemPullShow = null; }
+        float tw3 = (W - 100) / 3f;
+        if (Button(new Rect(40, y, tw3, 64), "용병\n" + Col("레벨업 · 장비", new Color(0.85f, 0.85f, 0.85f)), Blue, true, 19)) { modal = Modal.Units; scroll = Vector2.zero; selUnit = null; equipPick = false; }
+        if (Button(new Rect(50 + tw3, y, tw3, 64), "아이템\n" + Col("보유 · 장착", new Color(0.85f, 0.85f, 0.85f)), new Color(0.6f, 0.42f, 0.12f), true, 19)) { modal = Modal.Items; scroll = Vector2.zero; selItem = null; }
+        if (Button(new Rect(60 + 2 * tw3, y, tw3, 64), "상점\n" + Col("조각 · 뽑기", new Color(0.85f, 0.85f, 0.85f)), new Color(0.8f, 0.45f, 0.15f), true, 19)) { modal = Modal.Shop; scroll = Vector2.zero; pullShow = null; itemPullShow = null; }
         y += 72;
         if (Button(new Rect(40, y, bw, 50), "게임 방법", new Color(0.35f, 0.3f, 0.25f), true, 17)) modal = Modal.Help;
         if (Button(new Rect(50 + bw, y, bw, 50), "유닛 도감", new Color(0.35f, 0.3f, 0.25f), true, 17)) { modal = Modal.Codex; scroll = Vector2.zero; }
